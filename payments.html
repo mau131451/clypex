@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Payment Methods - Clypex Dashboard</title>
+  <link rel="icon" href="assets/brand/clypex-icon.png" type="image/png"/>
+  <link rel="stylesheet" href="_styles.css"/>
+  <style>
+    .account-shell { width: 100%; max-width: 1280px; margin: 0 auto; }
+    .account-tabs { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid #2b2b2b; margin-bottom: 24px; }
+    .account-tab { display: inline-flex; align-items: center; gap: 8px; padding: 12px 0 13px; margin-bottom: -11px; color: #c6cad2; border-bottom: 2px solid transparent; font-size: 13px; text-decoration: none; font-family: var(--ui-display-font); letter-spacing: .07em; }
+    .account-tab svg { color: #a9b0ba; }
+    .account-tab.active { color: #5a92ff; border-bottom-color: var(--accent-color); font-weight: 500; }
+    .account-tab.active svg { color: #5a92ff; }
+    .payment-card { background: #171717; border: 1px solid #2b2b2b; border-radius: 8px; padding: 24px; }
+    .section-title { color: #fff; font-size: 17px; font-weight: 700; margin-bottom: 24px; }
+    .section-label { color: #fff; font-size: 14px; font-weight: 700; margin-bottom: 14px; }
+    .section-hint { color: #b3bac5; font-size: 13px; line-height: 1.65; margin: -4px 0 14px; max-width: 760px; }
+    .status-banner { display: none; align-items: center; justify-content: space-between; gap: 14px; border: 1px solid #3156d5; background: rgba(49, 86, 213, .16); border-radius: 8px; padding: 14px 16px; margin-bottom: 18px; }
+    .status-banner.is-visible { display: flex; }
+    .status-banner.is-error { border-color: rgba(239,68,68,.32); background: rgba(127,29,29,.22); }
+    .status-banner-main { color: #eef4ff; font-size: 13px; line-height: 1.6; }
+    .status-banner-title { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+    .status-banner-close { background: transparent; border: 0; color: #d7e4ff; cursor: pointer; font-size: 18px; padding: 0; line-height: 1; }
+    .connected-list { display: grid; gap: 16px; margin-bottom: 24px; }
+    .connected-method { border: 1px solid #333; border-radius: 8px; padding: 16px; display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; background: #171717; transition: border-color .18s ease, background .18s ease; }
+    .connected-method:hover { border-color: #3e3e3e; background: #1a1a1a; }
+    .connected-main { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+    .connected-icon, .payment-logo, .stripe-mark { width: 40px; height: 40px; min-width: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; overflow: hidden; }
+    .connected-icon { background: #3569f6; }
+    .connected-copy { min-width: 0; }
+    .connected-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+    .connected-title { color: #fff; font-size: 15px; font-weight: 700; }
+    .connected-sub { color: #c2c8d0; font-size: 13px; line-height: 1.55; }
+    .connected-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .meta-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #343434; border-radius: 999px; padding: 6px 10px; color: #f1f5f9; font-size: 12px; background: rgba(255,255,255,.02); }
+    .meta-chip.ok { border-color: rgba(34,197,94,.25); color: #b7f7c8; background: rgba(34,197,94,.08); }
+    .meta-chip.warn { border-color: rgba(245,158,11,.22); color: #f5d79b; background: rgba(245,158,11,.08); }
+    .meta-chip.live { border-color: rgba(96,165,250,.3); color: #dbeafe; background: rgba(37,99,235,.15); }
+    .connected-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .ghost-btn, .danger-btn, .primary-btn, .payment-connect, .modal-action { appearance: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: .18s ease; }
+    .ghost-btn, .danger-btn { background: transparent; padding: 9px 12px; border: 1px solid #343434; color: #f3f4f6; }
+    .ghost-btn:hover, .danger-btn:hover { border-color: #4a4a4a; background: rgba(255,255,255,.04); }
+    .danger-btn { color: #ffb4b4; border-color: rgba(220, 38, 38, 0.4); }
+    .danger-btn:hover { background: rgba(127, 29, 29, 0.22); border-color: rgba(248, 113, 113, 0.55); }
+    .payment-divider { height: 1px; background: #2b2b2b; margin: 24px 0; }
+    .payment-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .payment-item { border: 1px solid #333; border-radius: 8px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 64px; background: #171717; transition: border-color .18s ease, background .18s ease; }
+    .payment-item:hover { border-color: #3e3e3e; background: #1a1a1a; }
+    .payment-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .payment-name-wrap { min-width: 0; }
+    .payment-name { color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .payment-sub { color: #9ea5af; font-size: 12px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .payment-connect { min-width: 78px; padding: 9px 14px; border: 1px solid transparent; background: transparent; color: #fff; text-align: center; }
+    .payment-connect:hover { color: #fff; background: rgba(255,255,255,.03); }
+    .payment-connect.primary { border-color: #343434; background: transparent; color: #fff; }
+    .payment-connect.primary:hover { border-color: #4a4a4a; background: rgba(255,255,255,.04); }
+    .payment-connect.connected { color: #b7f7c8; border-color: rgba(34,197,94,.28); background: rgba(34,197,94,.08); }
+    .payment-connect.soon { color: #fff; opacity: .92; }
+    .payment-connect:disabled { opacity: .6; cursor: wait; }
+    .modal-shell { position: fixed; inset: 0; z-index: 70; display: none; align-items: center; justify-content: center; padding: 24px; }
+    .modal-shell.is-open { display: flex; }
+    .modal-backdrop { position: absolute; inset: 0; background: rgba(2,6,12,.78); backdrop-filter: blur(6px); animation: modalBackdropIn .2s ease; }
+    .modal-card { position: relative; width: min(100%, 512px); background: #171717; border: 1px solid #2b2b2b; border-radius: 8px; overflow: hidden; box-shadow: 0 28px 80px rgba(0,0,0,.45); animation: panelIn .22s cubic-bezier(.22,.8,.28,1); }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 26px 22px; border-bottom: 1px solid #2b2b2b; }
+    .modal-title { color: #fff; font-size: 18px; font-weight: 800; }
+    .modal-close { width: 34px; height: 34px; border-radius: 10px; border: none; background: transparent; color: #c3c3c3; font-size: 24px; cursor: pointer; line-height: 1; padding: 0; }
+    .modal-close:hover { background: rgba(255,255,255,.05); color: #fff; }
+    .modal-body { padding: 24px 22px 26px; }
+    .stripe-mark { width: 64px; height: 64px; margin: 0 auto 18px; background: #1b2642; color: #67a5ff; font-size: 31px; font-weight: 800; border-radius: 8px; }
+    .modal-copy { color: #b7bec7; font-size: 13px; line-height: 1.7; text-align: center; margin: 0 auto 18px; max-width: 400px; }
+    .form-grid { display: grid; gap: 16px; }
+    .field-label { display: block; color: #f3f4f6; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+    .field-label .required { color: #f87171; }
+    .field-input { width: 100%; border-radius: 8px; border: 1px solid #343434; background: #252525; color: #fff; font-size: 14px; padding: 12px 13px; outline: none; transition: border-color .18s ease, box-shadow .18s ease; }
+    .field-input:focus { border-color: rgba(90,146,255,.72); box-shadow: 0 0 0 3px rgba(59,130,246,.18); }
+    .field-help { color: #969ea8; font-size: 12px; line-height: 1.5; margin-top: 7px; }
+    .field-help a { color: #8db5ff; text-decoration: none; }
+    .field-help a:hover { text-decoration: underline; }
+    .toggle-row { display: flex; align-items: center; gap: 12px; margin-top: 2px; }
+    .toggle { position: relative; width: 38px; height: 22px; border-radius: 999px; border: 0; background: #4b5563; cursor: pointer; transition: .18s ease; }
+    .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: .18s ease; }
+    .toggle.is-on { background: #3b82f6; }
+    .toggle.is-on::after { transform: translateX(16px); }
+    .toggle-label { color: #f3f4f6; font-size: 13px; font-weight: 700; }
+    .modal-note { color: #9ca3af; font-size: 12px; line-height: 1.55; margin-top: 16px; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 12px; padding: 18px 22px 22px; border-top: 1px solid #2b2b2b; background: rgba(255,255,255,.03); }
+    .modal-action { padding: 10px 16px; border: 1px solid #343434; background: #1f1f1f; color: #f3f4f6; }
+    .modal-action.primary-btn { border-color: rgba(90,146,255,.45); background: #2563eb; color: #fff; }
+    .modal-action.primary-btn:hover { background: #1d4ed8; }
+    .modal-action:disabled { opacity: .65; cursor: wait; }
+    .field-error { color: #fca5a5; font-size: 12px; line-height: 1.5; margin-top: 7px; display: none; }
+    .field-error.is-visible { display: block; }
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(16px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes modalBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @media (max-width: 1040px) { .payment-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 760px) { .connected-method, .payment-item { flex-direction: column; align-items: stretch; } .connected-actions { justify-content: flex-start; } .status-banner { align-items: flex-start; } }
+    @media (max-width: 700px) { .payment-grid { grid-template-columns: 1fr; } .modal-shell { padding: 12px; } .modal-head, .modal-body, .modal-footer { padding-left: 18px; padding-right: 18px; } .modal-footer { flex-direction: column-reverse; } .modal-action { width: 100%; } }
+    :root[data-theme="light"] .account-tabs {
+      border-bottom-color: #d9e0ea;
+    }
+    :root[data-theme="light"] .account-tab {
+      color: #344054;
+    }
+    :root[data-theme="light"] .account-tab svg {
+      color: currentColor;
+    }
+    :root[data-theme="light"] .account-tab.active {
+      color: #175cd3;
+      border-bottom-color: #175cd3;
+    }
+    :root[data-theme="light"] .payment-card,
+    :root[data-theme="light"] .connected-method,
+    :root[data-theme="light"] .payment-item {
+      background: #ffffff;
+      border-color: #e4e7ec;
+      box-shadow: 0 8px 24px rgba(16,24,40,.04), 0 1px 4px rgba(16,24,40,.03);
+    }
+    :root[data-theme="light"] .connected-method:hover,
+    :root[data-theme="light"] .payment-item:hover {
+      background: #f8fafc;
+      border-color: #d0d5dd;
+    }
+    :root[data-theme="light"] .section-title,
+    :root[data-theme="light"] .section-label,
+    :root[data-theme="light"] .connected-title,
+    :root[data-theme="light"] .payment-name,
+    :root[data-theme="light"] .modal-title,
+    :root[data-theme="light"] .field-label,
+    :root[data-theme="light"] .toggle-label {
+      color: #101828;
+      font-weight: 500;
+    }
+    :root[data-theme="light"] .section-hint,
+    :root[data-theme="light"] .connected-sub,
+    :root[data-theme="light"] .payment-sub,
+    :root[data-theme="light"] .modal-copy,
+    :root[data-theme="light"] .field-help,
+    :root[data-theme="light"] .modal-note {
+      color: #667085;
+    }
+    :root[data-theme="light"] .status-banner {
+      background: #fef3f2;
+      border-color: #fecdca;
+    }
+    :root[data-theme="light"] .status-banner-main,
+    :root[data-theme="light"] .status-banner-title,
+    :root[data-theme="light"] .status-banner-close,
+    :root[data-theme="light"] #status-banner-text,
+    :root[data-theme="light"] .status-banner * {
+      color: #b42318;
+    }
+    :root[data-theme="light"] .connected-icon,
+    :root[data-theme="light"] .stripe-mark {
+      background: #eef4ff;
+      color: #2f6bff;
+    }
+    :root[data-theme="light"] .payment-logo {
+      color: #ffffff;
+    }
+    :root[data-theme="light"] .ghost-btn,
+    :root[data-theme="light"] .payment-connect,
+    :root[data-theme="light"] .modal-action {
+      background: #ffffff;
+      border-color: #d0d5dd;
+      color: #101828;
+    }
+    :root[data-theme="light"] .ghost-btn:hover,
+    :root[data-theme="light"] .payment-connect:hover,
+    :root[data-theme="light"] .payment-connect.primary:hover,
+    :root[data-theme="light"] .modal-action:hover {
+      background: #f8fafc;
+    }
+    :root[data-theme="light"] .payment-connect.soon {
+      color: #344054;
+    }
+    :root[data-theme="light"] .meta-chip {
+      background: #f8fafc;
+      border-color: #d0d5dd;
+      color: #344054;
+    }
+    :root[data-theme="light"] .payment-divider,
+    :root[data-theme="light"] .modal-head,
+    :root[data-theme="light"] .modal-footer {
+      border-color: #e4e7ec;
+    }
+    :root[data-theme="light"] .modal-backdrop {
+      background: rgba(15,23,42,.22);
+      backdrop-filter: blur(8px);
+    }
+    :root[data-theme="light"] .modal-card {
+      background: #ffffff;
+      border-color: #e4e7ec;
+      box-shadow: 0 24px 60px rgba(16,24,40,.18);
+    }
+    :root[data-theme="light"] .modal-footer {
+      background: #f8fafc;
+    }
+    :root[data-theme="light"] .modal-close {
+      color: #667085;
+    }
+    :root[data-theme="light"] .modal-close:hover {
+      background: #f2f4f7;
+      color: #101828;
+    }
+    :root[data-theme="light"] .field-input {
+      background: #ffffff;
+      border-color: #d0d5dd;
+      color: #101828;
+    }
+    :root[data-theme="light"] .field-input::placeholder {
+      color: #98a2b3;
+    }
+    :root[data-theme="light"] .toggle {
+      background: #475467;
+    }
+  </style>
+</head>
+<body>
+  <div class="dash-wrap">
+<div id="sidebar"></div>
+<script>
+  (function () {
+    try {
+      var mount = document.getElementById('sidebar');
+        var cached = sessionStorage.getItem('clypex_sidebar_markup_v2');
+      if (mount && cached) mount.innerHTML = cached;
+    } catch (error) {}
+  })();
+</script>
+    <div class="main">
+      <div class="page-content">
+        <section class="account-shell">
+          <div class="pg-hdr">
+            <div>
+              <div class="pg-title">Account Settings</div>
+              <div class="pg-sub">Manage your account preferences and security settings.</div>
+            </div>
+          </div>
+          <div class="account-tabs">
+<a class="account-tab" href="account-settings?tab=profile"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="4.2" r="2.2" stroke="currentColor" stroke-width="1.2"/><path d="M2.2 12c0-2.1 2.1-3.9 4.8-3.9 2.6 0 4.8 1.8 4.8 3.9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Profile</a>
+<a class="account-tab" href="account-settings?tab=security"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1.6 2.7 3.4v2.9c0 2.4 1.6 4.2 4.3 5.3 2.7-1.1 4.3-2.9 4.3-5.3V3.4L7 1.6Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>Security</a>
+<a class="account-tab active" href="payments"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1.5" y="3" width="11" height="8" rx="1.6" stroke="currentColor" stroke-width="1.2"/><path d="M1.5 5.8h11" stroke="currentColor" stroke-width="1.2"/></svg>Payment Methods</a>
+<a class="account-tab" href="account-settings?tab=billing"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="2" y="2.5" width="10" height="9" rx="1.4" stroke="currentColor" stroke-width="1.2"/><path d="M4.4 2.5V1.4M9.6 2.5V1.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Billing</a>
+<a class="account-tab" href="teams"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="4.8" cy="4.4" r="1.8" stroke="currentColor" stroke-width="1.2"/><circle cx="9.6" cy="4.4" r="1.8" stroke="currentColor" stroke-width="1.2"/><path d="M2 11.5c0-1.9 1.5-3.3 3.5-3.3s3.5 1.4 3.5 3.3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M10.6 8.4c1 .3 1.9 1.2 1.9 3.1" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Teams</a>
+      <a class="account-tab" href="api-keys"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M4 4L1.8 7 4 10M10 4 12.2 7 10 10M8 2 6 12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>API &amp; Integrations</a>
+          </div>
+          <div class="payment-card">
+            <div id="status-banner" class="status-banner" aria-live="polite">
+              <div class="status-banner-main">
+                <div id="status-banner-title" class="status-banner-title"></div>
+                <div id="status-banner-text"></div>
+              </div>
+              <button id="status-banner-close" class="status-banner-close" type="button" aria-label="Dismiss message">&times;</button>
+            </div>
+            <div class="section-title">Payment Methods</div>
+            <div class="section-label">Connected Methods</div>
+            <div class="section-hint">Stripe is wired to a live backend check. When a store owner connects it, Clypex validates the provided keys against Stripe before saving the integration.</div>
+            <div id="connected-list" class="connected-list"></div>
+            <div class="payment-divider"></div>
+            <div class="section-label">Available Payment Methods</div>
+            <div id="payment-grid" class="payment-grid"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+  <div id="stripe-modal" class="modal-shell" aria-hidden="true">
+    <div class="modal-backdrop" data-close-modal="true"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="stripe-modal-title">
+      <div class="modal-head">
+        <div id="stripe-modal-title" class="modal-title">Configure Stripe</div>
+        <button id="stripe-modal-close" class="modal-close" type="button" aria-label="Close Stripe dialog">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="stripe-mark">S</div>
+        <div class="modal-copy">Configure how Stripe behaves on your storefront. We verify the secret key directly with Stripe before the connection is stored on your account.</div>
+        <form id="stripe-form" class="form-grid">
+          <div>
+            <label class="field-label" for="stripe-publishable-key">Publishable key <span class="required">*</span></label>
+            <input id="stripe-publishable-key" class="field-input" type="text" autocomplete="off" spellcheck="false" placeholder="pk_live_xxxxxxxxxxxx"/>
+          </div>
+          <div>
+            <label class="field-label" for="stripe-secret-key">Secret key <span class="required">*</span></label>
+            <input id="stripe-secret-key" class="field-input" type="password" autocomplete="off" spellcheck="false" placeholder="sk_live_xxxxxxxxxxxx"/>
+            <div class="field-help">You can find both keys in your Stripe Dashboard under <a href="https://dashboard.stripe.com/apikeys" target="_blank" rel="noopener noreferrer">Developers &gt; API keys</a>.</div>
+          </div>
+          <div>
+            <label class="field-label" for="stripe-payment-method-configuration-id">Payment method configuration ID</label>
+            <input id="stripe-payment-method-configuration-id" class="field-input" type="text" autocomplete="off" spellcheck="false" placeholder="pmc_xxxxxxxxxxxx"/>
+            <div class="field-help">Optional. If provided, Clypex verifies that configuration too and stores it for your checkout setup.</div>
+          </div>
+          <div class="toggle-row">
+            <button id="stripe-billing-toggle" class="toggle" type="button" aria-pressed="false"></button>
+            <div class="toggle-label">Require billing information</div>
+          </div>
+          <div id="stripe-form-error" class="field-error" aria-live="polite"></div>
+        </form>
+        <div class="modal-note">For marketplaces and multi-vendor payouts, Stripe recommends Stripe Connect onboarding instead of asking merchants for raw secret keys. This screen follows your requested key-based setup and validates those credentials live.</div>
+      </div>
+      <div class="modal-footer">
+        <button id="stripe-cancel" class="modal-action" type="button">Cancel</button>
+        <button id="stripe-save" class="modal-action primary-btn" type="button">Save changes</button>
+      </div>
+    </div>
+  </div>
+  <script src="clypex-store.js"></script>
+  <script src="_sidebar.js"></script>
+  <script>
+    (() => {
+      const STRIPE_API_URL = 'api/stripe_connect.php';
+      const methods = [
+        { name: 'Square', color: '#5b5f66', label: 'SQ', subtitle: 'Card processing' },
+        { name: 'Shopify', color: '#8cc152', label: 'S', subtitle: 'Store payments' },
+        { name: 'NMI', color: '#3e1b68', label: 'N', subtitle: 'Gateway integration' },
+        { name: 'Northbridge', color: '#2f64ff', label: 'N', subtitle: 'Merchant services' },
+        { name: 'Card-Setup', color: '#060606', label: 'C', subtitle: 'Card setup flow' },
+        { name: 'Pandabase', color: '#3569f6', label: 'P', subtitle: 'Alternative checkout' },
+        { name: 'PebblePay', color: '#090909', label: 'PP', subtitle: 'Digital checkout' },
+        { name: 'moneymotion', color: '#1e1e1e', label: 'm', subtitle: 'Mobile payments' },
+        { name: 'Storrik', color: '#050505', label: 'S', subtitle: 'Storefront billing' },
+        { name: 'Authorize.net', color: '#34406f', label: 'A', subtitle: 'Gateway support' },
+        { name: 'Mollie', color: '#141414', label: 'm', subtitle: 'EU payments' },
+        { name: 'Stripe', color: '#635bff', label: 'S', subtitle: 'Cards, wallets, Link', provider: 'stripe' },
+        { name: 'SumUp', color: '#050505', label: 'SU', subtitle: 'In-person + online' },
+        { name: 'PayPal (Friends & Family)', color: '#0b55c9', label: 'P', subtitle: 'Manual transfer' },
+        { name: 'PayPal', color: '#0b55c9', label: 'P', subtitle: 'Wallet checkout' },
+        { name: 'Cash App', color: '#0ecb51', label: '$', subtitle: 'Cash App Pay' },
+        { name: 'Paddle', color: '#ffd43b', label: 'P', subtitle: 'Merchant of record' },
+        { name: 'FastSpring', color: '#f06a2d', label: 'FS', subtitle: 'Subscriptions + tax' },
+        { name: 'Bitcoin', color: '#f7931a', label: 'B', subtitle: 'Crypto payments' },
+        { name: 'Litecoin', color: '#a0a0a0', label: 'L', subtitle: 'Crypto payments' },
+        { name: 'Ethereum', color: '#6f8cff', label: 'E', subtitle: 'Crypto payments' },
+        { name: 'Monero', color: '#ff7a00', label: 'M', subtitle: 'Crypto payments' },
+        { name: 'USDT (BEP20)', color: '#58c6a9', label: 'T', subtitle: 'Stablecoin' },
+        { name: 'USDT (Solana)', color: '#58c6a9', label: 'T', subtitle: 'Stablecoin' },
+        { name: 'USDT (ERC20)', color: '#58c6a9', label: 'T', subtitle: 'Stablecoin' },
+        { name: 'USDT', color: '#58c6a9', label: 'T', subtitle: 'Stablecoin' },
+        { name: 'Dogecoin', color: '#d4b53f', label: 'D', subtitle: 'Crypto payments' },
+        { name: 'Dash', color: '#1f8fe5', label: 'D', subtitle: 'Crypto payments' },
+        { name: 'USD Coin (BEP20)', color: '#2f7dd8', label: 'U', subtitle: 'Stablecoin' },
+        { name: 'USD Coin (Solana)', color: '#2f7dd8', label: 'U', subtitle: 'Stablecoin' },
+        { name: 'USD Coin (ERC20)', color: '#2f7dd8', label: 'U', subtitle: 'Stablecoin' },
+        { name: 'Solana', color: '#8d51ff', label: 'S', subtitle: 'Crypto payments' },
+        { name: 'Nano', color: '#2f9de7', label: 'N', subtitle: 'Crypto payments' },
+        { name: 'Tron', color: '#ff2e2e', label: 'T', subtitle: 'Crypto payments' },
+        { name: 'BNB (BEP20)', color: '#f2c318', label: 'B', subtitle: 'Crypto payments' },
+        { name: 'Binance USD (BUSD)', color: '#f2c318', label: 'B', subtitle: 'Stablecoin' },
+        { name: 'Bitcoin Cash', color: '#18c98b', label: 'B', subtitle: 'Crypto payments' },
+        { name: 'Shiba Inu', color: '#ef2f22', label: 'S', subtitle: 'Crypto payments' },
+        { name: 'Cardano', color: '#1749d1', label: 'C', subtitle: 'Crypto payments' }
+      ];
+
+      const state = { stripeIntegration: null, isSaving: false, billingRequired: false };
+      const connectedList = document.getElementById('connected-list');
+      const paymentGrid = document.getElementById('payment-grid');
+      const statusBanner = document.getElementById('status-banner');
+      const statusBannerTitle = document.getElementById('status-banner-title');
+      const statusBannerText = document.getElementById('status-banner-text');
+      const stripeModal = document.getElementById('stripe-modal');
+      const stripeFormError = document.getElementById('stripe-form-error');
+      const stripePublishableKey = document.getElementById('stripe-publishable-key');
+      const stripeSecretKey = document.getElementById('stripe-secret-key');
+      const stripePaymentMethodConfigurationId = document.getElementById('stripe-payment-method-configuration-id');
+      const stripeBillingToggle = document.getElementById('stripe-billing-toggle');
+      const stripeCancel = document.getElementById('stripe-cancel');
+      const stripeSave = document.getElementById('stripe-save');
+      const stripeModalClose = document.getElementById('stripe-modal-close');
+
+      function escapeHtml(value) {
+        return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function formatDate(value) {
+        if (!value) return '';
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return '';
+        return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(date);
+      }
+
+      function setBanner(type, title, text) {
+        statusBanner.classList.add('is-visible');
+        statusBanner.classList.toggle('is-error', type === 'error');
+        statusBannerTitle.textContent = title;
+        statusBannerText.textContent = text;
+      }
+
+      function clearBanner() {
+        statusBanner.classList.remove('is-visible', 'is-error');
+        statusBannerTitle.textContent = '';
+        statusBannerText.textContent = '';
+      }
+
+      function setFormError(message) {
+        stripeFormError.textContent = message || '';
+        stripeFormError.classList.toggle('is-visible', Boolean(message));
+      }
+
+      function setBillingRequired(isRequired) {
+        state.billingRequired = Boolean(isRequired);
+        stripeBillingToggle.classList.toggle('is-on', state.billingRequired);
+        stripeBillingToggle.setAttribute('aria-pressed', state.billingRequired ? 'true' : 'false');
+      }
+
+      function setSaving(isSaving) {
+        state.isSaving = isSaving;
+        stripeSave.disabled = isSaving;
+        stripeCancel.disabled = isSaving;
+        stripeModalClose.disabled = isSaving;
+        stripeSave.textContent = isSaving ? 'Connecting...' : 'Save changes';
+        renderAvailableMethods();
+      }
+
+      function openStripeModal() {
+        setFormError('');
+        stripePublishableKey.value = '';
+        stripeSecretKey.value = '';
+        stripePaymentMethodConfigurationId.value = state.stripeIntegration?.paymentMethodConfigurationId || '';
+        setBillingRequired(state.stripeIntegration?.requireBillingInformation || false);
+        stripeModal.classList.add('is-open');
+        stripeModal.setAttribute('aria-hidden', 'false');
+        setTimeout(() => stripePublishableKey.focus(), 30);
+      }
+
+      function closeStripeModal() {
+        if (state.isSaving) return;
+        stripeModal.classList.remove('is-open');
+        stripeModal.setAttribute('aria-hidden', 'true');
+        setFormError('');
+      }
+
+      function renderConnectedMethods() {
+        const items = ['<div class="connected-method"><div class="connected-main"><div class="connected-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="2" y="4" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M2 7h14" stroke="currentColor" stroke-width="1.3"/></svg></div><div class="connected-copy"><div class="connected-title-row"><div class="connected-title">Customer Balance</div></div><div class="connected-sub">An internal wallet balance for instant, fee-free payments using your platform credits.</div></div></div></div>'];
+        if (state.stripeIntegration) {
+          const stripe = state.stripeIntegration;
+          const account = stripe.account || {};
+          const chips = [`<span class="meta-chip live">${stripe.livemode ? 'Live mode' : 'Test mode'}</span>`, `<span class="meta-chip ${account.chargesEnabled ? 'ok' : 'warn'}">${account.chargesEnabled ? 'Charges enabled' : 'Charges pending'}</span>`, `<span class="meta-chip ${account.payoutsEnabled ? 'ok' : 'warn'}">${account.payoutsEnabled ? 'Payouts enabled' : 'Payouts pending'}</span>`, stripe.requireBillingInformation ? '<span class="meta-chip">Billing required</span>' : '', stripe.paymentMethodConfiguration?.id ? `<span class="meta-chip">PMC ${escapeHtml(stripe.paymentMethodConfiguration.id)}</span>` : '', account.country ? `<span class="meta-chip">${escapeHtml(account.country)}</span>` : '', account.defaultCurrency ? `<span class="meta-chip">${escapeHtml(account.defaultCurrency)}</span>` : ''].filter(Boolean).join('');
+          items.push(`<div class="connected-method"><div class="connected-main"><div class="payment-logo" style="background:#635bff">S</div><div class="connected-copy"><div class="connected-title-row"><div class="connected-title">Stripe</div><span class="meta-chip ${stripe.livemode ? 'live' : ''}">${stripe.livemode ? 'Live' : 'Test'}</span></div><div class="connected-sub">Connected to ${escapeHtml(account.displayName || 'Stripe account')} (${escapeHtml(account.id || 'Unknown account')}). Publishable key ${escapeHtml(stripe.publishableKeyMasked || '')} and secret key ${escapeHtml(stripe.secretKeyMasked || '')} are stored on the server.</div><div class="connected-meta">${chips}</div><div class="connected-meta">${stripe.connectedAt ? `<span class="meta-chip">Connected ${escapeHtml(formatDate(stripe.connectedAt))}</span>` : ''}${account.email ? `<span class="meta-chip">${escapeHtml(account.email)}</span>` : ''}${account.businessType ? `<span class="meta-chip">${escapeHtml(account.businessType)}</span>` : ''}</div></div></div><div class="connected-actions"><button class="ghost-btn" type="button" data-action="reconnect-stripe">Reconnect</button><button class="danger-btn" type="button" data-action="disconnect-stripe">Disconnect</button></div></div>`);
+        }
+        connectedList.innerHTML = items.join('');
+      }
+
+      function renderAvailableMethods() {
+        paymentGrid.innerHTML = methods.map((method) => {
+          if (method.provider === 'stripe') {
+            const connected = Boolean(state.stripeIntegration);
+            const label = state.isSaving ? 'Working...' : connected ? 'Connected' : 'Connect';
+            const classes = ['payment-connect', connected ? 'connected' : 'primary'].join(' ');
+            return `<div class="payment-item"><div class="payment-left"><div class="payment-logo" style="background:${method.color}">${method.label}</div><div class="payment-name-wrap"><div class="payment-name">${method.name}</div><div class="payment-sub">${method.subtitle}</div></div></div><button class="${classes}" type="button" data-provider="stripe" ${state.isSaving ? 'disabled' : ''}>${label}</button></div>`;
+          }
+          return `<div class="payment-item"><div class="payment-left"><div class="payment-logo" style="background:${method.color}">${method.label}</div><div class="payment-name-wrap"><div class="payment-name">${method.name}</div><div class="payment-sub">${method.subtitle}</div></div></div><button class="payment-connect soon" type="button" data-provider="coming-soon">Soon</button></div>`;
+        }).join('');
+      }
+
+      async function loadStripeIntegration() {
+        try {
+          const response = await fetch(STRIPE_API_URL, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } });
+          const payload = await response.json();
+          if (!response.ok || !payload.success) throw new Error(payload.message || 'Could not load Stripe integration.');
+          state.stripeIntegration = payload.connected ? payload.integration : null;
+          renderConnectedMethods();
+          renderAvailableMethods();
+        } catch (error) {
+          renderConnectedMethods();
+          renderAvailableMethods();
+          setBanner('error', 'Stripe status unavailable', error.message || 'Could not load the current Stripe connection.');
+        }
+      }
+
+      async function saveStripeIntegration() {
+        const publishableKey = stripePublishableKey.value.trim();
+        const secretKey = stripeSecretKey.value.trim();
+        const paymentMethodConfigurationId = stripePaymentMethodConfigurationId.value.trim();
+        if (!publishableKey || !secretKey) {
+          setFormError('Publishable key and secret key are required.');
+          return;
+        }
+        setFormError('');
+        setSaving(true);
+        try {
+          const response = await fetch(STRIPE_API_URL, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ publishableKey, secretKey, paymentMethodConfigurationId, requireBillingInformation: state.billingRequired }) });
+          const payload = await response.json();
+          if (!response.ok || !payload.success) throw new Error(payload.message || 'Stripe rejected the connection.');
+          state.stripeIntegration = payload.integration || null;
+          renderConnectedMethods();
+          renderAvailableMethods();
+          closeStripeModal();
+          setBanner('success', 'Stripe connected', 'The Stripe credentials were verified and saved to this store.');
+        } catch (error) {
+          setFormError(error.message || 'Could not save the Stripe integration.');
+        } finally {
+          setSaving(false);
+        }
+      }
+
+      async function disconnectStripeIntegration() {
+        const confirmed = window.confirm('Disconnect Stripe from this store? Existing saved credentials will be removed.');
+        if (!confirmed) return;
+        try {
+          const response = await fetch(STRIPE_API_URL, { method: 'DELETE', credentials: 'same-origin', headers: { 'Accept': 'application/json' } });
+          const payload = await response.json();
+          if (!response.ok || !payload.success) throw new Error(payload.message || 'Could not disconnect Stripe.');
+          state.stripeIntegration = null;
+          renderConnectedMethods();
+          renderAvailableMethods();
+          setBanner('success', 'Stripe disconnected', 'The saved Stripe credentials were removed from this store.');
+        } catch (error) {
+          setBanner('error', 'Disconnect failed', error.message || 'Could not disconnect Stripe.');
+        }
+      }
+
+      paymentGrid.addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-provider]');
+        if (!button) return;
+        const provider = button.getAttribute('data-provider');
+        if (provider === 'stripe') return openStripeModal();
+        setBanner('success', 'Coming soon', 'This payment provider is listed in the UI, but only Stripe is wired to a live backend right now.');
+      });
+
+      connectedList.addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-action]');
+        if (!button) return;
+        const action = button.getAttribute('data-action');
+        if (action === 'reconnect-stripe') openStripeModal();
+        if (action === 'disconnect-stripe') disconnectStripeIntegration();
+      });
+
+      stripeBillingToggle.addEventListener('click', () => setBillingRequired(!state.billingRequired));
+      stripeSave.addEventListener('click', saveStripeIntegration);
+      stripeCancel.addEventListener('click', closeStripeModal);
+      stripeModalClose.addEventListener('click', closeStripeModal);
+      document.getElementById('status-banner-close').addEventListener('click', clearBanner);
+      stripeModal.addEventListener('click', (event) => { if (event.target.matches('[data-close-modal="true"]')) closeStripeModal(); });
+      document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && stripeModal.classList.contains('is-open')) closeStripeModal(); });
+
+      renderConnectedMethods();
+      renderAvailableMethods();
+      loadStripeIntegration();
+    })();
+  </script>
+</body>
+</html>

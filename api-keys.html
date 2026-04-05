@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>API Keys — Clypex Dashboard</title>
+  <link rel="icon" href="assets/brand/clypex-icon.png" type="image/png"/>
+  <link rel="stylesheet" href="_styles.css"/>
+  <style>
+    .account-shell { width: 100%; max-width: 1280px; margin: 0 auto; }
+    .account-tabs { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid #2b2b2b; margin-bottom: 24px; }
+    .account-tab { display: inline-flex; align-items: center; gap: 8px; padding: 12px 0 13px; margin-bottom: -11px; color: #c6cad2; border-bottom: 2px solid transparent; font-size: 13px; text-decoration: none; font-family: var(--ui-display-font); letter-spacing: .07em; }
+    .account-tab svg { color: #a9b0ba; }
+    .account-tab.active { color: #5a92ff; border-bottom-color: var(--accent-color); font-weight: 500; }
+    .account-tab.active svg { color: #5a92ff; }
+    .api-card { background: #171717; border: 1px solid #2b2b2b; border-radius: 8px; padding: 24px; margin-bottom: 24px; }
+    .api-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    .api-title { color: #fff; font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+    .api-copy { color: #aeb6c0; font-size: 14px; line-height: 1.55; }
+    .api-empty { border: 1px solid #333; border-radius: 10px; background: rgba(255,255,255,.02); padding: 16px 18px; text-align: center; color: #aeb6c0; font-size: 14px; }
+    .api-list { display: grid; gap: 12px; }
+    .api-item { border: 1px solid #333; border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .api-item-title { color: #fff; font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .api-item-meta { color: #aeb6c0; font-size: 13px; }
+    .api-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 74px; height: 30px; padding: 0 12px; border-radius: 999px; background: rgba(59,130,246,.14); color: #9ec1ff; font-size: 12px; font-weight: 700; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 120; background: rgba(4,4,4,.72); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 22px; }
+    .modal-backdrop.open { display: flex; }
+    .api-modal { width: min(100%, 512px); max-height: calc(100vh - 40px); overflow: auto; border-radius: 8px; border: 1px solid #2b2b2b; background: #171717; box-shadow: 0 30px 90px rgba(0,0,0,.45); animation: modalIn .24s cubic-bezier(.22,.8,.28,1); }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(18px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 30px 24px 24px; border-bottom: 1px solid #2b2b2b; }
+    .modal-title { font-size: 18px; font-weight: 700; color: #f5f7fb; }
+    .modal-close { width: 38px; height: 38px; border: none; border-radius: 10px; background: transparent; color: #eceff4; cursor: pointer; }
+    .modal-close:hover { background: rgba(255,255,255,.05); }
+    .modal-body { padding: 24px; }
+    .modal-footer { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 24px; border-top: 1px solid #2b2b2b; background: rgba(255,255,255,.02); }
+    .form-group { margin-bottom: 18px; }
+    .form-label { display: block; color: #d8dbe1; font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+    .modal-subcopy { color: #aeb6c0; font-size: 15px; line-height: 1.55; margin-bottom: 24px; }
+    .form-label-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .field-count { color: #9ea4ae; font-size: 13px; font-weight: 500; }
+    .api-input { width: 100%; height: 38px; border-radius: 10px; border: 1px solid #343434; background: #2a2a2a; color: #f3f4f6; padding: 0 14px; outline: none; font-family: 'Inter', sans-serif; font-size: 13px; }
+    .api-input::placeholder { color: #8f96a0; }
+    .api-input:focus { border-color: var(--accent-color); }
+    .permissions-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .search-wrap { position: relative; flex: 1; }
+    .search-wrap svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #8f96a0; pointer-events: none; }
+    .search-wrap .api-input { padding-left: 38px; background: #171717; }
+    .select-all-btn { min-width: 88px; height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid #343434; background: transparent; color: #f3f4f6; font: 600 13px var(--ui-display-font); letter-spacing: .07em; cursor: pointer; }
+    .select-all-btn:hover { background: rgba(255,255,255,.03); }
+    .permissions-box { border: 1px solid #343434; border-radius: 12px; padding: 14px; max-height: 256px; overflow: auto; }
+    .permissions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .permission-chip { border: 1px solid #343434; border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 14px; color: #fff; background: rgba(255,255,255,.01); cursor: pointer; transition: .18s ease; }
+    .permission-chip:hover { background: rgba(255,255,255,.03); border-color: #434343; }
+    .permission-chip.is-on { border-color: rgba(63,120,243,.75); background: rgba(49,86,213,.18); }
+    .permission-chip-label { flex: 1; line-height: 1.45; }
+    .permission-toggle { position: relative; width: 44px; height: 24px; display: inline-block; flex-shrink: 0; }
+    .permission-toggle input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .permission-toggle-slider { position: absolute; inset: 0; border-radius: 999px; background: #26384b; transition: .2s ease; }
+    .permission-toggle-slider::before { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; border-radius: 50%; background: #fff; transition: .2s ease; }
+    .permission-toggle input:checked + .permission-toggle-slider { background: #2563eb; }
+    .permission-toggle input:checked + .permission-toggle-slider::before { transform: translateX(20px); }
+    .help-copy { color: #8f96a0; font-size: 12px; line-height: 1.55; margin-bottom: 12px; }
+    .ip-row, .password-row { display: grid; grid-template-columns: 1fr 42px; gap: 8px; }
+    .square-btn { width: 42px; height: 38px; border-radius: 10px; border: 1px solid #343434; background: transparent; color: #bfc5cf; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .square-btn:hover { background: rgba(255,255,255,.03); }
+    .optional { color: #9ea4ae; font-weight: 500; }
+    .form-error { color: #ff8484; font-size: 12px; margin-top: 8px; display: none; }
+    .form-error.show { display: block; }
+    @media (max-width: 760px) {
+      .api-head, .api-item, .modal-footer { flex-direction: column; align-items: stretch; }
+      .api-head .pg-actions, .modal-footer .btn-primary, .modal-footer .btn-act { width: 100%; }
+      .pg-actions .btn-act, .pg-actions .btn-primary { width: 100%; justify-content: center; }
+      .permissions-toolbar, .permissions-grid, .ip-row, .password-row { grid-template-columns: 1fr; flex-direction: column; }
+    }
+    :root[data-theme="light"] .account-tabs {
+      border-bottom-color: #d9e0ea;
+    }
+    :root[data-theme="light"] .account-tab {
+      color: #344054;
+    }
+    :root[data-theme="light"] .account-tab svg {
+      color: currentColor;
+    }
+    :root[data-theme="light"] .account-tab.active {
+      color: #175cd3;
+      border-bottom-color: #175cd3;
+    }
+    :root[data-theme="light"] .api-card,
+    :root[data-theme="light"] .api-empty,
+    :root[data-theme="light"] .api-item {
+      background: #ffffff;
+      border-color: #e4e7ec;
+      box-shadow: 0 8px 24px rgba(16,24,40,.04), 0 1px 4px rgba(16,24,40,.03);
+    }
+    :root[data-theme="light"] .api-title,
+    :root[data-theme="light"] .api-item-title,
+    :root[data-theme="light"] .modal-title,
+    :root[data-theme="light"] .form-label {
+      color: #101828;
+    }
+    :root[data-theme="light"] .api-copy,
+    :root[data-theme="light"] .api-empty,
+    :root[data-theme="light"] .api-item-meta,
+    :root[data-theme="light"] .modal-subcopy,
+    :root[data-theme="light"] .field-count,
+    :root[data-theme="light"] .help-copy {
+      color: #667085;
+    }
+    :root[data-theme="light"] .modal-backdrop {
+      background: rgba(15,23,42,.22);
+      backdrop-filter: blur(8px);
+    }
+    :root[data-theme="light"] .api-modal {
+      background: #ffffff;
+      border-color: #e4e7ec;
+      box-shadow: 0 24px 60px rgba(16,24,40,.18);
+    }
+    :root[data-theme="light"] .modal-header,
+    :root[data-theme="light"] .modal-footer {
+      border-color: #e4e7ec;
+    }
+    :root[data-theme="light"] .modal-footer {
+      background: #f8fafc;
+    }
+    :root[data-theme="light"] .api-input,
+    :root[data-theme="light"] .search-wrap .api-input,
+    :root[data-theme="light"] .square-btn,
+    :root[data-theme="light"] .select-all-btn {
+      background: #ffffff;
+      border-color: #d0d5dd;
+      color: #101828;
+    }
+    :root[data-theme="light"] .api-input::placeholder {
+      color: #98a2b3;
+    }
+    :root[data-theme="light"] .permissions-box {
+      background: #ffffff;
+      border-color: #e4e7ec;
+    }
+    :root[data-theme="light"] .permission-chip {
+      background: #ffffff;
+      border-color: #d0d5dd;
+      color: #101828;
+    }
+    :root[data-theme="light"] .permission-chip:hover {
+      background: #f8fafc;
+      border-color: #bfd0ff;
+    }
+    :root[data-theme="light"] .permission-chip.is-on {
+      background: #eef4ff;
+      border-color: #175cd3;
+    }
+    :root[data-theme="light"] .permission-toggle-slider {
+      background: #475467;
+    }
+  </style>
+</head>
+<body>
+  <div class="dash-wrap">
+<div id="sidebar"></div>
+<script>
+  (function () {
+    try {
+      var mount = document.getElementById('sidebar');
+        var cached = sessionStorage.getItem('clypex_sidebar_markup_v2');
+      if (mount && cached) mount.innerHTML = cached;
+    } catch (error) {}
+  })();
+</script>
+    <div class="main">
+      <div class="page-content">
+        <section class="account-shell">
+          <div class="pg-hdr">
+            <div>
+              <div class="pg-title">Account Settings</div>
+              <div class="pg-sub">Manage your account preferences and security settings.</div>
+            </div>
+          </div>
+
+          <div class="account-tabs">
+<a class="account-tab" href="account-settings?tab=profile"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="4.2" r="2.2" stroke="currentColor" stroke-width="1.2"/><path d="M2.2 12c0-2.1 2.1-3.9 4.8-3.9 2.6 0 4.8 1.8 4.8 3.9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Profile</a>
+<a class="account-tab" href="account-settings?tab=security"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1.6 2.7 3.4v2.9c0 2.4 1.6 4.2 4.3 5.3 2.7-1.1 4.3-2.9 4.3-5.3V3.4L7 1.6Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>Security</a>
+<a class="account-tab" href="payments"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1.5" y="3" width="11" height="8" rx="1.6" stroke="currentColor" stroke-width="1.2"/><path d="M1.5 5.8h11" stroke="currentColor" stroke-width="1.2"/></svg>Payment Methods</a>
+<a class="account-tab" href="account-settings?tab=billing"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="2" y="2.5" width="10" height="9" rx="1.4" stroke="currentColor" stroke-width="1.2"/><path d="M4.4 2.5V1.4M9.6 2.5V1.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Billing</a>
+<a class="account-tab" href="teams"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="4.8" cy="4.4" r="1.8" stroke="currentColor" stroke-width="1.2"/><circle cx="9.6" cy="4.4" r="1.8" stroke="currentColor" stroke-width="1.2"/><path d="M2 11.5c0-1.9 1.5-3.3 3.5-3.3s3.5 1.4 3.5 3.3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M10.6 8.4c1 .3 1.9 1.2 1.9 3.1" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Teams</a>
+<a class="account-tab active" href="api-keys"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M4 4L1.8 7 4 10M10 4 12.2 7 10 10M8 2 6 12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>API &amp; Integrations</a>
+          </div>
+
+          <div class="api-card">
+            <div class="api-head">
+              <div>
+                <div class="api-title">API Keys</div>
+                <div class="api-copy">Create and manage API keys to access the Clypex API.</div>
+              </div>
+              <div class="pg-actions">
+                <button class="btn-act" type="button"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 10L11 4M11 4H7M11 4V8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>API documentation</button>
+                <button id="create-api-key-btn" class="btn-primary" type="button"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Create API Key</button>
+              </div>
+            </div>
+            <div id="api-keys-state"></div>
+          </div>
+
+          <div class="api-card">
+            <div class="api-title">Authorized Applications</div>
+            <div class="api-copy" style="margin-bottom:20px">Applications that have been authorized to access your account.</div>
+            <div id="authorized-apps-state"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="api-modal" class="modal-backdrop">
+    <div class="api-modal" role="dialog" aria-modal="true" aria-labelledby="api-modal-title">
+      <div class="modal-header">
+        <div id="api-modal-title" class="modal-title">Create API Key</div>
+        <button id="api-close-btn" class="modal-close" type="button" aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-subcopy">API keys allow external applications to access your Clypex account and storefronts.</div>
+        <div class="form-group">
+          <label class="form-label" for="api-key-name">Label <span style="color:#ff7b7b">*</span></label>
+          <input id="api-key-name" class="api-input" type="text" placeholder="My Application Key"/>
+          <div id="api-key-name-error" class="form-error">Label is required.</div>
+        </div>
+        <div class="form-group">
+          <div class="form-label-row">
+            <div class="form-label">Permissions</div>
+            <div id="permissions-count" class="field-count">0 of 44 selected</div>
+          </div>
+          <div class="permissions-toolbar">
+            <div class="search-wrap">
+              <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" stroke-width="1.3"/><path d="M10 10L13 13" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              <input id="permissions-search" class="api-input" type="search" placeholder="Search permissions..."/>
+            </div>
+            <button id="permissions-select-all" class="select-all-btn" type="button">Select All</button>
+          </div>
+          <div class="permissions-box">
+            <div id="permissions-grid" class="permissions-grid"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ip-address-input">IP Whitelisting <span class="optional">(Optional)</span></label>
+          <div class="help-copy">No IP restrictions - API key will work from any IP address</div>
+          <div class="ip-row">
+            <input id="ip-address-input" class="api-input" type="text" placeholder="Enter IP address (e.g., 192.168.1.1)"/>
+            <button id="add-ip-btn" class="square-btn" type="button" aria-label="Add IP">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label" for="api-password">Password</label>
+          <div class="password-row">
+            <input id="api-password" class="api-input" type="password" value="***********" readonly/>
+            <button id="toggle-password-btn" class="square-btn" type="button" aria-label="Toggle password">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M1.5 8s2.4-3.8 6.5-3.8S14.5 8 14.5 8s-2.4 3.8-6.5 3.8S1.5 8 1.5 8Z" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.2"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="api-cancel-btn" class="btn-act" type="button">Cancel</button>
+        <button id="api-submit-btn" class="btn-primary" type="button">Create API Key</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="clypex-store.js"></script>
+  <script src="_sidebar.js"></script>
+  <script>
+    (async () => {
+      await window.ClypexStore.ready;
+
+      const PERMISSIONS = [
+        'Update Stores','Update Affiliates','Update Products','Update Tickets','Update Coupons','Update Customers','Update Categories','Create Stores',
+        'Create Products','Create Coupons','Create Customers','Create Categories','View Stores','View Store Analytics','View Affiliates','View Products',
+        'View User','View Enabled Cryptocurrencies','View Orders','View Tickets','View Coupons','View Customers','View Categories','Delete Coupons',
+        'Delete Products','Delete Tickets','Delete Categories','Deliver Orders','Create Webhooks','Update Webhooks','Delete Webhooks','View Webhooks',
+        'Create Orders','Refund Orders','View Discount Dialogs','Create Discount Dialogs','Update Discount Dialogs','Delete Discount Dialogs','View Blacklist','Create Blacklist Rules',
+        'Update Blacklist Rules','Delete Blacklist Rules','View Email Marketing','Update Email Marketing'
+      ];
+      const refs = {
+        modal: document.getElementById('api-modal'),
+        name: document.getElementById('api-key-name'),
+        password: document.getElementById('api-password'),
+        error: document.getElementById('api-key-name-error'),
+        keysState: document.getElementById('api-keys-state'),
+        appsState: document.getElementById('authorized-apps-state'),
+        permissionsGrid: document.getElementById('permissions-grid'),
+        permissionsSearch: document.getElementById('permissions-search'),
+        permissionsCount: document.getElementById('permissions-count'),
+        ipInput: document.getElementById('ip-address-input')
+      };
+      const state = { search: '', generatedSecret: '', selectedPermissions: new Set() };
+      const { getApiKeys, saveApiKeys, getOauthApps } = window.ClypexStore;
+
+      function randomSecret() {
+        return 'ck_' + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
+      }
+
+      function selectedPermissions() {
+        return Array.from(state.selectedPermissions);
+      }
+
+      function updatePermissionCount() {
+        refs.permissionsCount.textContent = selectedPermissions().length + ' of 44 selected';
+      }
+
+      function renderPermissions() {
+        const filtered = PERMISSIONS.filter(permission => permission.toLowerCase().includes(state.search.toLowerCase()));
+        refs.permissionsGrid.innerHTML = filtered.map(permission => `
+          <label class="permission-chip ${state.selectedPermissions.has(permission) ? 'is-on' : ''}" data-permission>
+            <span class="permission-chip-label">${window.ClypexStore.escapeHtml(permission)}</span>
+            <span class="permission-toggle">
+              <input type="checkbox" value="${window.ClypexStore.escapeHtml(permission)}" ${state.selectedPermissions.has(permission) ? 'checked' : ''}/>
+              <span class="permission-toggle-slider"></span>
+            </span>
+          </label>
+        `).join('');
+        updatePermissionCount();
+      }
+
+      function setModal(open) {
+        refs.modal.classList.toggle('open', open);
+      }
+
+      function renderKeys() {
+        const keys = getApiKeys();
+        refs.keysState.innerHTML = keys.length ? `
+          <div class="api-list">
+            ${keys.map(key => `
+              <div class="api-item">
+                <div>
+                  <div class="api-item-title">${window.ClypexStore.escapeHtml(key.name)}</div>
+                  <div class="api-item-meta">${window.ClypexStore.escapeHtml(key.preview)} • Created ${window.ClypexStore.formatDate(key.createdAt)}</div>
+                </div>
+                <div class="api-chip">Active</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : '<div class="api-empty">You have not created any API keys yet.</div>';
+      }
+
+      function renderApps() {
+        const apps = getOauthApps();
+        refs.appsState.innerHTML = apps.length ? `
+          <div class="api-list">
+            ${apps.map(app => `
+              <div class="api-item">
+                <div>
+                  <div class="api-item-title">${window.ClypexStore.escapeHtml(app.name)}</div>
+                  <div class="api-item-meta">${app.permissions.length} permission${app.permissions.length === 1 ? '' : 's'} • ${app.redirects.length} redirect URL${app.redirects.length === 1 ? '' : 's'}</div>
+                </div>
+                <div class="api-chip">Authorized</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : '<div class="api-empty">No applications have been authorized to access your account.</div>';
+      }
+
+      document.getElementById('create-api-key-btn').addEventListener('click', () => {
+        refs.name.value = '';
+        refs.ipInput.value = '';
+        refs.error.classList.remove('show');
+        state.search = '';
+        state.generatedSecret = randomSecret();
+        state.selectedPermissions = new Set();
+        refs.password.value = '***********';
+        refs.permissionsSearch.value = '';
+        renderPermissions();
+        setModal(true);
+      });
+      document.getElementById('api-close-btn').addEventListener('click', () => setModal(false));
+      document.getElementById('api-cancel-btn').addEventListener('click', () => setModal(false));
+      document.getElementById('permissions-select-all').addEventListener('click', () => {
+        state.selectedPermissions = new Set(PERMISSIONS);
+        renderPermissions();
+        updatePermissionCount();
+      });
+      document.getElementById('toggle-password-btn').addEventListener('click', () => {
+        refs.password.type = refs.password.type === 'password' ? 'text' : 'password';
+        refs.password.value = refs.password.type === 'text' ? state.generatedSecret : '***********';
+      });
+      refs.permissionsSearch.addEventListener('input', () => {
+        state.search = refs.permissionsSearch.value.trim();
+        renderPermissions();
+      });
+      refs.permissionsGrid.addEventListener('change', event => {
+        const input = event.target.closest('input[type="checkbox"]');
+        if (!input) return;
+        if (input.checked) state.selectedPermissions.add(input.value);
+        else state.selectedPermissions.delete(input.value);
+        const chip = input.closest('.permission-chip');
+        if (chip) chip.classList.toggle('is-on', input.checked);
+        updatePermissionCount();
+      });
+      document.getElementById('api-submit-btn').addEventListener('click', () => {
+        const name = refs.name.value.trim();
+        refs.error.classList.toggle('show', !name);
+        if (!name) return;
+        const keys = getApiKeys();
+        const secret = state.generatedSecret || randomSecret();
+        keys.unshift({
+          id: 'key_' + Date.now(),
+          name,
+          preview: secret.slice(0, 8) + '...' + secret.slice(-4),
+          permissions: selectedPermissions(),
+          ipWhitelist: refs.ipInput.value.trim() ? [refs.ipInput.value.trim()] : [],
+          createdAt: Date.now()
+        });
+        saveApiKeys(keys);
+        renderKeys();
+        setModal(false);
+      });
+      refs.modal.addEventListener('click', event => {
+        if (event.target === refs.modal) setModal(false);
+      });
+
+      renderKeys();
+      renderApps();
+      renderPermissions();
+      window.addEventListener('clypex:api-keys-updated', renderKeys);
+      window.addEventListener('clypex:oauth-apps-updated', renderApps);
+    })();
+  </script>
+</body>
+</html>
+

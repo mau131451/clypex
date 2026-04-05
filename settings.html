@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Settings — Clypex Dashboard</title>
+  <link rel="icon" href="assets/brand/clypex-icon.png" type="image/png"/>
+  <link rel="stylesheet" href="_styles.css"/>
+  <style>
+    .settings-shell { width: 100%; max-width: 1280px; margin: 0 auto; }
+    .settings-tabs { display: flex; align-items: center; gap: 26px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid #2b2b2b; margin-bottom: 24px; }
+    .settings-tab { display: inline-flex; align-items: center; gap: 8px; padding: 12px 0 13px; margin-bottom: -11px; color: #c6cad2; border: none; border-bottom: 2px solid transparent; background: none; font-size: 13px; font-weight: 500; cursor: pointer; font-family: var(--ui-display-font); letter-spacing: .07em; }
+    .settings-tab svg { color: #a9b0ba; }
+    .settings-tab.active { color: #5a92ff; border-bottom-color: var(--accent-color); }
+    .settings-tab.active svg { color: #5a92ff; }
+    .settings-panel { display: none; }
+    .settings-panel.active { display: block; }
+    .settings-card { background: #171717; border: 1px solid #2b2b2b; border-radius: 8px; padding: 24px; margin-bottom: 24px; }
+    .settings-card-title { color: #fff; font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .settings-card-sub { color: #aeb6c0; font-size: 14px; line-height: 1.6; margin-bottom: 24px; }
+    .settings-row-2, .settings-row-3, .branding-grid { display: grid; gap: 16px; }
+    .settings-row-2 { grid-template-columns: 1fr 1fr; }
+    .settings-row-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .branding-grid { grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 30px; }
+    .settings-group { margin-bottom: 22px; }
+    .settings-group:last-child { margin-bottom: 0; }
+    .settings-label, .section-mini-title { display: block; color: #fff; font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+    .required { color: #ef4444; }
+    .settings-input, .settings-textarea, .settings-select-search, .color-input { width: 100%; border-radius: 10px; border: 1px solid #353535; background: #2a2a2a; color: #f3f4f6; outline: none; font-family: 'Inter', sans-serif; }
+    .settings-input, .settings-select-search, .color-input { height: 38px; padding: 0 12px; font-size: 13px; }
+    .settings-textarea { min-height: 136px; padding: 12px; resize: vertical; font-size: 13px; }
+    .settings-input::placeholder, .settings-textarea::placeholder, .settings-select-search::placeholder, .color-input::placeholder { color: #9098a3; }
+    .settings-input:focus, .settings-textarea:focus, .settings-select-search:focus, .color-input:focus { border-color: var(--accent-color); }
+    .copy-wrap { display: grid; grid-template-columns: 1fr auto; }
+    .copy-wrap .settings-input { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+    .copy-btn, .btn-secondary, .btn-primary, .btn-danger { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 10px; font: 600 13px var(--ui-display-font); letter-spacing: .07em; cursor: pointer; }
+    .copy-btn, .btn-secondary { border: 1px solid #353535; background: transparent; color: #f3f4f6; }
+    .copy-btn { min-width: 70px; border-left: none; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+    .copy-btn:hover, .btn-secondary:hover { background: rgba(255,255,255,.03); }
+    .btn-primary { border: 1px solid var(--accent-color); background: var(--accent-color); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-danger { border: 1px solid #b53a3a; background: #a33232; color: #ffe7e7; }
+    .btn-danger:hover { background: #8e2a2a; border-color: #8e2a2a; }
+    .toggle-line, .maintenance-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .toggle-line { margin-bottom: 18px; }
+    .toggle-line:last-child { margin-bottom: 0; }
+    .toggle-copy-wrap { flex: 1; }
+    .toggle-title { color: #fff; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .toggle-copy, .maintenance-copy, .branding-copy, .helper-copy, .empty-copy { color: #aeb6c0; font-size: 13px; line-height: 1.55; }
+    .section-mini-title { margin-top: 26px; }
+    .switch { position: relative; width: 36px; height: 22px; min-width: 36px; margin-top: 3px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch-slider { position: absolute; inset: 0; border-radius: 999px; background: #4a4a4a; transition: .2s ease; cursor: pointer; }
+    .switch-slider::before { content: ''; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; border-radius: 50%; background: #fff; transition: .2s ease; }
+    .switch input:checked + .switch-slider { background: #2563eb; }
+    .switch input:checked + .switch-slider::before { transform: translateX(14px); }
+    .upload-meta-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+    .branding-title { color: #fff; font-size: 14px; font-weight: 700; }
+    .branding-badge { display: inline-flex; align-items: center; justify-content: center; height: 22px; padding: 0 10px; border-radius: 999px; background: rgba(22,163,74,.18); color: #4ade80; font-size: 11px; font-weight: 700; }
+    .upload-area { border: 1px dashed #3b3b3b; border-radius: 8px; background: rgba(255,255,255,.01); min-height: 160px; padding: 24px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; cursor: pointer; position: relative; overflow: visible; }
+    .upload-preview-frame { width: 100%; max-width: 548px; background: #2a2a2a; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #bfc5cf; overflow: visible; margin-bottom: 12px; position: relative; }
+    .upload-preview-frame.icon { width: 68px; height: 68px; max-width: none; border-radius: 14px; }
+    .upload-preview-frame.banner { height: 64px; }
+    .upload-preview-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .upload-action-row { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; gap: 8px; opacity: 0; transition: .18s ease; pointer-events: none; z-index: 3; }
+    .upload-area.has-image:hover .upload-action-row { opacity: 1; pointer-events: auto; }
+    .upload-action-btn { border: 0; border-radius: 8px; height: 34px; padding: 0 14px; color: #fff; font: 600 12px var(--ui-display-font); cursor: pointer; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 16px 40px rgba(0,0,0,.32); }
+    .upload-action-btn.replace { background: #111; }
+    .upload-action-btn.delete { background: #ef4444; }
+    .upload-title { color: #fff; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .upload-copy { color: #aeb6c0; font-size: 13px; line-height: 1.5; }
+    .branding-divider { height: 1px; background: #2b2b2b; margin-bottom: 30px; }
+    .accent-field { max-width: 604px; position: relative; }
+    .accent-wrap { display: grid; grid-template-columns: 42px 1fr; border: 1px solid #353535; border-radius: 10px; background: #2a2a2a; overflow: hidden; }
+    .accent-swatch { background: var(--accent-color); border-right: 1px solid #353535; cursor: pointer; }
+    .accent-copy { margin-top: 10px; margin-bottom: 18px; }
+    .color-picker-popover { position: absolute; left: 0; top: -362px; width: 288px; background: #1a1a1a; border: 1px solid #2f2f2f; border-radius: 14px; padding: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.45); display: none; z-index: 30; }
+    .color-picker-popover.show { display: block; }
+    .picker-square { --picker-hue: 217; position: relative; width: 100%; height: 160px; border-radius: 12px; overflow: hidden; margin-bottom: 16px; background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, rgba(255,255,255,0)), hsl(var(--picker-hue), 100%, 50%); }
+    .picker-dot, .picker-hue-dot { position: absolute; width: 14px; height: 14px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+    .picker-hue { position: relative; width: 100%; height: 16px; border-radius: 999px; margin-bottom: 16px; background: linear-gradient(90deg,#f00 0%,#ff0 16%,#0f0 33%,#0ff 50%,#00f 66%,#f0f 83%,#f00 100%); }
+    .picker-hue-dot { top: 1px; transform: translateX(-50%); }
+    .picker-field { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; margin-bottom: 14px; }
+    .picker-field-preview { width: 30px; height: 30px; border-radius: 8px; background: var(--accent-color); }
+    .preset-title { color: #bfc5cf; font-size: 12px; font-weight: 600; margin-bottom: 10px; }
+    .picker-presets { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; }
+    .preset-swatch { width: 22px; height: 22px; border-radius: 7px; border: none; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+    .best-practice-box { border: 1px solid rgba(var(--accent-color-rgb), .42); border-radius: 8px; background: rgba(24,49,109,.3); padding: 18px 18px 18px 20px; color: #cfe2ff; }
+    .best-practice-head { display: flex; align-items: center; gap: 10px; color: #dbeafe; font-weight: 700; margin-bottom: 10px; }
+    .best-practice-list { margin: 0; padding-left: 28px; line-height: 1.8; }
+    .currency-select { position: relative; }
+    .currency-trigger { width: 100%; min-height: 54px; border-radius: 10px; border: 1px solid #353535; background: #2a2a2a; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 12px; cursor: pointer; }
+    .currency-trigger.open { border-color: var(--accent-color); }
+    .currency-trigger-main { text-align: left; }
+    .currency-trigger-title { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+    .currency-trigger-sub { font-size: 12px; color: #aeb6c0; }
+    .currency-menu { position: absolute; left: 0; right: 0; top: calc(100% + 10px); border: 1px solid #353535; border-radius: 12px; background: #171717; box-shadow: 0 24px 60px rgba(0,0,0,.4); padding: 10px; z-index: 40; display: none; }
+    .currency-menu.open { display: block; }
+    .currency-list { margin-top: 10px; max-height: 220px; overflow: auto; padding-right: 4px; }
+    .currency-option { width: 100%; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 10px 2px; border: none; background: none; color: #fff; cursor: pointer; text-align: left; border-radius: 8px; }
+    .currency-option:hover { background: rgba(255,255,255,.03); }
+    .currency-option-main { display: grid; gap: 3px; }
+    .currency-option-title { font-size: 13px; font-weight: 700; color: #fff; }
+    .currency-option-sub { font-size: 12px; color: #aeb6c0; }
+    .currency-option-check { color: #6aa4ff; opacity: 0; }
+    .currency-option.active .currency-option-check { opacity: 1; }
+    .search-select { position: relative; }
+    .search-select-trigger { width: 100%; height: 38px; border-radius: 8px; border: 1px solid #353535; background: #2a2a2a; color: #f3f4f6; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 12px; cursor: pointer; font: 500 13px 'Inter', sans-serif; }
+    .search-select-trigger.open { border-color: var(--accent-color); }
+    .search-select-trigger-value { color: #f3f4f6; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .search-select-trigger.placeholder .search-select-trigger-value { color: #9098a3; }
+    .search-select-menu { position: absolute; left: 0; right: 0; top: calc(100% + 6px); border: 1px solid #353535; border-radius: 8px; background: #171717; box-shadow: 0 24px 60px rgba(0,0,0,.4); padding: 10px; z-index: 60; display: none; }
+    .search-select-menu.open { display: block; }
+    .search-select-head { position: relative; }
+    .search-select-head svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #8f97a4; pointer-events: none; }
+    .search-select-input { width: 100%; height: 40px; padding: 0 12px 0 40px; border-radius: 8px; border: 1px solid var(--accent-color); background: #151515; color: #fff; outline: none; font: 500 13px 'Inter', sans-serif; }
+    .search-select-input::placeholder { color: #8f97a4; }
+    .search-select-list { margin-top: 8px; max-height: 230px; overflow: auto; padding-right: 4px; }
+    .search-select-option { width: 100%; padding: 10px 2px; border: none; background: none; color: #fff; text-align: left; cursor: pointer; border-radius: 8px; font: 600 13px var(--ui-display-font); }
+    .search-select-option:hover, .search-select-option.active { background: rgba(255,255,255,.03); }
+    .notification-channel { display: grid; grid-template-columns: 40px minmax(0,1fr); gap: 16px; align-items: start; margin-top: 6px; }
+    .notification-channel-icon { width: 40px; height: 40px; border-radius: 8px; background: rgba(88,101,242,.14); color: #c4b5fd; display: flex; align-items: center; justify-content: center; }
+    .notification-channel-title { color: #fff; font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .notification-channel-copy { color: #aeb6c0; font-size: 14px; line-height: 1.55; margin-bottom: 18px; }
+    .notification-help { color: #aeb6c0; font-size: 14px; line-height: 1.6; margin-top: 12px; }
+    .notification-help a { color: #3b82f6; text-decoration: none; }
+    .notification-help a:hover { text-decoration: underline; }
+    .maintenance-head { margin-bottom: 10px; }
+    .maintenance-status { width: 100%; min-height: 46px; border-radius: 10px; border: 1px solid #353535; background: #2a2a2a; color: #aeb6c0; display: flex; align-items: center; padding: 0 12px; font-size: 13px; }
+    .hidden-input { display: none; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 120; background: rgba(4,4,4,.72); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 22px; }
+    .modal-backdrop.open { display: flex; }
+    .settings-modal { width: min(100%, 512px); border-radius: 8px; border: 1px solid #2b2b2b; background: #171717; box-shadow: 0 30px 90px rgba(0,0,0,.45); animation: modalIn .24s cubic-bezier(.22,.8,.28,1); }
+    .modal-header, .modal-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px; }
+    .modal-header { border-bottom: 1px solid #2b2b2b; }
+    .modal-footer { justify-content: flex-end; border-top: 1px solid #2b2b2b; background: rgba(255,255,255,.02); }
+    .modal-title { font-size: 18px; font-weight: 700; color: #f5f7fb; }
+    .modal-close { width: 38px; height: 38px; border: none; border-radius: 10px; background: transparent; color: #eceff4; cursor: pointer; }
+    .modal-close:hover { background: rgba(255,255,255,.05); }
+    .modal-body { padding: 24px; }
+    .modal-hero { display: grid; justify-items: center; text-align: center; gap: 14px; margin-bottom: 24px; }
+    .modal-hero-icon { width: 64px; height: 64px; border-radius: 8px; background: rgba(142,82,27,.26); color: #fbbf24; display: flex; align-items: center; justify-content: center; }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(18px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-hero-title { color: #fff; font-size: 18px; font-weight: 700; }
+    .modal-hero-copy { color: #b4bbc4; font-size: 14px; line-height: 1.55; max-width: 380px; }
+    .warning-box { display: flex; align-items: flex-start; gap: 12px; border: 1px solid rgba(194,101,18,.78); border-radius: 12px; background: rgba(54,29,12,.88); color: #fbbf24; padding: 16px; margin-top: 18px; font-size: 14px; line-height: 1.5; }
+    .mini-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(14px); z-index: 150; min-width: 320px; max-width: calc(100vw - 32px); border-radius: 14px; padding: 16px 18px; border: 1px solid rgba(34,197,94,.24); background: rgba(0,56,24,.94); color: #d1fae5; box-shadow: 0 22px 60px rgba(0,0,0,.38); opacity: 0; pointer-events: none; transition: .2s ease; display: flex; align-items: center; gap: 12px; }
+    .mini-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .mini-toast-icon { width: 22px; height: 22px; border-radius: 999px; border: 1px solid rgba(209,250,229,.2); display: flex; align-items: center; justify-content: center; }
+    .coming-card { min-height: 260px; display: grid; align-content: center; justify-items: center; text-align: center; }
+    .empty-icon { width: 64px; height: 64px; border-radius: 16px; background: rgba(59,130,246,.12); color: #6aa4ff; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+    .empty-title { color: #fff; font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .domain-card-head, .domain-item, .domain-store-box, .domain-empty { display: flex; gap: 16px; }
+    .domain-card-head, .domain-item, .domain-store-box { align-items: center; justify-content: space-between; }
+    .domain-title-stack { display: grid; gap: 6px; }
+    .domain-actions, .domain-inline-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .domain-store-box, .domain-item { padding: 16px; border-radius: 8px; border: 1px solid #2f2f2f; background: #232323; }
+    .domain-store-box { margin-top: 8px; }
+    .domain-store-value, .domain-name { color: #fff; font-size: 24px; font-weight: 700; letter-spacing: -.03em; word-break: break-word; }
+    .domain-store-value { font-size: 18px; }
+    .domain-store-sub { color: #9ea6b2; font-size: 13px; }
+    .domain-list { display: grid; gap: 14px; margin-top: 28px; }
+    .domain-main { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .domain-icon { width: 42px; height: 42px; min-width: 42px; border-radius: 999px; background: rgba(255,255,255,.06); color: #cfd6df; display: flex; align-items: center; justify-content: center; }
+    .domain-name-stack { display: grid; gap: 8px; min-width: 0; }
+    .domain-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .domain-badge { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+    .domain-badge.active { color: #34d399; background: rgba(16,185,129,.14); border: 1px solid rgba(16,185,129,.32); }
+    .domain-badge.pending { color: #fbbf24; background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.28); }
+    .domain-badge::before { content: ''; width: 8px; height: 8px; border-radius: 999px; background: currentColor; }
+    .domain-caption { color: #8d95a0; font-size: 12px; }
+    .domain-card-stack { display: grid; gap: 18px; width: 100%; }
+    .domain-item-shell { display: grid; gap: 16px; padding: 16px; border-radius: 8px; border: 1px solid #2f2f2f; background: #232323; }
+    .domain-config { display: grid; gap: 12px; }
+    .domain-config-head { display: grid; gap: 6px; }
+    .domain-config-title { color: #fff; font-size: 14px; font-weight: 700; }
+    .domain-config-copy { color: #9ea6b2; font-size: 13px; line-height: 1.55; }
+    .domain-config-table { border: 1px solid #303030; border-radius: 8px; overflow: hidden; background: #1b1b1b; }
+    .domain-config-row { display: grid; grid-template-columns: 110px minmax(180px,1fr) minmax(0,1.3fr) 52px; gap: 0; border-bottom: 1px solid #2c2c2c; }
+    .domain-config-row:last-child { border-bottom: none; }
+    .domain-config-row.header { background: #181818; }
+    .domain-config-cell { padding: 14px 16px; color: #d2d7df; font-size: 13px; line-height: 1.5; word-break: break-word; }
+    .domain-config-row.header .domain-config-cell { color: #8d95a0; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .domain-config-type { color: #fff; font-weight: 700; }
+    .domain-config-value { color: #fff; font-family: Consolas, 'Courier New', monospace; }
+    .domain-copy-icon { width: 32px; height: 32px; margin: 10px; border: 1px solid #353535; border-radius: 8px; background: transparent; color: #eef2f7; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .domain-copy-icon:hover { background: rgba(255,255,255,.04); }
+    .domain-inline-note { padding: 16px 18px; border-radius: 8px; border: 1px solid rgba(59,130,246,.34); background: rgba(18,39,86,.34); color: #8db6ff; font-size: 13px; line-height: 1.6; }
+    .domain-inline-note strong { display: block; color: #dbeafe; margin-bottom: 4px; }
+    .domain-empty { min-height: 320px; border-radius: 8px; border: 1px dashed #343434; background: rgba(255,255,255,.01); flex-direction: column; align-items: center; justify-content: center; text-align: center; margin-top: 28px; }
+    .domain-empty .empty-icon { margin-bottom: 20px; }
+    .domain-limit-note { margin-top: 18px; color: #fbbf24; font-size: 13px; line-height: 1.6; padding: 14px 16px; border-radius: 8px; border: 1px solid rgba(245,158,11,.26); background: rgba(84,51,13,.24); }
+    .domain-section-copy { color: #aeb6c0; font-size: 14px; line-height: 1.6; }
+    .domain-modal-note, .domain-check-list, .domain-records, .domain-doc-links { display: grid; gap: 12px; }
+    .domain-modal-note { padding: 18px; border-radius: 8px; border: 1px solid rgba(59,130,246,.35); background: rgba(18,39,86,.38); color: #d8e7ff; margin-top: 20px; }
+    .domain-modal-note strong { color: #fff; font-size: 14px; }
+    .domain-check-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 8px; border: 1px solid #303846; background: #151d2f; }
+    .domain-check-item.pending { border-color: #5d4521; background: #2b1f10; }
+    .domain-check-main { display: grid; gap: 4px; }
+    .domain-check-name { color: #fff; font-size: 13px; font-weight: 700; }
+    .domain-check-sub { color: #aeb6c0; font-size: 12px; line-height: 1.5; }
+    .domain-check-status { font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .domain-check-item.pending .domain-check-status { color: #fbbf24; }
+    .domain-check-item.verified .domain-check-status { color: #34d399; }
+    .domain-record { display: grid; grid-template-columns: minmax(90px,110px) minmax(120px,1fr) minmax(0,1.6fr) auto; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 8px; border: 1px solid #2e2e2e; background: #202020; }
+    .domain-record-key { color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .domain-record-value { color: #d0d5dd; font-size: 13px; line-height: 1.55; word-break: break-word; }
+    .domain-doc-links a { color: #7db1ff; text-decoration: none; }
+    .domain-doc-links a:hover { text-decoration: underline; }
+    .domain-requirements { padding-left: 20px; margin: 0; color: #d5e4ff; line-height: 1.8; }
+    .domain-modal-preview { color: #9da6b2; font-size: 13px; margin-top: 10px; }
+    .domain-modal-preview strong { color: #fff; }
+    .domain-status-grid { display: grid; gap: 18px; }
+    .domain-modal-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .btn-secondary[hidden], .btn-primary[hidden] { display: none !important; }
+    @media (max-width: 980px) { .settings-row-2, .settings-row-3, .branding-grid { grid-template-columns: 1fr; } .toggle-line, .maintenance-head, .modal-footer, .notification-channel { flex-direction: column; align-items: stretch; } .notification-channel { grid-template-columns: 1fr; } .color-picker-popover { top: calc(100% + 12px); } .domain-card-head, .domain-store-box, .domain-item { flex-direction: column; align-items: stretch; } .domain-main { align-items: flex-start; } .domain-record, .domain-config-row { grid-template-columns: 1fr; } .domain-store-value { font-size: 16px; } .domain-name { font-size: 18px; } .domain-copy-icon { margin: 12px 16px 14px; } }
+    :root[data-theme="light"] .settings-card {
+      background: #ffffff;
+      border-color: #e4e7ec;
+      box-shadow: 0 8px 24px rgba(16,24,40,.04), 0 1px 4px rgba(16,24,40,.03);
+    }
+    :root[data-theme="light"] .color-picker-popover {
+      background: #ffffff;
+      border-color: #d0d5dd;
+      box-shadow: 0 24px 60px rgba(16,24,40,.16);
+    }
+    :root[data-theme="light"] .preset-title {
+      color: #101828;
+    }
+    :root[data-theme="light"] .picker-field-preview {
+      box-shadow: inset 0 0 0 1px rgba(16,24,40,.08);
+    }
+    :root[data-theme="light"] .settings-card-title,
+    :root[data-theme="light"] .toggle-title,
+    :root[data-theme="light"] .section-mini-title,
+    :root[data-theme="light"] .settings-label,
+    :root[data-theme="light"] .domain-title,
+    :root[data-theme="light"] .domain-name,
+    :root[data-theme="light"] .domain-record-key {
+      color: #101828;
+    }
+    :root[data-theme="light"] .settings-card-sub,
+    :root[data-theme="light"] .toggle-copy,
+    :root[data-theme="light"] .maintenance-copy,
+    :root[data-theme="light"] .branding-copy,
+    :root[data-theme="light"] .helper-copy,
+    :root[data-theme="light"] .empty-copy,
+    :root[data-theme="light"] .domain-section-copy,
+    :root[data-theme="light"] .domain-record-value,
+    :root[data-theme="light"] .domain-modal-preview,
+    :root[data-theme="light"] .notification-help {
+      color: #667085;
+    }
+    :root[data-theme="light"] .settings-input,
+    :root[data-theme="light"] .settings-textarea,
+    :root[data-theme="light"] .settings-select-search,
+    :root[data-theme="light"] .color-input,
+    :root[data-theme="light"] .currency-trigger,
+    :root[data-theme="light"] .search-select-trigger,
+    :root[data-theme="light"] .search-select-input,
+    :root[data-theme="light"] .maintenance-status {
+      background: #ffffff;
+      border-color: #d0d5dd;
+      color: #101828;
+    }
+    :root[data-theme="light"] .settings-input::placeholder,
+    :root[data-theme="light"] .settings-textarea::placeholder,
+    :root[data-theme="light"] .settings-select-search::placeholder,
+    :root[data-theme="light"] .color-input::placeholder,
+    :root[data-theme="light"] .search-select-input::placeholder {
+      color: #98a2b3;
+    }
+    :root[data-theme="light"] .currency-trigger-title,
+    :root[data-theme="light"] .search-select-trigger-value,
+    :root[data-theme="light"] .currency-option-title,
+    :root[data-theme="light"] .search-select-option,
+    :root[data-theme="light"] .domain-check-name {
+      color: #101828;
+    }
+    :root[data-theme="light"] .currency-trigger-sub,
+    :root[data-theme="light"] .currency-option-sub,
+    :root[data-theme="light"] .domain-check-sub {
+      color: #667085;
+    }
+    :root[data-theme="light"] .currency-menu,
+    :root[data-theme="light"] .search-select-menu {
+      background: #ffffff;
+      border-color: #e4e7ec;
+      box-shadow: 0 18px 44px rgba(16,24,40,.12);
+    }
+    :root[data-theme="light"] .currency-option:hover,
+    :root[data-theme="light"] .search-select-option:hover,
+    :root[data-theme="light"] .search-select-option.active {
+      background: #f8fafc;
+    }
+    :root[data-theme="light"] .best-practice-box,
+    :root[data-theme="light"] .domain-modal-note {
+      background: #eef4ff;
+      border-color: #bfd0ff;
+      color: #344054;
+    }
+    :root[data-theme="light"] .best-practice-head,
+    :root[data-theme="light"] .domain-modal-note strong {
+      color: #175cd3;
+    }
+    :root[data-theme="light"] .maintenance-status,
+    :root[data-theme="light"] .maintenance-status * {
+      color: #101828;
+    }
+    :root[data-theme="light"] .domain-check-item {
+      background: #f8fafc;
+      border-color: #d0d5dd;
+    }
+    :root[data-theme="light"] .domain-check-item.pending {
+      background: #fff7ed;
+      border-color: #fdba74;
+    }
+    :root[data-theme="light"] .warning-box {
+      background: #fffaeb;
+      border-color: #f7b955;
+      color: #b54708;
+    }
+    :root[data-theme="light"] .domain-empty,
+    :root[data-theme="light"] .domain-empty .empty-copy,
+    :root[data-theme="light"] .warning-box strong,
+    :root[data-theme="light"] .domain-modal-note,
+    :root[data-theme="light"] .domain-modal-note li {
+      color: #101828;
+    }
+    :root[data-theme="light"] .modal-backdrop {
+      background: rgba(15,23,42,.22);
+      backdrop-filter: blur(8px);
+    }
+    :root[data-theme="light"] .settings-modal {
+      background: #ffffff;
+      border-color: #e4e7ec;
+      box-shadow: 0 24px 60px rgba(16,24,40,.18);
+    }
+    :root[data-theme="light"] .modal-header,
+    :root[data-theme="light"] .modal-footer {
+      border-color: #e4e7ec;
+    }
+    :root[data-theme="light"] .modal-footer {
+      background: #f8fafc;
+    }
+    :root[data-theme="light"] .modal-title,
+    :root[data-theme="light"] .modal-hero-title {
+      color: #101828;
+    }
+    :root[data-theme="light"] .modal-hero-copy,
+    :root[data-theme="light"] .modal-close {
+      color: #667085;
+    }
+    :root[data-theme="light"] .modal-close:hover {
+      background: #f2f4f7;
+      color: #101828;
+    }
+    :root[data-theme="light"] .copy-btn,
+    :root[data-theme="light"] .btn-secondary {
+      background: #ffffff;
+      border-color: #d0d5dd;
+      color: #101828;
+    }
+    :root[data-theme="light"] .copy-btn:hover,
+    :root[data-theme="light"] .btn-secondary:hover {
+      background: #f8fafc;
+      border-color: #bcc5d1;
+    }
+    :root[data-theme="light"] .branding-title,
+    :root[data-theme="light"] .upload-title {
+      color: #101828;
+    }
+    :root[data-theme="light"] .upload-copy {
+      color: #667085;
+    }
+    :root[data-theme="light"] .upload-area {
+      background: #ffffff;
+      border-color: #d0d5dd;
+    }
+    :root[data-theme="light"] .upload-preview-frame {
+      background: #f8fafc;
+      border: 1px solid #e4e7ec;
+    }
+    :root[data-theme="light"] .upload-action-btn.replace {
+      background: #ffffff;
+      border: 1px solid #d0d5dd;
+      color: #101828;
+    }
+    :root[data-theme="light"] .upload-action-btn.delete {
+      background: linear-gradient(180deg, #f97066 0%, #ef4444 100%);
+      color: #ffffff;
+    }
+    :root[data-theme="light"] .branding-divider {
+      background: #e4e7ec;
+    }
+    :root[data-theme="light"] .best-practice-box,
+    :root[data-theme="light"] .best-practice-box li,
+    :root[data-theme="light"] .domain-modal-note,
+    :root[data-theme="light"] .domain-modal-note li,
+    :root[data-theme="light"] .domain-requirements {
+      color: #667085;
+    }
+    :root[data-theme="light"] .domain-empty .empty-title,
+    :root[data-theme="light"] .domain-empty .empty-copy,
+    :root[data-theme="light"] .domain-modal-note strong,
+    :root[data-theme="light"] .warning-box strong,
+    :root[data-theme="light"] .modal-hero-title,
+    :root[data-theme="light"] .branding-title,
+    :root[data-theme="light"] .upload-title {
+      color: #101828 !important;
+    }
+    :root[data-theme="light"] .modal-hero-copy,
+    :root[data-theme="light"] .upload-copy,
+    :root[data-theme="light"] .domain-modal-note li,
+    :root[data-theme="light"] .domain-requirements li {
+      color: #667085 !important;
+    }
+    :root[data-theme="light"] .modal-hero-icon,
+    :root[data-theme="light"] .empty-icon {
+      background: #eef4ff !important;
+      color: #2f6bff !important;
+      border: 1px solid #dbe7ff;
+    }
+    :root[data-theme="light"] .modal-hero-icon svg,
+    :root[data-theme="light"] .empty-icon svg {
+      color: currentColor !important;
+      stroke: currentColor !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="dash-wrap">
+<div id="sidebar"></div>
+<script>
+  (function () {
+    try {
+      var mount = document.getElementById('sidebar');
+        var cached = sessionStorage.getItem('clypex_sidebar_markup_v2');
+      if (mount && cached) mount.innerHTML = cached;
+    } catch (error) {}
+  })();
+</script>
+    <div class="main">
+      <div class="page-content">
+        <section class="settings-shell">
+          <div class="pg-hdr">
+            <div>
+              <div class="pg-title">Settings</div>
+              <div class="pg-sub">Manage your store configuration and preferences.</div>
+            </div>
+          </div>
+          <div class="settings-tabs">
+            <button class="settings-tab active" type="button" data-tab="general"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="2" stroke="currentColor" stroke-width="1.2"/><path d="M7 1.5v1.2M7 11.3v1.2M1.5 7h1.2M11.3 7h1.2M3.1 3.1l.9.9M10 10l.9.9M3.1 10.9l.9-.9M10 4l.9-.9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>General</button>
+            <button class="settings-tab" type="button" data-tab="business"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="2" y="3.2" width="10" height="7.6" rx="1.4" stroke="currentColor" stroke-width="1.2"/><path d="M4.5 3.2V2M9.5 3.2V2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Business</button>
+            <button class="settings-tab" type="button" data-tab="domain"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.2"/><path d="M2 7h10M7 2c1.4 1.6 2.1 3.3 2.1 5S8.4 10.4 7 12M7 2C5.6 3.6 4.9 5.3 4.9 7S5.6 10.4 7 12" stroke="currentColor" stroke-width="1.1"/></svg>Domain</button>
+            <button id="settings-affiliates-link" class="settings-tab" type="button" data-tab="affiliates"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1.9 8.3 4.4l2.8.4-2 1.9.5 2.8L7 8.2 4.4 9.5l.5-2.8-2-1.9 2.8-.4Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg>Affiliates</button>
+            <button class="settings-tab" type="button" data-tab="notifications"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M4.9 10.7c0 .8.7 1.4 2.1 1.4s2.1-.6 2.1-1.4c0-.7-.4-1.2-1.2-1.5v-2a2.3 2.3 0 1 0-1.8 0v2c-.8.3-1.2.8-1.2 1.5Z" stroke="currentColor" stroke-width="1.2"/></svg>Notifications</button>
+            <button class="settings-tab" type="button" data-tab="webhooks"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5.4 8.6 8.6 5.4M4.3 5.2 3 6.5a2.1 2.1 0 0 0 3 3l1.3-1.3M9.7 8.8 11 7.5a2.1 2.1 0 0 0-3-3L6.7 5.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Webhooks</button>
+            <button class="settings-tab" type="button" data-tab="migration"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.2 7h9.6M8.8 3.8 12 7l-3.2 3.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Migration</button>
+          </div>
+          <div class="settings-panel active" data-panel="general">
+            <div class="settings-card">
+              <div class="settings-card-title">Store Information</div>
+              <div class="settings-card-sub">Basic details about your store visible to customers.</div>
+              <div class="settings-row-2">
+                <div class="settings-group"><label class="settings-label" for="store-name">Store Name <span class="required">*</span></label><input id="store-name" class="settings-input" type="text"/></div>
+                <div class="settings-group"><label class="settings-label" for="store-id">Store ID</label><div class="copy-wrap"><input id="store-id" class="settings-input" type="text" readonly/><button id="copy-store-id-btn" class="copy-btn" type="button">Copy</button></div></div>
+              </div>
+              <div class="settings-group"><label class="settings-label" for="store-description">Store Description</label><textarea id="store-description" class="settings-textarea"></textarea></div>
+              <div class="settings-group">
+                <label class="settings-label">Currency</label>
+                <div class="currency-select">
+                  <button id="currency-trigger" class="currency-trigger" type="button" aria-expanded="false"><div class="currency-trigger-main"><div id="currency-title" class="currency-trigger-title"></div><div id="currency-sub" class="currency-trigger-sub"></div></div><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M5 6.5 8 9.5l3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <div id="currency-menu" class="currency-menu"><input id="currency-search" class="settings-select-search" type="text" placeholder="Search options..."/><div id="currency-list" class="currency-list"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="settings-card">
+              <div class="settings-card-title">Legal Pages</div>
+              <div class="settings-card-sub">These links will be shown on your store embeds and checkout pages.</div>
+              <div class="settings-group"><label class="settings-label" for="terms-url">Terms of Service URL</label><input id="terms-url" class="settings-input" type="url" placeholder="https://example.com/terms"/></div>
+              <div class="settings-group"><label class="settings-label" for="privacy-url">Privacy Policy URL</label><input id="privacy-url" class="settings-input" type="url" placeholder="https://example.com/privacy"/></div>
+              <div class="settings-group"><label class="settings-label" for="refund-url">Refund Policy URL</label><input id="refund-url" class="settings-input" type="url" placeholder="https://example.com/refunds"/></div>
+            </div>
+            <div class="settings-card">
+              <div class="settings-card-title">Store Options</div>
+              <div class="settings-card-sub">Configure store behavior, support, and maintenance settings.</div>
+              <div class="toggle-line"><label class="switch"><input id="prepend-receipt-toggle" type="checkbox"/><span class="switch-slider"></span></label><div class="toggle-copy-wrap"><div class="toggle-title">Prepend product name to delivery receipts</div><div class="toggle-copy">Adds the product name before the delivery content so customers can easily identify their purchase.</div></div></div>
+              <div class="toggle-line"><label class="switch"><input id="automatic-reviews-toggle" type="checkbox"/><span class="switch-slider"></span></label><div class="toggle-copy-wrap"><div class="toggle-title">Enable automatic reviews</div><div class="toggle-copy">Automatically creates a 5-star review if the customer hasn't left a review within 3 days of their order being completed.</div></div></div>
+              <div class="section-mini-title">Customer Support</div>
+              <div class="toggle-line" style="margin-bottom:28px"><label class="switch"><input id="support-tickets-toggle" type="checkbox"/><span class="switch-slider"></span></label><div class="toggle-copy-wrap"><div class="toggle-title">Enable built-in support tickets</div><div class="toggle-copy">Allow customers to create support tickets directly from your storefront.</div></div></div>
+              <div class="section-mini-title" style="margin-top:0">Maintenance Mode</div>
+              <div class="maintenance-head"><div class="maintenance-copy">Update your storefront status and maintenance messaging.</div><button id="configure-maintenance-btn" class="btn-secondary" type="button"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 1.8v5.1M11.5 1.8v5.1M4.4 1.8v2.1a1.6 1.6 0 1 0 3.2 0V1.8M8.4 1.8v2.1a1.6 1.6 0 1 0 3.2 0V1.8M2.5 8.4V12M11.5 8.4V12M5.9 8.4V12M8.1 8.4V12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Configure</button></div>
+              <div id="maintenance-status" class="maintenance-status"></div>
+            </div>
+            <div class="settings-card">
+              <div class="settings-card-title">Store Branding</div>
+              <div class="settings-card-sub">Customize your store's visual identity and branding elements</div>
+              <div class="branding-grid">
+                <div><div class="upload-meta-row"><div class="branding-title">Store Icon</div></div><div class="branding-copy">Used as favicon and throughout your storefront. Recommended: 512x512px, PNG format.</div><label id="store-icon-area" class="upload-area" for="store-icon-input"><div id="icon-preview" class="upload-preview-frame icon"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="4" y="5" width="20" height="18" rx="2.5" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="11" r="2" stroke="currentColor" stroke-width="1.6"/><path d="m7 19 4.4-4.5 3.3 3.3 2.4-2.4L21 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="upload-title">Upload store icon</div><div class="upload-copy">PNG, JPG up to 2MB</div></label><input id="store-icon-input" class="hidden-input" type="file" accept="image/png,image/jpeg,image/jpg"/></div>
+                <div><div class="upload-meta-row"><div class="branding-title">Store Banner</div><div class="branding-badge">Checkout &amp; Invoices</div></div><div class="branding-copy">Displayed on checkout pages and invoices. Recommended: 1200x400px, PNG format.</div><label id="store-banner-area" class="upload-area" for="store-banner-input"><div id="banner-preview" class="upload-preview-frame banner"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="4" y="5" width="20" height="18" rx="2.5" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="11" r="2" stroke="currentColor" stroke-width="1.6"/><path d="m7 19 4.4-4.5 3.3 3.3 2.4-2.4L21 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="upload-title">Upload store banner</div><div class="upload-copy">PNG, JPG up to 5MB</div></label><input id="store-banner-input" class="hidden-input" type="file" accept="image/png,image/jpeg,image/jpg"/></div>
+              </div>
+              <div class="branding-divider"></div>
+              <div class="section-mini-title" style="margin-top:0">Branding Options</div>
+              <div class="settings-group">
+                <label class="settings-label" for="accent-color-input">Accent Color</label>
+                <div class="accent-field"><div class="accent-wrap"><button id="accent-swatch" class="accent-swatch" type="button" aria-label="Open accent color picker"></button><input id="accent-color-input" class="color-input" type="text" maxlength="7"/></div><div class="accent-copy helper-copy">Used for buttons, links, and highlights throughout your store</div><div id="color-picker-popover" class="color-picker-popover"><div id="picker-square" class="picker-square"><div id="picker-dot" class="picker-dot"></div></div><div id="picker-hue" class="picker-hue"><div id="picker-hue-dot" class="picker-hue-dot"></div></div><div class="picker-field"><div id="picker-field-preview" class="picker-field-preview"></div><input id="picker-hex-input" class="color-input" type="text" maxlength="7"/></div><div class="preset-title">Presets</div><div id="preset-list" class="picker-presets"></div></div></div>
+              </div>
+              <div class="best-practice-box"><div class="best-practice-head"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2.3a5.7 5.7 0 1 0 0 11.4A5.7 5.7 0 0 0 8 2.3Zm0 3.2v3.2m0 2.2h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Branding Best Practices</div><ul class="best-practice-list"><li>Use high-resolution images for crisp display on all devices</li><li>Keep your logo simple and recognizable at small sizes</li><li>Choose an accent color that complements your brand</li><li>Ensure good contrast between text and background colors</li></ul></div>
+            </div>
+          </div>
+          <div class="settings-panel" data-panel="business">
+            <div class="settings-card">
+              <div class="settings-card-title">Business Information</div>
+              <div class="settings-card-sub">Legal details about your business for invoices and compliance.</div>
+              <div class="settings-row-2">
+                <div class="settings-group">
+                  <label class="settings-label" for="business-legal-name">Legal Business Name / Full Name</label>
+                  <input id="business-legal-name" class="settings-input" type="text" placeholder="My Business LLC"/>
+                </div>
+                <div class="settings-group">
+                  <label class="settings-label">Business Type</label>
+                  <div class="search-select">
+                    <button id="business-type-trigger" class="search-select-trigger placeholder" type="button" aria-expanded="false">
+                      <span id="business-type-value" class="search-select-trigger-value">Select an option...</span>
+                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="m4 5.5 3 3 3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                    <div id="business-type-menu" class="search-select-menu">
+                      <div class="search-select-head">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.4"/><path d="m10.8 10.8 3.2 3.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                        <input id="business-type-search" class="search-select-input" type="text" placeholder="Search options..."/>
+                      </div>
+                      <div id="business-type-list" class="search-select-list"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="settings-group">
+                <label class="settings-label" for="business-tax-id">Tax ID / EIN</label>
+                <input id="business-tax-id" class="settings-input" type="text" placeholder="12-3456789"/>
+              </div>
+            </div>
+            <div class="settings-card">
+              <div class="settings-card-title">Business Address</div>
+              <div class="settings-card-sub">Your registered business address for tax and legal purposes.</div>
+              <div class="settings-group">
+                <label class="settings-label" for="business-address-line-1">Address Line 1</label>
+                <input id="business-address-line-1" class="settings-input" type="text" placeholder="123 Business St"/>
+              </div>
+              <div class="settings-group">
+                <label class="settings-label" for="business-address-line-2">Address Line 2</label>
+                <input id="business-address-line-2" class="settings-input" type="text" placeholder="Apt. 123"/>
+              </div>
+              <div class="settings-row-3">
+                <div class="settings-group">
+                  <label class="settings-label" for="business-city">City</label>
+                  <input id="business-city" class="settings-input" type="text" placeholder="New York"/>
+                </div>
+                <div class="settings-group">
+                  <label class="settings-label" for="business-state">State / Province</label>
+                  <input id="business-state" class="settings-input" type="text" placeholder="NY"/>
+                </div>
+                <div class="settings-group">
+                  <label class="settings-label" for="business-postal-code">ZIP / Postal Code</label>
+                  <input id="business-postal-code" class="settings-input" type="text" placeholder="10001"/>
+                </div>
+              </div>
+              <div class="settings-group">
+                <label class="settings-label">Country</label>
+                <div class="search-select">
+                  <button id="business-country-trigger" class="search-select-trigger" type="button" aria-expanded="false">
+                    <span id="business-country-value" class="search-select-trigger-value">United States of America</span>
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="m4 5.5 3 3 3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                  <div id="business-country-menu" class="search-select-menu">
+                    <div class="search-select-head">
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.4"/><path d="m10.8 10.8 3.2 3.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                      <input id="business-country-search" class="search-select-input" type="text" placeholder="Search options..."/>
+                    </div>
+                    <div id="business-country-list" class="search-select-list"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="settings-panel" data-panel="domain">
+            <div class="settings-card">
+              <div class="settings-card-title">Store URL</div>
+              <div class="settings-card-sub">Each store gets its own Clypex subdomain that opens the published site from Builder.</div>
+              <div id="domain-store-box" class="domain-store-box">
+                <div class="domain-title-stack">
+                  <div id="domain-store-url-value" class="domain-store-value">mystore.myclypex.store</div>
+                  <div class="domain-store-sub">Your Clypex store URL</div>
+                </div>
+                <div class="domain-inline-actions">
+                  <button id="domain-store-copy-btn" class="btn-secondary" type="button"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="4" y="4" width="7" height="8" rx="1.2" stroke="currentColor" stroke-width="1.2"/><path d="M3.2 9.6H2.9a1 1 0 0 1-1-1V2.9a1 1 0 0 1 1-1H8.6a1 1 0 0 1 1 1v.3" stroke="currentColor" stroke-width="1.2"/></svg>Copy</button>
+                  <button id="domain-store-open-btn" class="btn-secondary" type="button"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5.2 3h5.8v5.8M10.8 3 5.4 8.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 7.4v3a1.6 1.6 0 0 1-1.6 1.6H3.6A1.6 1.6 0 0 1 2 10.4V4.6A1.6 1.6 0 0 1 3.6 3h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Open</button>
+                  <button id="domain-store-edit-btn" class="btn-secondary" type="button"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.4 9.9V11.6h1.7l5-5-1.7-1.7-5 5ZM10.7 4.9a.7.7 0 0 0 0-1l-.6-.6a.7.7 0 0 0-1 0l-.7.7 1.7 1.7.6-.8Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg>Edit</button>
+                </div>
+              </div>
+            </div>
+            <div class="settings-card">
+              <div class="domain-card-head">
+                <div class="domain-title-stack">
+                  <div class="settings-card-title" style="margin-bottom:0">Custom Domain</div>
+                  <div class="domain-section-copy">Use your own domain name for your store</div>
+                </div>
+                <div class="domain-actions">
+                  <button id="domain-setup-btn" class="btn-secondary" type="button">Setup Instructions</button>
+                  <button id="domain-add-btn" class="btn-primary" type="button"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 3v8M3 7h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Add Domain</button>
+                </div>
+              </div>
+              <div id="domain-empty" class="domain-empty">
+                <div class="empty-icon"><svg width="30" height="30" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M5 14h18M14 5c2.5 2.8 3.8 5.8 3.8 9S16.5 20.2 14 23M14 5c-2.5 2.8-3.8 5.8-3.8 9s1.3 6.2 3.8 9" stroke="currentColor" stroke-width="1.5"/></svg></div>
+                <div class="empty-title">No custom domain configured</div>
+                <div class="empty-copy">Add your own domain to give your store a professional appearance and point it to your published Builder site.</div>
+                <button id="domain-empty-add-btn" class="btn-primary" type="button" style="margin-top:8px"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 3v8M3 7h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Add Custom Domain</button>
+              </div>
+              <div id="domain-list" class="domain-list" hidden></div>
+              <div id="domain-limit-note" class="domain-limit-note" hidden>You reached the limit of 2 connected domains. Remove one to add another.</div>
+            </div>
+          </div>
+          <div class="settings-panel" data-panel="affiliates"><div class="settings-card coming-card"><div class="empty-icon"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 4.6 16.5 9.6l5.6.8-4 3.9.9 5.6-5-2.7-5 2.7.9-5.6-4-3.9 5.6-.8L14 4.6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></div><div class="empty-title">Affiliate settings placeholder</div><div class="empty-copy">The visual system now matches the new General tab.</div></div></div>
+          <div class="settings-panel" data-panel="notifications">
+            <div class="settings-card">
+              <div class="settings-card-title">Notification Channels</div>
+              <div class="settings-card-sub">Configure how you receive notifications about your store activity.</div>
+              <div class="notification-channel">
+                <div class="notification-channel-icon">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M16.6 6.9a13.4 13.4 0 0 0-3.3-1l-.2.4a9.2 9.2 0 0 1 2.8 1.1M3.4 6.9a13.4 13.4 0 0 1 3.3-1l.2.4A9.2 9.2 0 0 0 4.1 7.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M6.7 14.4c.8.6 1.9 1 3.3 1s2.5-.4 3.3-1m-7.1-6.1c-.5.9-.8 1.9-.9 3 .8.6 1.6 1 2.4 1.2l.6-.8m5.5-3.4c.5.9.8 1.9.9 3-.8.6-1.6 1-2.4 1.2l-.6-.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7.7" cy="10.4" r=".8" fill="currentColor"/><circle cx="12.3" cy="10.4" r=".8" fill="currentColor"/></svg>
+                </div>
+                <div>
+                  <div class="notification-channel-title">Discord Notifications</div>
+                  <div class="notification-channel-copy">Receive notifications in your Discord server</div>
+                  <div class="settings-group" style="margin-bottom:0">
+                    <label class="settings-label" for="discord-webhook-input">Discord Webhook URL</label>
+                    <input id="discord-webhook-input" class="settings-input" type="url" placeholder="https://discord.com/api/webhooks/..."/>
+                    <div class="notification-help">Enter a Discord webhook URL to receive notifications about orders, reviews, and other important events. <a href="https://support.discord.com/hc/en-us/articles/228383668-Intro-to-Webhooks" target="_blank" rel="noreferrer">Learn how to create a webhook</a></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="settings-panel" data-panel="webhooks"><div class="settings-card coming-card"><div class="empty-icon"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M11 17l6-6M8.8 10.8 6 13.6a3.2 3.2 0 1 0 4.6 4.6l2.8-2.8M19.2 17.2 22 14.4a3.2 3.2 0 1 0-4.6-4.6l-2.8 2.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div><div class="empty-title">Webhook settings placeholder</div><div class="empty-copy">Spacing, cards, and navigation are already aligned with the new page direction.</div></div></div>
+          <div class="settings-panel" data-panel="migration"><div class="settings-card coming-card"><div class="empty-icon"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M5 14h18M17 8l6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="empty-title">Migration settings placeholder</div><div class="empty-copy">Only the General tab was rebuilt pixel-close for this pass.</div></div></div>
+        </section>
+      </div>
+    </div>
+  </div>
+  <div id="maintenance-modal" class="modal-backdrop"><div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="maintenance-modal-title"><div class="modal-header"><div id="maintenance-modal-title" class="modal-title">Maintenance Mode</div><button class="modal-close" type="button" data-close-modal="maintenance-modal" aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div><div class="modal-body"><div class="modal-hero"><div class="modal-hero-icon"><svg width="30" height="30" viewBox="0 0 30 30" fill="none"><path d="M8 5v10M22 5v10M11.5 5v4a3.5 3.5 0 1 0 7 0V5M8 18v7M22 18v7M14.5 18v7M17.5 18v7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="modal-hero-title">Configure Maintenance Mode</div><div class="modal-hero-copy">When enabled, your store will show a maintenance message to visitors instead of your normal storefront.</div></div><div class="settings-group"><label class="settings-label" for="maintenance-message-input">Maintenance Message</label><textarea id="maintenance-message-input" class="settings-textarea"></textarea></div><div class="warning-box"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2.3 16 15.5H2L9 2.3Zm0 4.2v3.8m0 2.5h.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div><strong>Important</strong><br/>While in maintenance mode, customers won't be able to access your store or make purchases. Only use this during necessary updates or maintenance.</div></div></div><div class="modal-footer"><button id="disable-maintenance-btn" class="btn-danger" type="button">Disable Maintenance</button><button class="btn-secondary" type="button" data-close-modal="maintenance-modal">Cancel</button><button id="save-maintenance-btn" class="btn-primary" type="button">Save Changes</button></div></div></div></div>
+  <div id="store-url-modal" class="modal-backdrop"><div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="store-url-modal-title"><div class="modal-header"><div id="store-url-modal-title" class="modal-title">Edit Store URL</div><button class="modal-close" type="button" data-close-modal="store-url-modal" aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div><div class="modal-body"><div class="modal-hero"><div class="modal-hero-icon" style="background:rgba(59,130,246,.14);color:#60a5fa"><svg width="30" height="30" viewBox="0 0 30 30" fill="none"><circle cx="15" cy="15" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M6 15h18M15 6c2.4 2.7 3.7 5.7 3.7 9S17.4 21.3 15 24M15 6c-2.4 2.7-3.7 5.7-3.7 9s1.3 6.3 3.7 9" stroke="currentColor" stroke-width="1.6"/></svg></div><div class="modal-hero-title">Update Store URL</div><div class="modal-hero-copy">Change your store's subdomain. This affects how customers access your published storefront.</div></div><div class="settings-group"><label class="settings-label" for="store-url-input">Store URL <span class="required">*</span></label><input id="store-url-input" class="settings-input" type="text" maxlength="64" autocomplete="off"/><div id="store-url-preview" class="domain-modal-preview">Your store will be accessible at: <strong>mystore.myclypex.store</strong></div></div><div class="domain-modal-note"><strong>URL Requirements</strong><ul class="domain-requirements"><li>Must be 3-64 characters long</li><li>Can only contain letters, numbers, and hyphens</li><li>Cannot start or end with a hyphen</li><li>Must be unique across all Clypex stores</li></ul></div><div id="store-url-error" class="warning-box" style="display:none;margin-top:18px"></div></div><div class="modal-footer"><button class="btn-secondary" type="button" data-close-modal="store-url-modal">Cancel</button><button id="store-url-save-btn" class="btn-primary" type="button">Update URL</button></div></div></div>
+  <div id="add-domain-modal" class="modal-backdrop"><div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="add-domain-modal-title"><div class="modal-header"><div id="add-domain-modal-title" class="modal-title">Add Custom Domain</div><button class="modal-close" type="button" data-close-modal="add-domain-modal" aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div><div class="modal-body"><div class="modal-hero"><div class="modal-hero-icon" style="background:rgba(59,130,246,.14);color:#60a5fa"><svg width="30" height="30" viewBox="0 0 30 30" fill="none"><circle cx="15" cy="15" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M6 15h18M15 6c2.4 2.7 3.7 5.7 3.7 9S17.4 21.3 15 24M15 6c-2.4 2.7-3.7 5.7-3.7 9s1.3 6.3 3.7 9" stroke="currentColor" stroke-width="1.6"/></svg></div><div class="modal-hero-title">Connect Your Domain</div><div class="modal-hero-copy">Enter your domain name to start setup. We'll generate DNS records for you and keep checking the connection status automatically.</div></div><div class="settings-group"><label class="settings-label" for="add-domain-input">Domain Name <span class="required">*</span></label><input id="add-domain-input" class="settings-input" type="text" placeholder="example.com" autocomplete="off"/></div><div class="domain-modal-note"><strong>What happens next?</strong><ul class="domain-requirements"><li>We'll generate DNS records for your domain</li><li>You'll add these records at your DNS provider</li><li>Your status will update automatically after DNS propagates</li><li>Your domain will open your published Builder storefront</li></ul></div><div id="add-domain-error" class="warning-box" style="display:none;margin-top:18px"></div></div><div class="modal-footer"><button class="btn-secondary" type="button" data-close-modal="add-domain-modal">Cancel</button><button id="add-domain-save-btn" class="btn-primary" type="button">Setup Domain</button></div></div></div>
+  <div id="domain-setup-modal" class="modal-backdrop"><div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="domain-setup-modal-title"><div class="modal-header"><div id="domain-setup-modal-title" class="modal-title">Setup Instructions</div><button class="modal-close" type="button" data-close-modal="domain-setup-modal" aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div><div id="domain-setup-content" class="modal-body"></div><div class="modal-footer"><button class="btn-secondary" type="button" data-close-modal="domain-setup-modal">Close</button></div></div></div>
+  <div id="domain-details-modal" class="modal-backdrop"><div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="domain-details-modal-title"><div class="modal-header"><div id="domain-details-modal-title" class="modal-title">Domain Details</div><button class="modal-close" type="button" data-close-modal="domain-details-modal" aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div><div id="domain-details-content" class="modal-body"></div><div class="modal-footer"><button id="domain-details-refresh-btn" class="btn-secondary" type="button">Refresh Status</button><button class="btn-secondary" type="button" data-close-modal="domain-details-modal">Close</button></div></div></div>
+  <div id="settings-toast" class="mini-toast"><div class="mini-toast-icon"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="m2.5 6 2.2 2.2L9.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div id="settings-toast-text">Saved successfully</div></div>
+  <script src="clypex-store.js"></script>
+  <script src="_sidebar.js"></script>
+  <script>
+    (async () => {
+      await window.ClypexStore.ready;
+
+      const CURRENCIES = [
+        { code: 'USD', symbol: '$', title: 'US Dollar', subtitle: 'United States Dollar' },
+        { code: 'CAD', symbol: 'C$', title: 'Canadian Dollar', subtitle: 'Canadian Dollar' },
+        { code: 'EUR', symbol: '€', title: 'Euro', subtitle: 'Euro' },
+        { code: 'GBP', symbol: '£', title: 'British Pound', subtitle: 'Great British Pound' },
+        { code: 'AUD', symbol: 'A$', title: 'Australian Dollar', subtitle: 'Australian Dollar' },
+        { code: 'CHF', symbol: 'Fr', title: 'Swiss Franc', subtitle: 'Swiss Franc' },
+        { code: 'JPY', symbol: '¥', title: 'Japanese Yen', subtitle: 'Japanese Yen' },
+        { code: 'INR', symbol: '₹', title: 'Indian Rupee', subtitle: 'Indian Rupee' },
+        { code: 'RUB', symbol: '₽', title: 'Russian Ruble', subtitle: 'Russian Ruble' },
+        { code: 'SEK', symbol: 'kr', title: 'Swedish Krona', subtitle: 'Swedish Krona' },
+        { code: 'NOK', symbol: 'kr', title: 'Norwegian Krone', subtitle: 'Norwegian Krone' },
+        { code: 'ISK', symbol: 'kr', title: 'Icelandic Krona', subtitle: 'Icelandic Krona' },
+        { code: 'DKK', symbol: 'kr', title: 'Danish Krone', subtitle: 'Danish Krone' },
+        { code: 'PLN', symbol: 'zł', title: 'Polish Zloty', subtitle: 'Polish Zloty' },
+        { code: 'BRL', symbol: 'R$', title: 'Brazilian Real', subtitle: 'Brazilian Real' }
+      ];
+      const PRESET_COLORS = ['#F87171','#F97316','#F59E0B','#EAB308','#84CC16','#22C55E','#10B981','#14B8A6','#06B6D4','#0EA5E9','#3B82F6','#6366F1','#8B5CF6','#A855F7','#D946EF','#EC4899','#F43F5E','#9CA3AF','#64748B','#000000'];
+      const refs = {
+        tabs: Array.from(document.querySelectorAll('.settings-tab')),
+        panels: Array.from(document.querySelectorAll('.settings-panel')),
+        affiliatesLink: document.getElementById('settings-affiliates-link'),
+        storeName: document.getElementById('store-name'),
+        storeId: document.getElementById('store-id'),
+        storeDescription: document.getElementById('store-description'),
+        copyStoreIdBtn: document.getElementById('copy-store-id-btn'),
+        currencyTrigger: document.getElementById('currency-trigger'),
+        currencyMenu: document.getElementById('currency-menu'),
+        currencyTitle: document.getElementById('currency-title'),
+        currencySub: document.getElementById('currency-sub'),
+        currencySearch: document.getElementById('currency-search'),
+        currencyList: document.getElementById('currency-list'),
+        termsUrl: document.getElementById('terms-url'),
+        privacyUrl: document.getElementById('privacy-url'),
+        refundUrl: document.getElementById('refund-url'),
+        prependReceiptToggle: document.getElementById('prepend-receipt-toggle'),
+        automaticReviewsToggle: document.getElementById('automatic-reviews-toggle'),
+        supportTicketsToggle: document.getElementById('support-tickets-toggle'),
+        maintenanceStatus: document.getElementById('maintenance-status'),
+        configureMaintenanceBtn: document.getElementById('configure-maintenance-btn'),
+        maintenanceModal: document.getElementById('maintenance-modal'),
+        maintenanceMessageInput: document.getElementById('maintenance-message-input'),
+        disableMaintenanceBtn: document.getElementById('disable-maintenance-btn'),
+        saveMaintenanceBtn: document.getElementById('save-maintenance-btn'),
+        iconInput: document.getElementById('store-icon-input'),
+        bannerInput: document.getElementById('store-banner-input'),
+        iconArea: document.getElementById('store-icon-area'),
+        bannerArea: document.getElementById('store-banner-area'),
+        iconPreview: document.getElementById('icon-preview'),
+        bannerPreview: document.getElementById('banner-preview'),
+        accentSwatch: document.getElementById('accent-swatch'),
+        accentInput: document.getElementById('accent-color-input'),
+        colorPopover: document.getElementById('color-picker-popover'),
+        pickerSquare: document.getElementById('picker-square'),
+        pickerDot: document.getElementById('picker-dot'),
+        pickerHue: document.getElementById('picker-hue'),
+        pickerHueDot: document.getElementById('picker-hue-dot'),
+        pickerHexInput: document.getElementById('picker-hex-input'),
+        pickerFieldPreview: document.getElementById('picker-field-preview'),
+        presetList: document.getElementById('preset-list'),
+        toast: document.getElementById('settings-toast'),
+        toastText: document.getElementById('settings-toast-text')
+      };
+      let settings = window.ClypexStore.getSettings();
+      let saveTimer = null;
+      let toastTimer = null;
+      let hue = 217;
+      let saturation = 76;
+      let value = 96;
+      const clamp = (num, min, max) => Math.min(max, Math.max(min, num));
+      const normalizeHex = value => {
+        const normalized = String(value || '').trim().toUpperCase();
+        return /^#[0-9A-F]{6}$/.test(normalized) ? normalized : null;
+      };
+      const rgbToHex = rgb => '#' + rgb.map(part => Math.max(0, Math.min(255, Math.round(part))).toString(16).padStart(2, '0')).join('').toUpperCase();
+      const hexToRgb = hex => {
+        const normalized = normalizeHex(hex) || '#3B82F6';
+        return [parseInt(normalized.slice(1, 3), 16), parseInt(normalized.slice(3, 5), 16), parseInt(normalized.slice(5, 7), 16)];
+      };
+      const rgbToHsv = rgb => {
+        const r = rgb[0] / 255;
+        const g = rgb[1] / 255;
+        const b = rgb[2] / 255;
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        const delta = max - min;
+        let nextHue = 0;
+        if (delta) {
+          if (max === r) nextHue = ((g - b) / delta) % 6;
+          else if (max === g) nextHue = (b - r) / delta + 2;
+          else nextHue = (r - g) / delta + 4;
+          nextHue = Math.round(nextHue * 60);
+          if (nextHue < 0) nextHue += 360;
+        }
+        return { h: nextHue, s: max === 0 ? 0 : delta / max * 100, v: max * 100 };
+      };
+      const hsvToRgb = (h, s, v) => {
+        const sat = clamp(s, 0, 100) / 100;
+        const val = clamp(v, 0, 100) / 100;
+        const chroma = val * sat;
+        const segment = h % 360 / 60;
+        const secondary = chroma * (1 - Math.abs(segment % 2 - 1));
+        let red = 0;
+        let green = 0;
+        let blue = 0;
+        if (segment >= 0 && segment < 1) { red = chroma; green = secondary; }
+        else if (segment < 2) { red = secondary; green = chroma; }
+        else if (segment < 3) { green = chroma; blue = secondary; }
+        else if (segment < 4) { green = secondary; blue = chroma; }
+        else if (segment < 5) { red = secondary; blue = chroma; }
+        else { red = chroma; blue = secondary; }
+        const match = val - chroma;
+        return [Math.round((red + match) * 255), Math.round((green + match) * 255), Math.round((blue + match) * 255)];
+      };
+      const findCurrency = code => CURRENCIES.find(item => item.code === code) || CURRENCIES[0];
+      const setActiveTab = tabName => {
+        refs.tabs.forEach(tab => tab.classList.toggle('active', tab.dataset.tab === tabName));
+        refs.panels.forEach(panel => panel.classList.toggle('active', panel.dataset.panel === tabName));
+        if (window.clypexRefreshAnimatedTabs) {
+          window.clypexRefreshAnimatedTabs(document.querySelector('.settings-tabs'), '.settings-tab');
+        }
+      };
+      const getInitialTab = () => {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const requested = String(params.get('tab') || window.location.hash.replace(/^#/, '') || '').trim().toLowerCase();
+          return refs.tabs.some(tab => tab.dataset.tab === requested) ? requested : 'general';
+        } catch (error) {
+          return 'general';
+        }
+      };
+      const showToast = message => {
+        refs.toastText.textContent = message;
+        refs.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => refs.toast.classList.remove('show'), 2200);
+      };
+      const saveNow = (partial, toastMessage) => {
+        const storeName = (partial && partial.storeName != null ? partial.storeName : refs.storeName.value).trim() || 'My Store';
+        const nextStoreUrl = partial && Object.prototype.hasOwnProperty.call(partial, 'storeUrl')
+          ? window.ClypexStore.slugify(partial.storeUrl) || settings.storeUrl || window.ClypexStore.slugify(storeName) || 'mystore'
+          : settings.storeUrl || window.ClypexStore.slugify(storeName) || 'mystore';
+        settings = window.ClypexStore.saveSettings({
+          ...settings,
+          ...partial,
+          storeName,
+          storeUrl: nextStoreUrl
+        });
+        render(settings);
+        if (toastMessage) showToast(toastMessage);
+      };
+      const queueSave = partial => {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => saveNow(partial), 220);
+      };
+      const closeCurrencyMenu = () => {
+        refs.currencyMenu.classList.remove('open');
+        refs.currencyTrigger.classList.remove('open');
+        refs.currencyTrigger.setAttribute('aria-expanded', 'false');
+      };
+      const renderCurrencyOptions = query => {
+        const search = String(query || '').trim().toLowerCase();
+        const filtered = CURRENCIES.filter(item => !search || [item.code, item.symbol, item.title, item.subtitle].some(part => part.toLowerCase().includes(search)));
+        refs.currencyList.innerHTML = filtered.map(item => `<button class="currency-option${item.code === settings.currency ? ' active' : ''}" type="button" data-currency="${item.code}"><span class="currency-option-main"><span class="currency-option-title">${item.symbol} ${item.title}</span><span class="currency-option-sub">${item.subtitle}</span></span><span class="currency-option-check"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="m3 7.2 2.2 2.2L11 3.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`).join('');
+        refs.currencyList.querySelectorAll('[data-currency]').forEach(button => button.addEventListener('click', () => {
+          saveNow({ currency: button.dataset.currency });
+          closeCurrencyMenu();
+        }));
+      };
+      const renderMaintenanceStatus = () => {
+        refs.maintenanceStatus.textContent = settings.maintenanceMode
+          ? settings.maintenanceMessage
+          : 'Maintenance mode is disabled. Your store is accessible to customers.';
+      };
+      const renderPreview = (node, src, kind) => {
+        const fallback = '';
+        const finalSrc = String(src || fallback || '').trim();
+        node.innerHTML = finalSrc
+          ? `<img src="${finalSrc}" alt="Preview"/><div class="upload-action-row"><button class="upload-action-btn replace" type="button" data-upload-action="replace" data-upload-kind="${kind}"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2.8 8.6v1.6h1.6l4.7-4.7-1.6-1.6-4.7 4.7ZM10.3 4.2a.42.42 0 0 0 0-.6L9.3 2.6a.42.42 0 0 0-.6 0l-.8.8 1.6 1.6.8-.8Z" fill="currentColor"/></svg>Replace</button><button class="upload-action-btn delete" type="button" data-upload-action="delete" data-upload-kind="${kind}"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M4.2 2.6h4.6M5 2.6v-.4c0-.3.2-.5.5-.5h2c.3 0 .5.2.5.5v.4M3.6 3.7l.3 5.1c0 .5.4.8.9.8h3.4c.5 0 .9-.3.9-.8l.3-5.1M5.4 4.8v3.2M7.6 4.8v3.2" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>Delete</button></div>`
+          : '<svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="4" y="5" width="20" height="18" rx="2.5" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="11" r="2" stroke="currentColor" stroke-width="1.6"/><path d="m7 19 4.4-4.5 3.3 3.3 2.4-2.4L21 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        const area = kind === 'icon' ? refs.iconArea : refs.bannerArea;
+        area.classList.toggle('has-image', Boolean(src));
+        node.querySelectorAll('[data-upload-action]').forEach(button => {
+          button.addEventListener('click', event => {
+            event.preventDefault();
+            event.stopPropagation();
+            if (button.dataset.uploadAction === 'replace') {
+              (kind === 'icon' ? refs.iconInput : refs.bannerInput).click();
+              return;
+            }
+            saveNow(kind === 'icon' ? { logoDataUrl: '' } : { bannerDataUrl: '' }, kind === 'icon' ? 'Store icon removed' : 'Store banner removed');
+          });
+        });
+      };
+      const renderColorPresets = () => {
+        refs.presetList.innerHTML = PRESET_COLORS.map(color => `<button class="preset-swatch" type="button" data-color="${color}" style="background:${color}"></button>`).join('');
+        refs.presetList.querySelectorAll('[data-color]').forEach(button => button.addEventListener('click', () => applyAccentColor(button.dataset.color, true)));
+      };
+      const syncPickerFromHex = hex => {
+        const hsv = rgbToHsv(hexToRgb(hex));
+        hue = hsv.h;
+        saturation = hsv.s;
+        value = hsv.v;
+        refs.pickerSquare.style.setProperty('--picker-hue', String(hue));
+        refs.pickerDot.style.left = `calc(${saturation}% - 7px)`;
+        refs.pickerDot.style.top = `calc(${100 - value}% - 7px)`;
+        refs.pickerHueDot.style.left = `${(hue / 360) * 100}%`;
+      };
+      const applyAccentColor = (color, persist) => {
+        const nextColor = normalizeHex(color);
+        if (!nextColor) return;
+        settings = { ...settings, accentColor: nextColor };
+        window.ClypexStore.applyTheme(settings);
+        refs.accentInput.value = nextColor;
+        refs.pickerHexInput.value = nextColor;
+        refs.pickerFieldPreview.style.background = nextColor;
+        refs.accentSwatch.style.background = nextColor;
+        syncPickerFromHex(nextColor);
+        if (persist) saveNow({ accentColor: nextColor }, 'Branding updated');
+      };
+      const updateColorFromSquare = event => {
+        const rect = refs.pickerSquare.getBoundingClientRect();
+        const x = clamp(event.clientX - rect.left, 0, rect.width);
+        const y = clamp(event.clientY - rect.top, 0, rect.height);
+        saturation = x / rect.width * 100;
+        value = 100 - y / rect.height * 100;
+        applyAccentColor(rgbToHex(hsvToRgb(hue, saturation, value)));
+      };
+      const updateColorFromHue = event => {
+        const rect = refs.pickerHue.getBoundingClientRect();
+        const x = clamp(event.clientX - rect.left, 0, rect.width);
+        hue = x / rect.width * 360;
+        applyAccentColor(rgbToHex(hsvToRgb(hue, saturation, value)));
+      };
+      const attachDragListener = (node, moveHandler) => {
+        let dragging = false;
+        node.addEventListener('pointerdown', event => {
+          dragging = true;
+          node.setPointerCapture(event.pointerId);
+          moveHandler(event);
+        });
+        node.addEventListener('pointermove', event => {
+          if (dragging) moveHandler(event);
+        });
+        node.addEventListener('pointerup', event => {
+          dragging = false;
+          node.releasePointerCapture(event.pointerId);
+          saveNow({ accentColor: normalizeHex(refs.accentInput.value) || '#3B82F6' });
+        });
+      };
+      const render = nextSettings => {
+        settings = nextSettings;
+        refs.storeName.value = settings.storeName || 'My Store';
+        refs.storeId.value = settings.storeId || '';
+        refs.storeDescription.value = settings.description || '';
+        refs.termsUrl.value = settings.termsUrl || '';
+        refs.privacyUrl.value = settings.privacyUrl || '';
+        refs.refundUrl.value = settings.refundUrl || '';
+        refs.prependReceiptToggle.checked = Boolean(settings.prependProductNameToReceipt);
+        refs.automaticReviewsToggle.checked = Boolean(settings.automaticReviews);
+        refs.supportTicketsToggle.checked = Boolean(settings.supportTicketsEnabled);
+        refs.maintenanceMessageInput.value = settings.maintenanceMessage || '';
+        const currency = findCurrency(settings.currency);
+        refs.currencyTitle.textContent = `${currency.symbol} ${currency.title}`;
+        refs.currencySub.textContent = currency.subtitle;
+        renderCurrencyOptions(refs.currencySearch.value);
+        renderMaintenanceStatus();
+        renderPreview(refs.iconPreview, settings.logoDataUrl, 'icon');
+        renderPreview(refs.bannerPreview, settings.bannerDataUrl, 'banner');
+        applyAccentColor(settings.accentColor || '#3B82F6');
+      };
+      const readImageFile = (file, maxMb, callback) => {
+        if (!file) return;
+        if (file.size > maxMb * 1024 * 1024) {
+          showToast(`Image must be under ${maxMb}MB`);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => callback(String(reader.result || ''));
+        reader.readAsDataURL(file);
+      };
+      refs.tabs.forEach(tab => tab.addEventListener('click', () => setActiveTab(tab.dataset.tab)));
+      setActiveTab(getInitialTab());
+      refs.copyStoreIdBtn.addEventListener('click', async () => {
+        if (!refs.storeId.value) return;
+        try { await navigator.clipboard.writeText(refs.storeId.value); } catch (error) {}
+        showToast('Store ID copied');
+      });
+      refs.storeName.addEventListener('input', () => queueSave({ storeName: refs.storeName.value }));
+      refs.storeDescription.addEventListener('input', () => queueSave({ description: refs.storeDescription.value }));
+      refs.termsUrl.addEventListener('input', () => queueSave({ termsUrl: refs.termsUrl.value }));
+      refs.privacyUrl.addEventListener('input', () => queueSave({ privacyUrl: refs.privacyUrl.value }));
+      refs.refundUrl.addEventListener('input', () => queueSave({ refundUrl: refs.refundUrl.value }));
+      refs.prependReceiptToggle.addEventListener('change', () => saveNow({ prependProductNameToReceipt: refs.prependReceiptToggle.checked }, 'Store options updated'));
+      refs.automaticReviewsToggle.addEventListener('change', () => saveNow({ automaticReviews: refs.automaticReviewsToggle.checked }, 'Store options updated'));
+      refs.supportTicketsToggle.addEventListener('change', () => saveNow({ supportTicketsEnabled: refs.supportTicketsToggle.checked }, 'Support settings updated'));
+      refs.currencyTrigger.addEventListener('click', () => {
+        const isOpen = refs.currencyMenu.classList.contains('open');
+        if (isOpen) closeCurrencyMenu();
+        else {
+          refs.currencyMenu.classList.add('open');
+          refs.currencyTrigger.classList.add('open');
+          refs.currencyTrigger.setAttribute('aria-expanded', 'true');
+          refs.currencySearch.value = '';
+          renderCurrencyOptions('');
+          refs.currencySearch.focus();
+        }
+      });
+      refs.currencySearch.addEventListener('input', () => renderCurrencyOptions(refs.currencySearch.value));
+      refs.configureMaintenanceBtn.addEventListener('click', () => refs.maintenanceModal.classList.add('open'));
+      refs.saveMaintenanceBtn.addEventListener('click', () => {
+        saveNow({
+          maintenanceMode: true,
+          maintenanceMessage: refs.maintenanceMessageInput.value.trim() || "We're currently performing scheduled maintenance.\nPlease check back soon!"
+        }, 'Maintenance settings saved');
+        refs.maintenanceModal.classList.remove('open');
+      });
+      refs.disableMaintenanceBtn.addEventListener('click', () => {
+        saveNow({ maintenanceMode: false }, 'Maintenance disabled');
+        refs.maintenanceModal.classList.remove('open');
+      });
+      document.querySelectorAll('[data-close-modal]').forEach(button => {
+        button.addEventListener('click', () => document.getElementById(button.dataset.closeModal).classList.remove('open'));
+      });
+      refs.affiliatesLink?.addEventListener('click', event => {
+        event.preventDefault();
+        const next = typeof window.clypexResolveHref === 'function' ? window.clypexResolveHref('affiliates') : 'affiliates';
+        window.location.href = next;
+      });
+      document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+        backdrop.addEventListener('click', event => {
+          if (event.target === backdrop) backdrop.classList.remove('open');
+        });
+      });
+      refs.iconInput.addEventListener('change', event => readImageFile(event.target.files[0], 2, dataUrl => saveNow({ logoDataUrl: dataUrl }, 'Store icon updated')));
+      refs.bannerInput.addEventListener('change', event => readImageFile(event.target.files[0], 5, dataUrl => saveNow({ bannerDataUrl: dataUrl }, 'Store banner updated')));
+      refs.accentSwatch.addEventListener('click', event => {
+        event.stopPropagation();
+        refs.colorPopover.classList.toggle('show');
+      });
+      refs.accentInput.addEventListener('input', () => {
+        const color = normalizeHex(refs.accentInput.value);
+        if (color) applyAccentColor(color);
+      });
+      refs.accentInput.addEventListener('blur', () => applyAccentColor(normalizeHex(refs.accentInput.value) || settings.accentColor || '#3B82F6', true));
+      refs.pickerHexInput.addEventListener('input', () => {
+        const color = normalizeHex(refs.pickerHexInput.value);
+        if (color) applyAccentColor(color);
+      });
+      refs.pickerHexInput.addEventListener('blur', () => applyAccentColor(normalizeHex(refs.pickerHexInput.value) || settings.accentColor || '#3B82F6', true));
+      attachDragListener(refs.pickerSquare, updateColorFromSquare);
+      attachDragListener(refs.pickerHue, updateColorFromHue);
+      renderColorPresets();
+      document.addEventListener('click', event => {
+        if (!event.target.closest('.currency-select')) closeCurrencyMenu();
+        if (!event.target.closest('.accent-field')) refs.colorPopover.classList.remove('show');
+      });
+      window.addEventListener('clypex:settings-updated', event => {
+        if (event.detail) render(event.detail);
+      });
+      render(settings);
+    })();
+  </script>
+  <script>
+    (async () => {
+      await window.ClypexStore.ready;
+
+      const BUSINESS_TYPES = [
+        'Sole Proprietorship',
+        'Partnership',
+        'LLC',
+        'Corporation',
+        'Non-profit',
+        'Other'
+      ];
+      const COUNTRIES = [
+        'Afghanistan','Albania','Algeria','American Samoa','Andorra','Angola','Anguilla','Antarctica','Antigua and Barbuda','Argentina','Armenia','Aruba','Australia','Austria','Azerbaijan',
+        'Bahamas','Bahrain','Bangladesh','Barbados','Belarus','Belgium','Belize','Benin','Bermuda','Bhutan','Bolivia','Bosnia and Herzegovina','Botswana','Bouvet Island','Brazil','British Indian Ocean Territory','Brunei Darussalam','Bulgaria','Burkina Faso','Burundi',
+        'Cambodia','Cameroon','Canada','Cape Verde','Cayman Islands','Central African Republic','Chad','Chile','China','Christmas Island','Cocos (Keeling) Islands','Colombia','Comoros','Congo','Congo, The Democratic Republic of the','Cook Islands','Costa Rica','Croatia','Cuba','Cyprus','Czech Republic',
+        'Denmark','Djibouti','Dominica','Dominican Republic',
+        'Ecuador','Egypt','El Salvador','Equatorial Guinea','Eritrea','Estonia','Eswatini','Ethiopia',
+        'Falkland Islands (Malvinas)','Faroe Islands','Fiji','Finland','France','French Guiana','French Polynesia','French Southern Territories',
+        'Gabon','Gambia','Georgia','Germany','Ghana','Gibraltar','Greece','Greenland','Grenada','Guadeloupe','Guam','Guatemala','Guernsey','Guinea','Guinea-Bissau','Guyana',
+        'Haiti','Heard Island and McDonald Islands','Holy See (Vatican City State)','Honduras','Hong Kong','Hungary',
+        'Iceland','India','Indonesia','Iran','Iraq','Ireland','Isle of Man','Israel','Italy',
+        'Jamaica','Japan','Jersey','Jordan',
+        'Kazakhstan','Kenya','Kiribati','Korea, Democratic People\'s Republic of','Korea, Republic of','Kuwait','Kyrgyzstan',
+        'Lao People\'s Democratic Republic','Latvia','Lebanon','Lesotho','Liberia','Libya','Liechtenstein','Lithuania','Luxembourg',
+        'Macao','Madagascar','Malawi','Malaysia','Maldives','Mali','Malta','Marshall Islands','Martinique','Mauritania','Mauritius','Mayotte','Mexico','Micronesia, Federated States of','Moldova, Republic of','Monaco','Mongolia','Montenegro','Montserrat','Morocco','Mozambique','Myanmar',
+        'Namibia','Nauru','Nepal','Netherlands','New Caledonia','New Zealand','Nicaragua','Niger','Nigeria','Niue','Norfolk Island','North Macedonia','Northern Mariana Islands','Norway',
+        'Oman',
+        'Pakistan','Palau','Palestine, State of','Panama','Papua New Guinea','Paraguay','Peru','Philippines','Pitcairn','Poland','Portugal','Puerto Rico',
+        'Qatar',
+        'Reunion','Romania','Russian Federation','Rwanda',
+        'Saint Barthelemy','Saint Helena, Ascension and Tristan da Cunha','Saint Kitts and Nevis','Saint Lucia','Saint Martin (French part)','Saint Pierre and Miquelon','Saint Vincent and the Grenadines','Samoa','San Marino','Sao Tome and Principe','Saudi Arabia','Senegal','Serbia','Seychelles','Sierra Leone','Singapore','Sint Maarten (Dutch part)','Slovakia','Slovenia','Solomon Islands','Somalia','South Africa','South Georgia and the South Sandwich Islands','South Sudan','Spain','Sri Lanka','Sudan','Suriname','Svalbard and Jan Mayen','Sweden','Switzerland','Syrian Arab Republic',
+        'Taiwan','Tajikistan','Tanzania, United Republic of','Thailand','Timor-Leste','Togo','Tokelau','Tonga','Trinidad and Tobago','Tunisia','Turkey','Turkmenistan','Turks and Caicos Islands','Tuvalu',
+        'Uganda','Ukraine','United Arab Emirates','United Kingdom','United States Minor Outlying Islands','United States of America','Uruguay','Uzbekistan',
+        'Vanuatu','Venezuela','Viet Nam','Virgin Islands, British','Virgin Islands, U.S.',
+        'Wallis and Futuna','Western Sahara',
+        'Yemen',
+        'Zambia','Zimbabwe','Aland Islands'
+      ].sort((a, b) => a.localeCompare(b));
+      window.ClypexBusinessMeta = {
+        businessTypes: BUSINESS_TYPES.slice(),
+        countries: COUNTRIES.slice()
+      };
+
+      const refs = {
+        legalName: document.getElementById('business-legal-name'),
+        taxId: document.getElementById('business-tax-id'),
+        address1: document.getElementById('business-address-line-1'),
+        address2: document.getElementById('business-address-line-2'),
+        city: document.getElementById('business-city'),
+        state: document.getElementById('business-state'),
+        postalCode: document.getElementById('business-postal-code'),
+        typeTrigger: document.getElementById('business-type-trigger'),
+        typeValue: document.getElementById('business-type-value'),
+        typeMenu: document.getElementById('business-type-menu'),
+        typeSearch: document.getElementById('business-type-search'),
+        typeList: document.getElementById('business-type-list'),
+        countryTrigger: document.getElementById('business-country-trigger'),
+        countryValue: document.getElementById('business-country-value'),
+        countryMenu: document.getElementById('business-country-menu'),
+        countrySearch: document.getElementById('business-country-search'),
+        countryList: document.getElementById('business-country-list')
+      };
+
+      let business = window.ClypexStore.getAccountSettings();
+      let saveTimer = null;
+
+      const saveBusiness = partial => {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          business = window.ClypexStore.saveAccountSettings({ ...business, ...partial });
+        }, 180);
+      };
+      const closeBusinessMenus = () => {
+        refs.typeMenu.classList.remove('open');
+        refs.countryMenu.classList.remove('open');
+        refs.typeTrigger.classList.remove('open');
+        refs.countryTrigger.classList.remove('open');
+        refs.typeTrigger.setAttribute('aria-expanded', 'false');
+        refs.countryTrigger.setAttribute('aria-expanded', 'false');
+      };
+      const setTriggerValue = (trigger, valueNode, value, placeholder) => {
+        valueNode.textContent = value || placeholder;
+        trigger.classList.toggle('placeholder', !value);
+      };
+      const renderSearchOptions = (items, activeValue, query, container, onSelect) => {
+        const q = String(query || '').trim().toLowerCase();
+        const filtered = items.filter(item => !q || item.toLowerCase().includes(q));
+        container.innerHTML = filtered.map(item => `<button class="search-select-option${item === activeValue ? ' active' : ''}" type="button" data-value="${item.replace(/"/g, '&quot;')}">${item}</button>`).join('');
+        container.querySelectorAll('[data-value]').forEach(button => button.addEventListener('click', () => onSelect(button.dataset.value || '')));
+      };
+      const renderBusiness = () => {
+        refs.legalName.value = business.businessLegalName || '';
+        refs.taxId.value = business.taxId || '';
+        refs.address1.value = business.addressLine1 || '';
+        refs.address2.value = business.addressLine2 || '';
+        refs.city.value = business.city || '';
+        refs.state.value = business.stateProvince || '';
+        refs.postalCode.value = business.postalCode || '';
+        setTriggerValue(refs.typeTrigger, refs.typeValue, business.businessType || '', 'Select an option...');
+        setTriggerValue(refs.countryTrigger, refs.countryValue, business.country || 'United States of America', 'Select a country...');
+        renderSearchOptions(BUSINESS_TYPES, business.businessType || '', refs.typeSearch.value, refs.typeList, value => {
+          business = window.ClypexStore.saveAccountSettings({ ...business, businessType: value });
+          renderBusiness();
+          closeBusinessMenus();
+        });
+        renderSearchOptions(COUNTRIES, business.country || 'United States of America', refs.countrySearch.value, refs.countryList, value => {
+          business = window.ClypexStore.saveAccountSettings({ ...business, country: value });
+          renderBusiness();
+          closeBusinessMenus();
+        });
+      };
+
+      refs.legalName.addEventListener('input', () => saveBusiness({ businessLegalName: refs.legalName.value }));
+      refs.taxId.addEventListener('input', () => saveBusiness({ taxId: refs.taxId.value }));
+      refs.address1.addEventListener('input', () => saveBusiness({ addressLine1: refs.address1.value }));
+      refs.address2.addEventListener('input', () => saveBusiness({ addressLine2: refs.address2.value }));
+      refs.city.addEventListener('input', () => saveBusiness({ city: refs.city.value }));
+      refs.state.addEventListener('input', () => saveBusiness({ stateProvince: refs.state.value }));
+      refs.postalCode.addEventListener('input', () => saveBusiness({ postalCode: refs.postalCode.value }));
+
+      refs.typeTrigger.addEventListener('click', () => {
+        const open = refs.typeMenu.classList.contains('open');
+        closeBusinessMenus();
+        if (!open) {
+          refs.typeMenu.classList.add('open');
+          refs.typeTrigger.classList.add('open');
+          refs.typeTrigger.setAttribute('aria-expanded', 'true');
+          refs.typeSearch.value = '';
+          renderBusiness();
+          refs.typeSearch.focus();
+        }
+      });
+      refs.countryTrigger.addEventListener('click', () => {
+        const open = refs.countryMenu.classList.contains('open');
+        closeBusinessMenus();
+        if (!open) {
+          refs.countryMenu.classList.add('open');
+          refs.countryTrigger.classList.add('open');
+          refs.countryTrigger.setAttribute('aria-expanded', 'true');
+          refs.countrySearch.value = '';
+          renderBusiness();
+          refs.countrySearch.focus();
+        }
+      });
+      refs.typeSearch.addEventListener('input', renderBusiness);
+      refs.countrySearch.addEventListener('input', renderBusiness);
+
+      document.addEventListener('click', event => {
+        if (!event.target.closest('.search-select')) closeBusinessMenus();
+      });
+      window.addEventListener('clypex:account-settings-updated', event => {
+        if (event.detail) {
+          business = event.detail;
+          renderBusiness();
+        }
+      });
+
+      renderBusiness();
+    })();
+  </script>
+  <script>
+    (async () => {
+      await window.ClypexStore.ready;
+
+      const input = document.getElementById('discord-webhook-input');
+      if (!input) return;
+
+      let bot = window.ClypexStore.getDiscordBot();
+      let timer = null;
+      input.value = bot.botToken || '';
+
+      input.addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          bot = window.ClypexStore.saveDiscordBot({
+            ...bot,
+            botToken: input.value.trim()
+          });
+        }, 180);
+      });
+
+      window.addEventListener('clypex:discord-bot-updated', event => {
+        if (!event.detail) return;
+        bot = event.detail;
+        if (document.activeElement !== input) input.value = bot.botToken || '';
+      });
+    })();
+  </script>
+  <script>
+    (async () => {
+      await window.ClypexStore.ready;
+
+      const refs = {
+        setupBtn: document.getElementById('domain-setup-btn'),
+        addBtn: document.getElementById('domain-add-btn'),
+        emptyAddBtn: document.getElementById('domain-empty-add-btn'),
+        empty: document.getElementById('domain-empty'),
+        list: document.getElementById('domain-list'),
+        limitNote: document.getElementById('domain-limit-note'),
+        storeValue: document.getElementById('domain-store-url-value'),
+        storeCopyBtn: document.getElementById('domain-store-copy-btn'),
+        storeOpenBtn: document.getElementById('domain-store-open-btn'),
+        storeEditBtn: document.getElementById('domain-store-edit-btn'),
+        storeUrlModal: document.getElementById('store-url-modal'),
+        storeUrlInput: document.getElementById('store-url-input'),
+        storeUrlPreview: document.getElementById('store-url-preview'),
+        storeUrlSaveBtn: document.getElementById('store-url-save-btn'),
+        storeUrlError: document.getElementById('store-url-error'),
+        addDomainModal: document.getElementById('add-domain-modal'),
+        addDomainInput: document.getElementById('add-domain-input'),
+        addDomainSaveBtn: document.getElementById('add-domain-save-btn'),
+        addDomainError: document.getElementById('add-domain-error'),
+        setupModal: document.getElementById('domain-setup-modal'),
+        setupContent: document.getElementById('domain-setup-content'),
+        detailsModal: document.getElementById('domain-details-modal'),
+        detailsContent: document.getElementById('domain-details-content'),
+        detailsRefreshBtn: document.getElementById('domain-details-refresh-btn')
+      };
+
+      const state = { defaults: null, domains: [], selectedDomainId: null, pollTimer: 0 };
+      const slugify = value => window.ClypexStore.slugify(String(value || '').trim());
+      const escapeHtml = value => String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+      const openModal = node => node && node.classList.add('open');
+      const closeModal = node => node && node.classList.remove('open');
+      const setError = (node, message) => {
+        if (!node) return;
+        if (!message) {
+          node.style.display = 'none';
+          node.innerHTML = '';
+          return;
+        }
+        node.style.display = '';
+        node.innerHTML = `<div>${escapeHtml(message)}</div>`;
+      };
+      const showToast = message => {
+        const toast = document.getElementById('settings-toast');
+        const text = document.getElementById('settings-toast-text');
+        if (!toast || !text) return;
+        text.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(() => toast.classList.remove('show'), 2200);
+      };
+      const apiGet = async url => {
+        const response = await fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+        const payload = await response.json();
+        if (!response.ok || !payload.success) throw new Error(payload.message || 'Request failed');
+        return payload;
+      };
+      const apiPost = async body => {
+        const response = await fetch('api/domains.php', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const payload = await response.json();
+        if (!response.ok || !payload.success) throw new Error(payload.message || 'Request failed');
+        return payload;
+      };
+      const getStorefrontUrl = () => {
+        const settings = window.ClypexStore.getSettings();
+        const defaults = state.defaults || {};
+        const slug = slugify(settings.storeUrl || defaults.storeUrl || settings.storeName || 'mystore') || 'mystore';
+        return `https://${slug}.${defaults.storefrontBaseDomain || 'myclypex.store'}`;
+      };
+      const renderStoreUrl = () => {
+        refs.storeValue.textContent = getStorefrontUrl().replace(/^https?:\/\//, '');
+      };
+      const renderSetupModal = () => {
+        const defaults = state.defaults || {};
+        const links = (defaults.providerDocs || []).map(link => `<a href="${escapeHtml(link.url)}" target="_blank" rel="noreferrer">${escapeHtml(link.label)}</a>`).join('');
+        refs.setupContent.innerHTML = `
+          <div class="modal-hero" style="margin-bottom:20px">
+            <div class="modal-hero-icon" style="background:rgba(59,130,246,.14);color:#60a5fa"><svg width="30" height="30" viewBox="0 0 30 30" fill="none"><circle cx="15" cy="15" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M6 15h18M15 6c2.4 2.7 3.7 5.7 3.7 9S17.4 21.3 15 24M15 6c-2.4 2.7-3.7 5.7-3.7 9s1.3 6.3 3.7 9" stroke="currentColor" stroke-width="1.6"/></svg></div>
+            <div class="modal-hero-title">How custom domains work</div>
+            <div class="modal-hero-copy">Point your DNS records to Clypex, publish your Builder site, and we'll keep checking DNS until the connection becomes active.</div>
+          </div>
+          <div class="domain-status-grid">
+            <div class="domain-modal-note">
+              <strong>Recommended flow</strong>
+              <ul class="domain-requirements">
+                <li>Use <strong>${escapeHtml(getStorefrontUrl().replace(/^https?:\/\//, ''))}</strong> as your default store URL</li>
+                <li>Add a custom domain like <strong>example.com</strong> or <strong>shop.example.com</strong></li>
+                <li>Copy the generated DNS records into your DNS provider</li>
+                <li>Wait for propagation and refresh if needed</li>
+              </ul>
+            </div>
+            <div class="domain-doc-links">${links}</div>
+          </div>
+        `;
+      };
+      const renderDetailsModal = () => {
+        const domain = state.domains.find(item => item.id === state.selectedDomainId);
+        if (!domain) {
+          refs.detailsContent.innerHTML = '';
+          return;
+        }
+
+        const checks = (domain.checks || []).map(check => `
+          <div class="domain-check-item ${check.status === 'verified' ? 'verified' : 'pending'}">
+            <div class="domain-check-main">
+              <div class="domain-check-name">${escapeHtml(check.type)} ${escapeHtml(check.name)}</div>
+              <div class="domain-check-sub">Expected: ${escapeHtml(check.expected)}</div>
+            </div>
+            <div class="domain-check-status">${check.status === 'verified' ? 'Detected' : 'Pending'}</div>
+          </div>
+        `).join('');
+
+        const records = (domain.records || []).map((record, index) => `
+          <div class="domain-record">
+            <div><div class="domain-record-key">${escapeHtml(record.type)}</div><div class="domain-caption">${escapeHtml(record.host)}</div></div>
+            <div class="domain-record-value">${escapeHtml(record.name)}</div>
+            <div class="domain-record-value">${escapeHtml(record.value)}</div>
+            <button class="btn-secondary" type="button" data-copy-record="${index}">Copy</button>
+          </div>
+        `).join('');
+
+        const links = ((domain.instructions && domain.instructions.providerLinks) || []).map(link => `<a href="${escapeHtml(link.url)}" target="_blank" rel="noreferrer">${escapeHtml(link.label)}</a>`).join('');
+        refs.detailsContent.innerHTML = `
+          <div class="modal-hero" style="margin-bottom:20px">
+            <div class="modal-hero-icon" style="background:${domain.status === 'active' ? 'rgba(16,185,129,.14)' : 'rgba(245,158,11,.14)'};color:${domain.status === 'active' ? '#34d399' : '#fbbf24'}"><svg width="30" height="30" viewBox="0 0 30 30" fill="none"><circle cx="15" cy="15" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M6 15h18M15 6c2.4 2.7 3.7 5.7 3.7 9S17.4 21.3 15 24M15 6c-2.4 2.7-3.7 5.7-3.7 9s1.3 6.3 3.7 9" stroke="currentColor" stroke-width="1.6"/></svg></div>
+            <div class="modal-hero-title">${escapeHtml(domain.domainName)}</div>
+            <div class="modal-hero-copy">${domain.status === 'active' ? 'DNS records were detected and this domain is ready to open your site.' : 'Add the DNS records below at your provider. Status updates automatically as soon as we can verify the domain.'}</div>
+          </div>
+          <div class="domain-status-grid">
+            <div class="domain-modal-actions">
+              <span class="domain-badge ${domain.status === 'active' ? 'active' : 'pending'}">${domain.status === 'active' ? 'Active' : 'Pending'}</span>
+              <button class="btn-secondary" type="button" data-open-domain-url ${domain.status === 'active' ? '' : 'hidden'}>Open Domain</button>
+              <button class="btn-secondary" type="button" data-copy-domain-url>Copy URL</button>
+            </div>
+            <div class="domain-check-list">${checks}</div>
+            <div class="domain-records">${records}</div>
+            <div class="domain-doc-links">${links}</div>
+          </div>
+        `;
+
+        refs.detailsContent.querySelector('[data-copy-domain-url]')?.addEventListener('click', async () => {
+          try { await navigator.clipboard.writeText(domain.visitUrl); } catch (error) {}
+          showToast('Domain URL copied');
+        });
+        refs.detailsContent.querySelector('[data-open-domain-url]')?.addEventListener('click', () => window.open(domain.visitUrl, '_blank', 'noopener'));
+        refs.detailsContent.querySelectorAll('[data-copy-record]').forEach(button => button.addEventListener('click', async () => {
+          const record = domain.records[Number(button.dataset.copyRecord)];
+          if (!record) return;
+          try { await navigator.clipboard.writeText(`${record.type} ${record.host} ${record.value}`); } catch (error) {}
+          showToast('DNS record copied');
+        }));
+      };
+      const renderDomains = () => {
+        renderStoreUrl();
+        const limit = Number((state.defaults && state.defaults.domainLimit) || 2);
+        const reachedLimit = state.domains.length >= limit;
+        refs.addBtn.hidden = reachedLimit;
+        refs.emptyAddBtn.hidden = reachedLimit;
+        refs.limitNote.hidden = !reachedLimit;
+        refs.empty.hidden = state.domains.length > 0;
+        refs.list.hidden = state.domains.length === 0;
+        if (!state.domains.length) {
+          refs.list.innerHTML = '';
+          renderDetailsModal();
+          return;
+        }
+
+        refs.list.innerHTML = state.domains.map(domain => {
+          const inlineRecords = (domain.records || []).map((record, index) => `
+            <div class="domain-config-row">
+              <div class="domain-config-cell domain-config-type">${escapeHtml(record.type)}</div>
+              <div class="domain-config-cell">${escapeHtml(record.name)}</div>
+              <div class="domain-config-cell domain-config-value">${escapeHtml(record.value)}</div>
+              <div class="domain-config-cell" style="padding:0;display:flex;align-items:center;justify-content:center">
+                <button class="domain-copy-icon" type="button" data-copy-inline-record="${domain.id}:${index}" aria-label="Copy DNS record">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="4" y="4" width="7" height="8" rx="1.2" stroke="currentColor" stroke-width="1.2"/><path d="M3.2 9.6H2.9a1 1 0 0 1-1-1V2.9a1 1 0 0 1 1-1H8.6a1 1 0 0 1 1 1v.3" stroke="currentColor" stroke-width="1.2"/></svg>
+                </button>
+              </div>
+            </div>
+          `).join('');
+
+          return `
+            <div class="domain-item-shell">
+              <div class="domain-item">
+                <div class="domain-main">
+                  <div class="domain-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="6.8" stroke="currentColor" stroke-width="1.4"/><path d="M3.2 10h13.6M10 3.2c1.8 2 2.8 4.3 2.8 6.8S11.8 14.8 10 16.8M10 3.2C8.2 5.2 7.2 7.5 7.2 10s1 4.8 2.8 6.8" stroke="currentColor" stroke-width="1.2"/></svg></div>
+                  <div class="domain-name-stack">
+                    <div class="domain-name">${escapeHtml(domain.domainName)}</div>
+                    <div class="domain-meta">
+                      <span class="domain-badge ${domain.status === 'active' ? 'active' : 'pending'}">${domain.status === 'active' ? 'Active' : 'Pending validation'}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="domain-inline-actions">
+                  <button class="btn-secondary" type="button" data-copy-domain="${domain.id}">Copy</button>
+                  <button class="btn-secondary" type="button" data-open-domain="${domain.id}" ${domain.status === 'active' ? '' : 'hidden'}>Open</button>
+                  <button class="btn-danger" type="button" data-remove-domain="${domain.id}">Remove</button>
+                </div>
+              </div>
+              ${domain.status !== 'active' ? `
+                <div class="domain-config">
+                  <div class="domain-config-head">
+                    <div class="domain-config-title">DNS Configuration</div>
+                    <div class="domain-config-copy">Add these DNS records to your domain provider to complete the setup:</div>
+                  </div>
+                  <div class="domain-config-table">
+                    <div class="domain-config-row header">
+                      <div class="domain-config-cell">Type</div>
+                      <div class="domain-config-cell">Name</div>
+                      <div class="domain-config-cell">Value</div>
+                      <div class="domain-config-cell"></div>
+                    </div>
+                    ${inlineRecords}
+                  </div>
+                  <div class="domain-inline-note">
+                    <strong>DNS Setup Instructions</strong>
+                    DNS changes can take up to 24 hours to propagate. Once configured, your domain status will update automatically as soon as we can verify access.
+                  </div>
+                  <div class="domain-inline-actions">
+                    <button class="btn-secondary" type="button" data-view-domain="${domain.id}">View Full Details</button>
+                    <button class="btn-secondary" type="button" data-refresh-domain="${domain.id}">Refresh Status</button>
+                  </div>
+                </div>
+              ` : `
+                <div class="domain-inline-actions">
+                  <button class="btn-secondary" type="button" data-view-domain="${domain.id}">View DNS</button>
+                  <button class="btn-secondary" type="button" data-refresh-domain="${domain.id}">Refresh Status</button>
+                </div>
+              `}
+            </div>
+          `;
+        }).join('');
+
+        refs.list.querySelectorAll('[data-view-domain]').forEach(button => button.addEventListener('click', () => {
+          state.selectedDomainId = Number(button.dataset.viewDomain);
+          renderDetailsModal();
+          openModal(refs.detailsModal);
+        }));
+        refs.list.querySelectorAll('[data-copy-domain]').forEach(button => button.addEventListener('click', async () => {
+          const domain = state.domains.find(item => item.id === Number(button.dataset.copyDomain));
+          if (!domain) return;
+          try { await navigator.clipboard.writeText(domain.visitUrl); } catch (error) {}
+          showToast('Domain copied');
+        }));
+        refs.list.querySelectorAll('[data-open-domain]').forEach(button => button.addEventListener('click', () => {
+          const domain = state.domains.find(item => item.id === Number(button.dataset.openDomain));
+          if (domain && domain.status === 'active') window.open(domain.visitUrl, '_blank', 'noopener');
+        }));
+        refs.list.querySelectorAll('[data-refresh-domain]').forEach(button => button.addEventListener('click', async () => {
+          const domainId = Number(button.dataset.refreshDomain);
+          try {
+            const payload = await apiPost({ action: 'refresh_domain', domainId });
+            state.domains = payload.domains || [];
+            state.defaults = payload.defaults || state.defaults;
+            renderDomains();
+            if (state.selectedDomainId === domainId) renderDetailsModal();
+          } catch (error) {
+            showToast(error.message || 'Unable to refresh status');
+          }
+        }));
+        refs.list.querySelectorAll('[data-remove-domain]').forEach(button => button.addEventListener('click', async () => {
+          const domainId = Number(button.dataset.removeDomain);
+          try {
+            const payload = await apiPost({ action: 'delete_domain', domainId });
+            state.domains = payload.domains || [];
+            state.defaults = payload.defaults || state.defaults;
+            if (state.selectedDomainId === domainId) {
+              state.selectedDomainId = null;
+              closeModal(refs.detailsModal);
+            }
+            renderDomains();
+            showToast('Domain removed');
+          } catch (error) {
+            showToast(error.message || 'Unable to remove domain');
+          }
+        }));
+        refs.list.querySelectorAll('[data-copy-inline-record]').forEach(button => button.addEventListener('click', async () => {
+          const [domainId, recordIndex] = String(button.dataset.copyInlineRecord || '').split(':');
+          const domain = state.domains.find(item => item.id === Number(domainId));
+          const record = domain && domain.records ? domain.records[Number(recordIndex)] : null;
+          if (!record) return;
+          try { await navigator.clipboard.writeText(`${record.type} ${record.name} ${record.value}`); } catch (error) {}
+          showToast('DNS record copied');
+        }));
+
+        renderDetailsModal();
+      };
+      const syncPolling = () => {
+        clearInterval(state.pollTimer);
+        if (!state.domains.some(domain => domain.status !== 'active')) return;
+        state.pollTimer = setInterval(async () => {
+          try {
+            const payload = await apiGet('api/domains.php');
+            state.domains = payload.domains || [];
+            state.defaults = payload.defaults || state.defaults;
+            renderDomains();
+          } catch (error) {}
+        }, 15000);
+      };
+      const loadDomains = async () => {
+        const payload = await apiGet('api/domains.php');
+        state.domains = payload.domains || [];
+        state.defaults = payload.defaults || {};
+        renderSetupModal();
+        renderDomains();
+        syncPolling();
+      };
+
+      refs.storeCopyBtn.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(getStorefrontUrl()); } catch (error) {}
+        showToast('Store URL copied');
+      });
+      refs.storeOpenBtn.addEventListener('click', () => window.open(getStorefrontUrl(), '_blank', 'noopener'));
+      refs.storeEditBtn.addEventListener('click', () => {
+        const settings = window.ClypexStore.getSettings();
+        refs.storeUrlInput.value = settings.storeUrl || (state.defaults && state.defaults.storeUrl) || '';
+        refs.storeUrlPreview.innerHTML = `Your store will be accessible at: <strong>${escapeHtml(getStorefrontUrl().replace(/^https?:\/\//, ''))}</strong>`;
+        setError(refs.storeUrlError, '');
+        openModal(refs.storeUrlModal);
+      });
+      refs.storeUrlInput.addEventListener('input', () => {
+        const slug = slugify(refs.storeUrlInput.value) || 'mystore';
+        refs.storeUrlPreview.innerHTML = `Your store will be accessible at: <strong>${escapeHtml(`https://${slug}.${(state.defaults && state.defaults.storefrontBaseDomain) || 'myclypex.store'}`.replace(/^https?:\/\//, ''))}</strong>`;
+      });
+      refs.storeUrlSaveBtn.addEventListener('click', async () => {
+        setError(refs.storeUrlError, '');
+        try {
+          const payload = await apiPost({ action: 'update_store_url', storeUrl: refs.storeUrlInput.value });
+          window.ClypexStore.saveSettings({ ...window.ClypexStore.getSettings(), storeUrl: payload.storeUrl });
+          closeModal(refs.storeUrlModal);
+          await loadDomains();
+          showToast('Store URL updated');
+        } catch (error) {
+          setError(refs.storeUrlError, error.message || 'Unable to update store URL');
+        }
+      });
+
+      const openAddModal = () => {
+        refs.addDomainInput.value = '';
+        setError(refs.addDomainError, '');
+        openModal(refs.addDomainModal);
+      };
+      refs.addBtn.addEventListener('click', openAddModal);
+      refs.emptyAddBtn.addEventListener('click', openAddModal);
+      refs.setupBtn.addEventListener('click', () => {
+        renderSetupModal();
+        openModal(refs.setupModal);
+      });
+      refs.addDomainSaveBtn.addEventListener('click', async () => {
+        setError(refs.addDomainError, '');
+        try {
+          const payload = await apiPost({ action: 'create_domain', domainName: refs.addDomainInput.value });
+          state.domains = payload.domains || [];
+          state.defaults = payload.defaults || state.defaults;
+          state.selectedDomainId = payload.domain && payload.domain.id ? payload.domain.id : null;
+          closeModal(refs.addDomainModal);
+          renderSetupModal();
+          renderDomains();
+          syncPolling();
+          if (state.selectedDomainId) openModal(refs.detailsModal);
+          showToast('Domain added');
+        } catch (error) {
+          setError(refs.addDomainError, error.message || 'Unable to add domain');
+        }
+      });
+      refs.detailsRefreshBtn.addEventListener('click', async () => {
+        if (!state.selectedDomainId) return;
+        try {
+          const payload = await apiPost({ action: 'refresh_domain', domainId: state.selectedDomainId });
+          state.domains = payload.domains || [];
+          state.defaults = payload.defaults || state.defaults;
+          renderDomains();
+          syncPolling();
+        } catch (error) {
+          showToast(error.message || 'Unable to refresh domain');
+        }
+      });
+
+      window.addEventListener('clypex:settings-updated', () => renderStoreUrl());
+      await loadDomains();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Clypex — Launch Your Business in Minutes</title>
+  <link rel="icon" href="assets/brand/clypex-icon.png" type="image/png"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    @font-face { font-family: 'Bond'; src: url('assets/fonts/Bond-BoldItalic.otf'); font-weight: 700; font-style: italic; }
+    @font-face { font-family: 'CorporateS'; src: url('assets/fonts/Corporate-S-Bold.otf'); font-weight: 400; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --blue: #ffffff;
+      --blue-l: #d9d9d9;
+      --dark: #050505;
+      --dark2: #0d0d0d;
+      --border: #2a2a2a;
+      --text: #f4f4f4;
+      --muted: #969696;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--dark);
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* ─── BG CANVAS ─── */
+    #bg-canvas {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ─── TOP BANNER ─── */
+    .top-banner {
+      position: relative; z-index: 100;
+      background: #0b0b0b; text-align: center;
+      padding: 10px 16px; font-size: 13px; color: #fff;
+      border-bottom: 1px solid #1f1f1f;
+    }
+    .top-banner a {
+      color: #fff; font-weight: 700; text-decoration: none;
+      margin-left: 6px; display: inline-flex; align-items: center; gap: 3px;
+    }
+    .top-banner a:hover { opacity: .85; }
+
+    /* ─── NAVBAR ─── */
+    nav {
+      position: sticky; top: 0; z-index: 200;
+      display: flex; align-items: center;
+      padding: 0 48px; height: 68px;
+      background: rgba(5,5,5,0.92);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .nav-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; margin-right: auto; }
+    .nav-logo img {
+      height: 38px; width: 38px; object-fit: cover;
+      border: 1px solid #3b3b3b; border-radius: 10px; background: #000;
+    }
+    .nav-logo span {
+      color: #fff; font-size: 17px; font-weight: 800; letter-spacing: -.02em;
+    }
+
+    .nav-center {
+      display: flex; gap: 36px; align-items: center;
+      position: absolute; left: 50%; transform: translateX(-50%);
+    }
+
+    .nav-link {
+      color: #bdbdbd; text-decoration: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px; font-weight: 500; letter-spacing: .07em;
+      display: flex; align-items: center; gap: 4px;
+      transition: color .2s; position: relative;
+    }
+    .nav-link:hover { color: #fff; }
+
+    /* Features dropdown trigger */
+    .features-trigger { cursor: pointer; }
+    .features-dropdown {
+      display: none;
+      position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%);
+      background: #101010; border: 1px solid #2c2c2c;
+      border-radius: 0; padding: 8px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.7);
+      width: 560px;
+    }
+    /* bridge gap so hover doesn't break */
+    .features-trigger::after {
+      content: ''; position: absolute;
+      top: 100%; left: -40px; right: -40px;
+      height: 20px;
+    }
+    .features-trigger:hover .features-dropdown { display: flex; }
+    .features-dropdown:hover, .features-trigger:hover .features-dropdown { display: flex; }
+    .fd-left { width: 200px; padding: 4px; }
+    .fd-right { flex: 1; background: #080808; border: 1px solid #1f1f1f; border-radius: 0; padding: 20px; }
+    .fd-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 8px; cursor: pointer;
+      font-size: 13px; color: #b0b0b0; font-weight: 500;
+      transition: background .18s, color .18s;
+    }
+    .fd-item:hover, .fd-item.active { background: #181818; color: #fff; }
+    .fd-item .fd-ico { width: 28px; height: 28px; background: #161616; border-radius: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+    .fd-preview-ico { width: 48px; height: 48px; background: #161616; border-radius: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 14px; }
+    .fd-preview-ttl { font-size: 17px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+    .fd-preview-desc { font-size: 13px; color: #8e8e8e; line-height: 1.6; margin-bottom: 14px; }
+    .fd-learn { color: #fff; font-size: 13px; font-weight: 500; text-decoration: none; display: flex; align-items: center; gap: 4px; }
+    .fd-learn:hover { color: #d8d8d8; }
+
+    .nav-right { display: flex; align-items: center; gap: 18px; margin-left: auto; }
+    .btn-login { color: #bdbdbd; text-decoration: none; font-size: 13px; font-weight: 500; transition: color .2s; }
+    .btn-login:hover { color: #fff; }
+
+    /* ─── BUTTONS ─── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px; font-weight: 600;
+      padding: 10px 22px; border-radius: 10px;
+      cursor: pointer; text-decoration: none; border: none;
+      position: relative; overflow: hidden;
+      transition: transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .18s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: scale(.97); }
+    .btn-primary { background: #fff; color: #000; box-shadow: none; }
+    .btn-primary:hover { box-shadow: none; background: #dcdcdc; }
+    .btn-dark { background: #0f0f0f; color: #fff; border: 1.5px solid #2e2e2e; }
+    .btn-dark:hover { background: #161616; border-color: #4a4a4a; }
+    .btn-nav { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.35); font-size: 13px; padding: 7px 16px; border-radius: 10px; }
+    .btn-nav:hover { border-color: #fff; background: rgba(255,255,255,.04); }
+
+    /* ─── HERO ─── */
+    .hero {
+      position: relative; z-index: 1;
+      min-height: calc(100vh - 96px);
+      display: flex; flex-direction: column;
+      align-items: center; text-align: center;
+      padding-top: 60px;
+    }
+    .hero-glow {
+      position: absolute; top: -80px; left: 50%; transform: translateX(-50%);
+      width: 1200px; height: 1100px;
+      background: radial-gradient(ellipse 55% 50% at 50% 20%, rgba(255,255,255,.08) 0%, rgba(255,255,255,.03) 50%, transparent 75%);
+      pointer-events: none;
+      animation: glowPulse 6s ease-in-out infinite;
+    }
+    @keyframes glowPulse { 0%,100%{opacity:1;transform:translateX(-50%) scale(1)} 50%{opacity:.65;transform:translateX(-50%) scale(1.1)} }
+
+    .hero-avatar { display: none; }
+    @keyframes floatAvatar { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+    .hero-tagline { font-size: 11px; letter-spacing: .22em; color: #bdbdbd; font-weight: 700; margin-bottom: 24px; animation: fadeUp .7s ease both; }
+
+    .hero-title {
+      font-size: clamp(40px, 5.8vw, 68px);
+      font-family: 'Inter', sans-serif;
+      font-weight: 800; font-style: normal; line-height: 1.06;
+      letter-spacing: -.04em; margin-bottom: 22px;
+      animation: fadeUp .7s .1s ease both;
+    }
+    .hero-title .accent {
+      display: inline-block;
+      color: #f2f2f2;
+      font-style: italic;
+      background: linear-gradient(180deg, #ffffff 0%, #d6d6d6 48%, #8f8f8f 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      padding-right: .08em;
+      padding-bottom: .08em;
+    }
+    .hero-sub { font-size: 17px; color: #a3a3a3; line-height: 1.75; max-width: 520px; margin-bottom: 40px; animation: fadeUp .7s .2s ease both; }
+    .hero-btns { display: flex; gap: 14px; margin-bottom: 16px; animation: fadeUp .7s .3s ease both; }
+    .hero-note { font-size: 12px; color: #878787; margin-bottom: 64px; animation: fadeUp .7s .4s ease both; }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+    /* ─── 3D DASHBOARD ─── */
+    .dashboard-outer {
+      width: 100%; max-width: 940px;
+      animation: fadeUp .9s .5s ease both;
+      perspective: 1200px;
+    }
+    .dashboard-3d {
+      transform-style: preserve-3d;
+      transition: transform .08s linear;
+      will-change: transform;
+    }
+    .dashboard-frame {
+      width: 100%; background: #0d1b2e;
+      border: 1px solid #2a2a2a; border-radius: 12px; overflow: hidden;
+      box-shadow: 0 -12px 80px rgba(255,255,255,.04), 0 0 0 1px rgba(255,255,255,.04);
+    }
+    .win-chrome {
+      background: #0f0f0f; padding: 10px 16px;
+      display: flex; align-items: center; gap: 6px;
+      border-bottom: 1px solid #1a3050;
+    }
+    .win-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .win-dot.r{background:#ff5f57} .win-dot.y{background:#febc2e} .win-dot.g{background:#28c840}
+    .win-address { margin-left: 14px; font-size: 11px; color: #8a8a8a; background: rgba(255,255,255,.04); border: 1px solid #2a2a2a; border-radius: 6px; padding: 3px 14px; }
+    .db-layout { display: flex; min-height: 400px; }
+    .db-sidebar { width: 168px; min-width: 168px; background: #0d0d0d; border-right: 1px solid #2a2a2a; }
+    .db-sb-hdr { display: flex; align-items: center; gap: 8px; padding: 14px; border-bottom: 1px solid #1a3050; }
+    .db-sb-ico { width: 28px; height: 28px; background: #fff; color: #000; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+    .db-sb-name { font-size: 11px; font-weight: 700; color: var(--text); }
+    .db-sb-url  { font-size: 9px; color: var(--muted); }
+    .db-nav-grp { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px 4px; font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: .04em; }
+    .db-nav-item { padding: 5px 14px 5px 26px; font-size: 10.5px; color: #8c8c8c; cursor: pointer; transition: background .15s,color .15s; }
+    .db-nav-item:hover { background: rgba(255,255,255,.04); color: #f0f0f0; }
+    .db-nav-item.active { background: #1a1a1a; color: #fff; border-radius: 8px; margin: 1px 6px; padding-left: 20px; }
+    .db-main { flex: 1; padding: 18px 18px 0; background: #111; overflow: hidden; }
+    .db-top-row { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+    .db-greeting { font-size: 15px; font-weight: 700; color: var(--text); }
+    .db-subgreet  { font-size: 10px; color: var(--muted); }
+    .db-badge { display: flex; align-items: center; gap: 5px; background: #0b0b0b; border: 1px solid #2a2a2a; border-radius: 6px; padding: 5px 10px; font-size: 10px; color: #9a9a9a; }
+    .db-tabs { display: flex; border-bottom: 1px solid #1a3050; margin-bottom: 14px; }
+    .db-tab { display: flex; align-items: center; gap: 5px; padding: 6px 14px; font-size: 10.5px; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+    .db-tab.active { color: #fff; border-bottom-color: #fff; }
+    .db-dot { width: 6px; height: 6px; border-radius: 0; background: #fff; }
+    .db-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 12px; }
+    .db-stat { background: #0b0b0b; border: 1px solid #2a2a2a; border-radius: 8px; padding: 12px; position: relative; }
+    .db-stat-lbl { font-size: 9px; color: var(--muted); margin-bottom: 4px; }
+    .db-stat-val { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .db-stat-chg { font-size: 9px; color: #34d399; }
+    .db-stat-ico { position: absolute; right: 10px; top: 10px; width: 22px; height: 22px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 10px; }
+    .ico-b,.ico-t,.ico-p,.ico-c{background:#1a1a1a}
+    .db-bottom { display: grid; grid-template-columns: 1fr .65fr; gap: 10px; }
+    .db-chart-card { background: #0b0b0b; border: 1px solid #2a2a2a; border-radius: 8px; padding: 12px; position: relative; overflow: hidden; }
+    .db-chart-ttl { font-size: 11px; font-weight: 600; color: var(--text); }
+    .db-chart-sub { font-size: 9px; color: var(--muted); margin-bottom: 8px; }
+    .chart-tip { position: absolute; top: 36px; left: 54%; background: #161616; border: 1px solid #343434; border-radius: 6px; padding: 6px 10px; font-size: 9px; color: var(--text); }
+    .tt-date { color: #fff; font-weight: 700; margin-bottom: 2px; }
+    .tt-dot { width: 6px; height: 6px; background: #fff; border-radius: 0; display: inline-block; margin-right: 4px; }
+    .db-prod-card { background: #0b0b0b; border: 1px solid #2a2a2a; border-radius: 8px; padding: 12px; }
+    .db-prod-ttl { font-size: 11px; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+    .db-prod-row { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #1a3050; }
+    .db-prod-row:last-child { border-bottom: none; }
+    .db-prod-left { display: flex; align-items: center; gap: 8px; }
+    .db-prod-ico { width: 22px; height: 22px; background: #1a1a1a; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 10px; }
+    .db-prod-name { font-size: 10px; font-weight: 600; color: #f0f0f0; }
+    .db-prod-earn { font-size: 9px; color: var(--muted); }
+    .db-prod-view { font-size: 9px; color: #fff; background: #151515; padding: 3px 8px; border-radius: 6px; cursor: pointer; transition: background .2s; }
+    .db-prod-view:hover { background: #222; }
+
+    /* ─── SHIMMER BOTTOM SECTION ─── */
+    .shimmer-bg {
+      position: relative;
+      background: transparent;
+      overflow: hidden;
+    }
+
+    /* ─── FEATURES ─── */
+    .features-section { padding: 100px 0 60px; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 40px; }
+    .feat-header { margin-bottom: 56px; }
+    .feat-header h2 { font-size: clamp(30px, 4vw, 50px); font-weight: 800; margin-bottom: 14px; }
+    .feat-header p { font-size: 16px; color: #8e8e8e; max-width: 480px; line-height: 1.7; }
+    .feat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .feat-card {
+      background: #0d0d0d; border: 1px solid #242424; border-radius: 12px;
+      padding: 28px 24px 0; overflow: hidden;
+      transition: border-color .25s, transform .25s, box-shadow .25s;
+    }
+    .feat-card:hover { border-color: #4a4a4a; transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,.28); }
+    .feat-ico-wrap { width: 42px; height: 42px; background: rgba(37,99,235,.2); border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; font-size: 18px; overflow: hidden; }
+    .feat-ico-wrap.clean-icon { background: transparent; border-radius: 10px; }
+    .feat-ico-wrap img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      object-position: center;
+    }
+    .feat-ico-wrap.clean-icon img {
+      transform: translateY(1px);
+    }
+    .feat-ico-wrap.payments-icon {
+      background: transparent;
+      border: none;
+      border-radius: 10px;
+      box-shadow: none;
+    }
+    .feat-ico-wrap.payments-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .feat-card h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+    .feat-card p  { font-size: 14px; color: #8e8e8e; line-height: 1.65; margin-bottom: 22px; }
+    .feat-mock { background: #080f1a; border: 1px solid #1a2a3a; border-radius: 12px; overflow: hidden; font-size: 10px; }
+    .feat-mock-bar { background: #050c18; padding: 8px 12px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #1a2a3a; font-size: 9.5px; color: #2a4a6a; }
+    .fm-logo { font-weight: 800; color: #4a8fff; font-size: 11px; }
+    .feat-mock-body { padding: 12px; }
+    .feat-mock-ttl { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+    .feat-mock-sub { font-size: 9px; color: var(--muted); margin-bottom: 12px; }
+    .feat-stat-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; margin-bottom: 8px; }
+    .feat-stat-mini { background: #0d1b2e; border: 1px solid #1a2a3a; border-radius: 8px; padding: 7px; }
+    .feat-stat-mini .lbl { font-size: 8px; color: var(--muted); margin-bottom: 2px; }
+    .feat-stat-mini .val { font-size: 11px; font-weight: 700; color: var(--text); }
+    .feat-stat-mini .val.green { color: #34d399; }
+    .feat-stat-mini .val.blue  { color: #4a8fff; }
+    .feat-stat-mini .st { font-size: 8px; color: #4a6a4a; margin-top: 1px; }
+    .pay-icons { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 12px 12px; }
+    .pay-icon { width: 40px; height: 40px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 500; color: #fff; flex-shrink: 0; }
+    /* ─── MARQUEE ─── */
+    .marquee-wrap { overflow: hidden; padding: 0 12px 14px; }
+    .marquee-row { display: flex; gap: 8px; width: max-content; }
+    .marquee-row.left  { animation: scrollLeft  18s linear infinite; }
+    .marquee-row.right { animation: scrollRight 18s linear infinite; }
+    .marquee-row.left:hover  { animation-play-state: paused; }
+    .marquee-row.right:hover { animation-play-state: paused; }
+    @keyframes scrollLeft  { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    @keyframes scrollRight { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+    .analytic-mock { padding: 14px; }
+    .analytic-ttl { font-size: 10px; color: var(--muted); margin-bottom: 3px; }
+    .analytic-val { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 12px; }
+    .analytic-val span { font-size: 12px; color: #34d399; margin-left: 6px; }
+
+    /* ─── CHECKOUT ─── */
+    .checkout-section { padding: 100px 0; }
+    .checkout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+    .checkout-grid h2 { font-size: clamp(32px, 4vw, 52px); font-weight: 800; line-height: 1.1; margin-bottom: 18px; }
+    .checkout-grid h2 .accent2 {
+      display: inline-block;
+      color: #f2f2f2;
+      font-style: italic;
+      background: linear-gradient(180deg, #ffffff 0%, #d6d6d6 48%, #8f8f8f 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      padding-right: .08em;
+      padding-bottom: .08em;
+    }
+    .checkout-grid p { font-size: 15px; color: #8e8e8e; line-height: 1.75; }
+    .checkout-mock { background: #111722; border: 1px solid #1a2a3a; border-radius: 14px; padding: 24px; max-width: 330px; }
+    .co-ttl { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+    .co-price { font-size: 22px; font-weight: 700; text-align: right; margin-bottom: 14px; }
+    .co-field { background: #0a1525; border: 1px solid #1a2a3a; border-radius: 7px; padding: 10px 14px; font-size: 12px; color: #4a6a8a; margin-bottom: 8px; }
+    .co-method { display: flex; align-items: center; justify-content: space-between; background: #0a1525; border: 1px solid #1a2a3a; border-radius: 7px; padding: 10px 14px; margin-bottom: 8px; font-size: 12px; cursor: pointer; transition: border-color .2s; }
+    .co-method:hover,.co-method.sel { border-color: #2563eb; background: rgba(37,99,235,.08); }
+    .co-icons { display: flex; gap: 3px; }
+    .co-ico { width: 18px; height: 12px; border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; font-size: 7px; font-weight: 700; color: #fff; }
+    .co-btn { width: 100%; margin-top: 12px; padding: 12px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .2s, transform .18s; font-family: 'Inter', sans-serif; }
+    .co-btn:hover { background: #1d4ed8; transform: scale(1.02); }
+
+    /* ─── BUILD ─── */
+    .build-section { padding: 100px 0; text-align: center; }
+    .build-section h2 { font-size: clamp(34px, 5vw, 58px); font-weight: 800; margin-bottom: 18px; }
+    .build-section > .container > p { font-size: 16px; color: #8e8e8e; max-width: 640px; margin: 0 auto 48px; line-height: 1.75; }
+    .build-section > .container > p strong { color: #f0f0f0; }
+    .ide-mock { background: #0d1b2e; border: 1px solid #1a3050; border-radius: 14px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.5); text-align: left; }
+    .ide-chrome { background: #0a1525; padding: 10px 16px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #1a3050; }
+    .ide-url { margin-left: 14px; font-size: 11px; color: #3a5a7a; background: rgba(255,255,255,.04); border: 1px solid #1a3050; border-radius: 5px; padding: 3px 14px; }
+    .ide-acts { margin-left: auto; display: flex; gap: 8px; }
+    .ide-act { font-size: 10.5px; padding: 4px 12px; border-radius: 5px; border: none; cursor: pointer; font-weight: 600; font-family: 'Inter', sans-serif; }
+    .ide-act.save { background: #1a2a3a; color: #6a8aaa; }
+    .ide-act.deploy { background: #2563eb; color: #fff; }
+    .ide-body { display: flex; min-height: 380px; }
+    .ide-sb { width: 220px; background: #080f1e; border-right: 1px solid #1a2a3a; padding: 10px 0; }
+    .ide-sb-bar { display: flex; align-items: center; gap: 8px; padding: 8px 14px; font-size: 11px; color: #3a5a7a; border-bottom: 1px solid #1a2a3a; margin-bottom: 8px; }
+    .ide-sb-bar .il { font-weight: 800; color: #4a8fff; font-size: 12px; }
+    .ide-tree-i { display: flex; align-items: center; gap: 6px; padding: 4px 14px; font-size: 10.5px; color: #8a8a8a; }
+    .ide-tree-i.folder { color: #a0a0a0; }
+    .ide-main2 { flex: 1; background: #0d1b2e; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 18px; }
+    .ide-wel-ico { font-size: 30px; margin-bottom: 8px; }
+    .ide-wel-ttl { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .ide-wel-sub { font-size: 11px; color: var(--muted); }
+    .ide-ask { background: #0a1525; border: 1px solid var(--blue); border-radius: 10px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; width: 320px; }
+    .ide-badge { background: #2563eb; color: #fff; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+    .ide-ask p { font-size: 11px; color: #9a9a9a; }
+    .ide-quick { display: flex; gap: 8px; }
+    .ide-qb { background: #0a1525; border: 1px solid #1a2a3a; border-radius: 8px; padding: 9px 14px; display: flex; align-items: center; gap: 5px; font-size: 11px; color: #9a9a9a; cursor: pointer; transition: border-color .2s, color .2s; font-family: 'Inter', sans-serif; }
+    .ide-qb:hover { border-color: #2563eb; color: var(--text); }
+    .ide-files { width: 270px; background: #080f1e; border-left: 1px solid #1a2a3a; padding: 14px; }
+    .ide-files-ttl { font-size: 10px; color: var(--muted); margin-bottom: 10px; font-weight: 600; letter-spacing: .06em; }
+    .ide-file { display: flex; align-items: center; gap: 7px; padding: 6px 0; border-bottom: 1px solid #0e1a2e; font-size: 10.5px; color: #8a8a8a; cursor: pointer; transition: color .2s; }
+    .ide-file:hover { color: var(--text); }
+
+    /* ─── PRICING SECTION PREVIEW ─── */
+    .pricing-section { padding: 100px 0; text-align: center; }
+    .pricing-section h2 { font-size: clamp(34px, 5vw, 58px); font-weight: 800; margin-bottom: 14px; }
+    .pricing-section h2 .accent { color: #fff; -webkit-text-fill-color: #fff; background: none; }
+    .pricing-section > .container > p { font-size: 16px; color: #9e9e9e; margin-bottom: 40px; line-height: 1.65; }
+    .billing-toggle { display: inline-flex; align-items: center; background: #070707; border: 1px solid #2b2b2b; border-radius: 999px; padding: 5px; margin-bottom: 52px; }
+    .billing-btn { padding: 10px 24px; border-radius: 999px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; background: transparent; color: #8f8f8f; transition: all .25s; font-family: 'Inter', sans-serif; }
+    .billing-btn.active { background: #f2f2f2; color: #111; box-shadow: inset 0 0 0 1px #fff; }
+    .billing-badge { background: #141414; color: #d7d7d7; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-left: 6px; border: 1px solid #2f2f2f; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; text-align: left; }
+    .price-card { background: #070707; border: 1px solid #2f2f2f; border-radius: 12px; padding: 30px; transition: transform .25s, border-color .25s, box-shadow .25s; position: relative; }
+    .price-card:hover { transform: translateY(-4px); border-color: #4a4a4a; box-shadow: 0 14px 40px rgba(0,0,0,.35); }
+    .price-card.popular { border-color: #f5f5f5; box-shadow: 0 0 0 1px rgba(255,255,255,.04); }
+    .popular-badge { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: #f2f2f2; color: #111; font-size: 11px; font-weight: 700; padding: 4px 18px; border-radius: 999px; white-space: nowrap; }
+    .price-name { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+    .price-desc { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+    .price-amount { font-size: 40px; font-weight: 800; color: #fff; margin-bottom: 6px; font-family: 'Inter', sans-serif; font-style: normal; }
+    .price-amount sup { font-size: 22px; vertical-align: super; }
+    .price-amount sub { font-size: 14px; color: var(--muted); font-weight: 400; }
+    .price-annual { font-size: 12px; color: var(--muted); margin-bottom: 20px; min-height: 18px; }
+    .price-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 24px; }
+    .price-mi { background: #161616; border: 1px solid #2f2f2f; border-radius: 8px; padding: 12px; font-size: 10px; color: var(--muted); }
+    .price-mi .val { font-size: 14px; font-weight: 700; color: var(--text); margin-top: 4px; }
+    .price-incl { font-size: 10px; letter-spacing: .1em; color: #b6b6b6; margin: 18px 0 14px; font-weight: 700; padding-top: 18px; border-top: 1px solid #1f1f1f; }
+    .price-feat { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #f0f0f0; margin-bottom: 12px; }
+    .price-cta { width: 100%; margin-top: 24px; padding: 14px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; transition: all .2s; font-family: 'Inter', sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; background: #ffffff; color: #000000; border: 1px solid #3a3a3a; }
+    .price-cta.outline { background: #ffffff; color: #000000; border: 1px solid #3a3a3a; }
+    .price-cta.outline:hover { background: #e8e8e8; border-color: #5a5a5a; }
+    .price-cta.filled { background: #ffffff; color: #000000; border: 1px solid #3a3a3a; }
+    .price-cta.filled:hover { background: #e8e8e8; transform: translateY(-2px); box-shadow: none; }
+
+    /* ─── CTA ─── */
+    .cta-section { padding: 120px 0 100px; text-align: center; position: relative; overflow: hidden; }
+    .cta-glow { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 980px; height: 420px; background: radial-gradient(ellipse 60% 50% at 50% 100%, rgba(255,255,255,.12) 0%, rgba(255,255,255,.04) 42%, transparent 72%); pointer-events: none; }
+    .cta-section h2 { font-size: clamp(34px, 5vw, 60px); font-weight: 800; margin-bottom: 16px; }
+    .cta-section p { font-size: 16px; color: #8e8e8e; max-width: 520px; margin: 0 auto 38px; line-height: 1.7; }
+    .cta-btns { display: flex; gap: 14px; justify-content: center; }
+
+    /* ─── FOOTER LARGE ─── */
+    .footer-large {
+      background: #020202;
+      border-top: 1px solid #151515;
+      padding: 60px 0 0;
+      position: relative; z-index: 1;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr 1fr 1fr 1fr;
+      gap: 56px;
+      max-width: 1160px; margin: 0 auto; padding: 0 40px 48px;
+    }
+    .footer-brand-mark { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+    .footer-brand-mark img { height: 38px; width: 38px; object-fit: cover; border: 1px solid #3b3b3b; border-radius: 10px; background:#000; }
+    .footer-brand-mark span { color:#fff; font-size:17px; font-weight:800; letter-spacing:-.02em; }
+    .footer-brand p { font-size: 13.5px; color: #8f8f8f; line-height: 1.7; margin-bottom: 22px; max-width: 260px; }
+    .footer-social { display: flex; gap: 14px; margin-bottom: 28px; }
+    .footer-social a { color: #8f8f8f; text-decoration: none; font-size: 17px; transition: color .2s; }
+    .footer-social a:hover { color: #ffffff; }
+    .footer-company-info { font-size: 12px; color: #6d6d6d; line-height: 1.8; }
+    .footer-col h4 { font-size: 13px; font-weight: 700; color: #ffffff; margin-bottom: 16px; letter-spacing: .02em; }
+    .footer-col ul { list-style: none; }
+    .footer-col ul li { margin-bottom: 10px; }
+    .footer-col ul li a { font-size: 13.5px; color: #8f8f8f; text-decoration: none; transition: color .2s; }
+    .footer-col ul li a:hover { color: #ffffff; }
+    .footer-bottom {
+      border-top: 1px solid #151515;
+      max-width: 1160px; margin: 0 auto; padding: 18px 40px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; color: #6d6d6d;
+    }
+
+    /* ─── FONT WEIGHT OVERRIDES ─── */
+    .btn { font-weight: 500; }
+    .feat-card h3, .checkout-grid h2, .build-section h2, .pricing-section h2,
+    .cta-section h2, .feat-header h2 { font-weight: 600; }
+    .price-name { font-weight: 600; }
+    .db-greeting { font-weight: 600; }
+    .hero-title { font-weight: 700; }
+
+    /* ─── REVEAL ─── */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      nav { padding: 0 20px; } .nav-center { display: none; }
+      .container { padding: 0 20px; }
+      .feat-grid,.checkout-grid,.pricing-grid { grid-template-columns: 1fr; }
+      .db-stats { grid-template-columns: 1fr 1fr; } .db-sidebar { display: none; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      nav { padding: 0 16px; height: 56px; }
+      .nav-logo img { height: 28px; }
+      .btn-nav { font-size: 11px; padding: 6px 12px; }
+      .hero { padding-top: 36px; }
+      .hero-title { font-size: 36px; }
+      .hero-sub { font-size: 14px; }
+      .hero-btns { flex-direction: column; align-items: center; gap: 10px; }
+      .hero-avatar { width: 72px; height: 72px; }
+      .feat-grid { grid-template-columns: 1fr; }
+      .checkout-grid { grid-template-columns: 1fr; }
+      .checkout-mock { max-width: 100%; }
+      .pricing-grid { grid-template-columns: 1fr; }
+      .cta-section h2 { font-size: 28px; }
+      .cta-btns { flex-direction: column; align-items: center; gap: 10px; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; gap: 10px; text-align: center; }
+      .db-stats { grid-template-columns: 1fr 1fr; }
+      .db-bottom { grid-template-columns: 1fr; }
+      .ide-sb, .ide-files { display: none; }
+      .ide-body { flex-direction: column; }
+      .top-banner { font-size: 11px; padding: 8px 12px; }
+    }
+
+    /* ─── ANIMATED COUNTER NUMBERS ─── */
+    .price-amount .num { display: inline-block; transition: none; }
+  </style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+
+<!-- Top Banner -->
+<div class="top-banner">
+  Sign up today and get a 14-day free trial on the Full plan
+  <a href="register">Get Started <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style="display:inline"><path d="M2.5 6h7M6.5 3.5L9 6 6.5 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+</div>
+
+<!-- Navbar -->
+<nav>
+    <a href="/" class="nav-logo">
+      <img src="assets/brand/clypex-icon.png" alt="Clypex"/>
+      <span>Clypex</span>
+    </a>
+  <div class="nav-center">
+    <!-- Features with dropdown -->
+    <div class="nav-link features-trigger">
+      FEATURES
+      <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M2 4l3.5 3.5L9 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="features-dropdown">
+        <div class="fd-left">
+          <div class="fd-item active" data-preview="vb">
+            <div class="fd-ico">🖥</div> Visual Builder
+          </div>
+          <div class="fd-item" data-preview="ai">
+            <div class="fd-ico" style="background:rgba(124,58,237,.2)">✦</div> AI Builder
+          </div>
+          <div class="fd-item" data-preview="af">
+            <div class="fd-ico" style="background:rgba(16,185,129,.2)">🔗</div> Affiliate Network
+          </div>
+          <div class="fd-item" data-preview="gp">
+            <div class="fd-ico" style="background:rgba(251,191,36,.2)">💳</div> Global Payments
+          </div>
+        </div>
+        <div class="fd-right">
+          <div id="fd-vb">
+            <div class="fd-preview-ico">🖥</div>
+            <div class="fd-preview-ttl">Visual Builder</div>
+            <div class="fd-preview-desc">A full-featured IDE that gives you complete control. Use any framework you love.</div>
+            <a href="#features" class="fd-learn">Learn more <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6h7M6.5 3.5L9 6 6.5 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+          <div id="fd-ai" style="display:none">
+            <div class="fd-preview-ico" style="background:rgba(124,58,237,.2)">✦</div>
+            <div class="fd-preview-ttl">AI Builder</div>
+            <div class="fd-preview-desc">Describe what you want in plain English and Clypex will write the code for you automatically.</div>
+            <a href="#features" class="fd-learn">Learn more <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6h7M6.5 3.5L9 6 6.5 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+          <div id="fd-af" style="display:none">
+            <div class="fd-preview-ico" style="background:rgba(16,185,129,.2)">🔗</div>
+            <div class="fd-preview-ttl">Affiliate Network</div>
+            <div class="fd-preview-desc">Built-in referral tracking and commission payouts. Grow your revenue through partners.</div>
+            <a href="#features" class="fd-learn">Learn more <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6h7M6.5 3.5L9 6 6.5 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+          <div id="fd-gp" style="display:none">
+            <div class="fd-preview-ico" style="background:rgba(251,191,36,.2)">💳</div>
+            <div class="fd-preview-ttl">Global Payments</div>
+            <div class="fd-preview-desc">Accept payments via Cards, Crypto, Wallets, and 20+ local payment methods worldwide.</div>
+            <a href="#features" class="fd-learn">Learn more <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6h7M6.5 3.5L9 6 6.5 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <a href="pricing" class="nav-link">PRICING</a>
+    <a href="#" class="nav-link">DEVELOPERS</a>
+  </div>
+  <div class="nav-right">
+    <a href="login.html" class="btn-login">Login</a>
+    <a href="register" class="btn btn-nav">
+      Get Started
+      <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2.5 6.5h8M7 3 10.5 6.5 7 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+<div class="hero-glow"></div>
+<p class="hero-tagline">ZERO LATENCY. INFINITE VOLUME.</p>
+  <h1 class="hero-title">Launch Your Business in <span class="accent">Minutes</span></h1>
+  <p class="hero-sub">The high-performance commerce engine built for modern brands.
+Scale without limits and deliver zero-latency experiences.</p>
+  <div class="hero-btns">
+    <a href="pricing" class="btn btn-primary">Start Free Trial <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8M7.5 3.5 11 7 7.5 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <a href="#" class="btn btn-dark">View Demo <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8M7.5 3.5 11 7 7.5 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  </div>
+  <p class="hero-note">No credit card required · 14-day free trial</p>
+
+  <!-- 3D Dashboard -->
+  <div class="dashboard-outer container">
+    <div class="dashboard-3d" id="dash3d">
+      <div class="dashboard-frame">
+        <div class="win-chrome">
+          <div class="win-dot r"></div><div class="win-dot y"></div><div class="win-dot g"></div>
+          <span class="win-address">store.myclypex.com</span>
+        </div>
+        <div class="db-layout">
+          <div class="db-sidebar">
+            <div class="db-sb-hdr"><div class="db-sb-ico">C</div><div><div class="db-sb-name">Clypex</div><div class="db-sb-url">store.myclypex.com</div></div></div>
+            <div class="db-nav-grp">Home <svg width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1.5 2.5L4 5.5 6.5 2.5" stroke="#4a6a8a" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+            <div class="db-nav-item active">Dashboard</div><div class="db-nav-item">Orders</div>
+            <div class="db-nav-grp">Products <svg width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1.5 2.5L4 5.5 6.5 2.5" stroke="#4a6a8a" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+            <div class="db-nav-item">Products</div><div class="db-nav-item">Categories</div><div class="db-nav-item">Discounts</div>
+            <div class="db-nav-grp">Customers <svg width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1.5 2.5L4 5.5 6.5 2.5" stroke="#4a6a8a" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+            <div class="db-nav-item">Customers</div><div class="db-nav-item">Reviews</div><div class="db-nav-item">Affiliates</div><div class="db-nav-item">Support Requests</div>
+            <div class="db-nav-grp">Online Store <svg width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1.5 2.5L4 5.5 6.5 2.5" stroke="#4a6a8a" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+            <div class="db-nav-item">Builder</div><div class="db-nav-item">Settings</div><div class="db-nav-item">Payment Methods</div><div class="db-nav-item">Teams</div>
+            <div class="db-nav-grp">Cryptocurrency</div>
+          </div>
+          <div class="db-main">
+            <div class="db-top-row">
+              <div><div class="db-greeting">Good evening, Mau</div><div class="db-subgreet">Here's what's happening with your store today.</div></div>
+              <div class="db-badge"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x="1" y="1.5" width="8" height="7.5" rx="1.5" stroke="#6a8aaa" stroke-width="1"/><path d="M3 1V3M7 1V3M1 4h8" stroke="#6a8aaa" stroke-width="1" stroke-linecap="round"/></svg> Last 7 days <svg width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1.5 2.5L4 5.5 6.5 2.5" stroke="#6a8aaa" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+            </div>
+            <div class="db-tabs">
+              <div class="db-tab active"><div class="db-dot"></div> Overview</div>
+              <div class="db-tab">Visitors</div>
+              <div class="db-tab">Customers</div>
+            </div>
+            <div class="db-stats">
+              <div class="db-stat"><div class="db-stat-ico ico-b">$</div><div class="db-stat-lbl">Total revenue</div><div class="db-stat-val">$47,043.58</div><div class="db-stat-chg">↑ +52.5% change</div></div>
+              <div class="db-stat"><div class="db-stat-ico ico-t">⇄</div><div class="db-stat-lbl">Conversion rate</div><div class="db-stat-val">55.5%</div><div class="db-stat-chg">↑ +55.5% change</div></div>
+              <div class="db-stat"><div class="db-stat-ico ico-p">👤</div><div class="db-stat-lbl">New customers</div><div class="db-stat-val">3308</div><div class="db-stat-chg">↑ +19.2% change</div></div>
+              <div class="db-stat"><div class="db-stat-ico ico-c">◎</div><div class="db-stat-lbl">Unique visitors</div><div class="db-stat-val">676</div><div class="db-stat-chg">↑ +11.9% change</div></div>
+            </div>
+            <div class="db-bottom">
+              <div class="db-chart-card">
+                <div class="db-chart-ttl">Revenue</div>
+                <div class="db-chart-sub">Last 30 days</div>
+                <div class="chart-tip"><div class="tt-date">December 16, 2025</div><div><span class="tt-dot"></span>Revenue $8,592.94</div></div>
+                <svg style="width:100%;height:105px" viewBox="0 0 420 105" preserveAspectRatio="none">
+                  <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2563eb" stop-opacity=".45"/><stop offset="100%" stop-color="#2563eb" stop-opacity=".02"/></linearGradient></defs>
+                  <path d="M0,95 C20,92 40,88 60,84 C80,80 100,75 120,72 C140,69 155,65 170,59 C185,53 200,48 215,42 C230,36 245,30 260,24 C275,18 290,16 305,20 C320,24 335,32 350,27 C365,22 380,15 420,7 L420,105 L0,105 Z" fill="url(#cg)"/>
+                  <path d="M0,95 C20,92 40,88 60,84 C80,80 100,75 120,72 C140,69 155,65 170,59 C185,53 200,48 215,42 C230,36 245,30 260,24 C275,18 290,16 305,20 C320,24 335,32 350,27 C365,22 380,15 420,7" fill="none" stroke="#4a8fff" stroke-width="1.8"/>
+                  <circle cx="305" cy="20" r="4" fill="#4a8fff" stroke="#fff" stroke-width="1.5"/>
+                  <text x="0" y="103" fill="#3a5a7a" font-size="6.5" font-family="Inter,sans-serif">12</text>
+                  <text x="53" y="103" fill="#3a5a7a" font-size="6.5" font-family="Inter,sans-serif">12/12</text>
+                  <text x="106" y="103" fill="#3a5a7a" font-size="6.5" font-family="Inter,sans-serif">12/13</text>
+                  <text x="160" y="103" fill="#3a5a7a" font-size="6.5" font-family="Inter,sans-serif">12/14</text>
+                  <text x="213" y="103" fill="#3a5a7a" font-size="6.5" font-family="Inter,sans-serif">12/15</text>
+                  <text x="266" y="103" fill="#3a5a7a" font-size="6.5" font-family="Inter,sans-serif">12/16</text>
+                </svg>
+              </div>
+              <div class="db-prod-card">
+                <div class="db-prod-ttl">Popular products</div>
+                <div class="db-prod-row"><div class="db-prod-left"><div class="db-prod-ico">🎓</div><div><div class="db-prod-name">Digital Course</div><div class="db-prod-earn">$29,167.33 earned</div></div></div><div class="db-prod-view">View</div></div>
+                <div class="db-prod-row"><div class="db-prod-left"><div class="db-prod-ico">💻</div><div><div class="db-prod-name">Software</div><div class="db-prod-earn">$6,750.84 earned</div></div></div><div class="db-prod-view">View</div></div>
+                <div class="db-prod-row"><div class="db-prod-left"><div class="db-prod-ico">📖</div><div><div class="db-prod-name">E-book</div><div class="db-prod-earn">$4,474.18 earned</div></div></div><div class="db-prod-view">View</div></div>
+                <div class="db-prod-row"><div class="db-prod-left"><div class="db-prod-ico">🔄</div><div><div class="db-prod-name">Subscription</div><div class="db-prod-earn">$2,985.05 earned</div></div></div><div class="db-prod-view">View</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="features-section shimmer-bg section">
+  <div class="container">
+    <div class="feat-header reveal">
+      <h2>Everything you need to run your business</h2>
+      <p>A comprehensive suite of tools to manage payments, handle disputes, and grow your revenue—all from one powerful dashboard.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card reveal">
+        <div class="feat-ico-wrap clean-icon"><img src="assets/illustrations/customer-balance.png" alt="Customer Balance icon"/></div>
+        <h3>Customer Balance</h3>
+        <p>A powerful closed-loop credit system. Issue instant refunds to balance, skip payment fees, and lock in revenue to drive repeat purchases.</p>
+        <div class="feat-mock">
+          <div class="feat-mock-bar"><span class="fm-logo">clypex</span><span>Home · Orders · Downloads · Support · Affiliate Program</span><span style="margin-left:auto">Harry Tanch ∨</span></div>
+          <div class="feat-mock-body">
+            <div class="feat-mock-ttl">Good morning, Harry</div>
+            <div class="feat-mock-sub">Here's a summary of your account and recent activity.</div>
+            <div class="feat-stat-row">
+              <div class="feat-stat-mini"><div class="lbl">Total Orders</div><div class="val">1</div></div>
+              <div class="feat-stat-mini"><div class="lbl">Balance</div><div class="val green">US$5,000.00</div><div class="st">Current Balance</div></div>
+              <div class="feat-stat-mini"><div class="lbl">Paid Orders</div><div class="val">1</div></div>
+            </div>
+            <div class="feat-stat-row">
+              <div class="feat-stat-mini"><div class="lbl">Total Reviews</div><div class="val">0</div></div>
+              <div class="feat-stat-mini"><div class="lbl">Account Status</div><div class="val blue">Active</div></div>
+              <div class="feat-stat-mini"><div class="lbl">Account Type</div><div class="val">Premium</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-ico-wrap clean-icon"><img src="assets/illustrations/affiliate-program.png" alt="Affiliate Program icon"/></div>
+        <h3>Affiliate Program</h3>
+        <p>Built-in referral tracking and commission payouts.</p>
+        <div class="feat-mock">
+          <div class="feat-mock-bar"><span class="fm-logo">clypex</span><span>Home · Orders · Downloads · Support · Affiliate Program</span></div>
+          <div class="feat-mock-body">
+            <div class="feat-mock-ttl">Affiliate Program</div>
+            <div class="feat-mock-sub">Earn commissions by promoting our products with your unique affiliate link.</div>
+            <div class="feat-stat-row">
+              <div class="feat-stat-mini"><div class="lbl">Available Balance</div><div class="val green">US$43.52</div><div class="st">Ready to convert</div></div>
+              <div class="feat-stat-mini"><div class="lbl">Commission Rate</div><div class="val blue">35%</div><div class="st">For successful referrals</div></div>
+              <div class="feat-stat-mini"><div class="lbl">Customer Discount</div><div class="val">10%</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-ico-wrap payments-icon" aria-hidden="true">
+          <svg viewBox="0 0 42 42" fill="none">
+            <rect x="6" y="6" width="30" height="30" rx="8" fill="#FFFFFF"/>
+            <rect x="11.5" y="12.5" width="19" height="14.5" rx="3.5" fill="#2A2A2A"/>
+            <rect x="13.5" y="15" width="15" height="2.5" rx="1.25" fill="#5D6774"/>
+            <rect x="13.5" y="19.5" width="7" height="2.5" rx="1.25" fill="#FFFFFF"/>
+            <rect x="23.25" y="19.5" width="4.25" height="2.5" rx="1.25" fill="#22C55E"/>
+          </svg>
+        </div>
+        <h3>Global Payments</h3>
+        <p>Accept payments via Cards, Crypto, Wallets, and 20+ local payment methods.</p>
+        <div class="feat-mock" style="border-radius:12px;overflow:hidden;">
+          <div class="marquee-wrap" style="margin-bottom:8px">
+            <div class="marquee-row left" id="mq-top">
+              <div class="pay-icon" style="background:#1a73e8">$</div>
+              <div class="pay-icon" style="background:#f7931a">₿</div>
+              <div class="pay-icon" style="background:#627eea">Ξ</div>
+              <div class="pay-icon" style="background:#a0aec0">Ł</div>
+              <div class="pay-icon" style="background:#e84142">M</div>
+              <div class="pay-icon" style="background:#00aaff">◈</div>
+              <div class="pay-icon" style="background:#2d9cdb">◎</div>
+              <div class="pay-icon" style="background:#1a1a1a;border:1px solid #333">▣</div>
+              <!-- duplicate for seamless loop -->
+              <div class="pay-icon" style="background:#1a73e8">$</div>
+              <div class="pay-icon" style="background:#f7931a">₿</div>
+              <div class="pay-icon" style="background:#627eea">Ξ</div>
+              <div class="pay-icon" style="background:#a0aec0">Ł</div>
+              <div class="pay-icon" style="background:#e84142">M</div>
+              <div class="pay-icon" style="background:#00aaff">◈</div>
+              <div class="pay-icon" style="background:#2d9cdb">◎</div>
+              <div class="pay-icon" style="background:#1a1a1a;border:1px solid #333">▣</div>
+            </div>
+          </div>
+          <div class="marquee-wrap">
+            <div class="marquee-row right" id="mq-bot">
+              <div class="pay-icon" style="background:#27ae60">✉</div>
+              <div class="pay-icon" style="background:#2b2b2b;border:1px solid #444">S</div>
+              <div class="pay-icon" style="background:#6c3483">M</div>
+              <div class="pay-icon" style="background:#2980b9">D</div>
+              <div class="pay-icon" style="background:#e74c3c">✕</div>
+              <div class="pay-icon" style="background:#e84040">▶</div>
+              <div class="pay-icon" style="background:#16a34a">G</div>
+              <div class="pay-icon" style="background:#7c3aed">W</div>
+              <!-- duplicate -->
+              <div class="pay-icon" style="background:#27ae60">✉</div>
+              <div class="pay-icon" style="background:#2b2b2b;border:1px solid #444">S</div>
+              <div class="pay-icon" style="background:#6c3483">M</div>
+              <div class="pay-icon" style="background:#2980b9">D</div>
+              <div class="pay-icon" style="background:#e74c3c">✕</div>
+              <div class="pay-icon" style="background:#e84040">▶</div>
+              <div class="pay-icon" style="background:#16a34a">G</div>
+              <div class="pay-icon" style="background:#7c3aed">W</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-ico-wrap" style="background:rgba(251,191,36,.2)">📊</div>
+        <h3>Real-time Analytics</h3>
+        <p>Track your growth with real-time insights. Monitor revenue, verify conversions, and analyze visitor traffic—all in one place.</p>
+        <div class="feat-mock">
+          <div class="analytic-mock">
+            <div class="analytic-ttl">Total Volume</div>
+            <div class="analytic-val">$2,845,912 <span>↗ 124%</span></div>
+            <svg viewBox="0 0 320 60" style="width:100%;height:60px">
+              <defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2563eb" stop-opacity=".3"/><stop offset="100%" stop-color="#2563eb" stop-opacity="0"/></linearGradient></defs>
+              <path d="M0,55 C40,52 80,48 120,40 C160,32 200,20 240,12 C270,6 300,4 320,2 L320,60 L0,60 Z" fill="url(#ag)"/>
+              <path d="M0,55 C40,52 80,48 120,40 C160,32 200,20 240,12 C270,6 300,4 320,2" fill="none" stroke="#4a8fff" stroke-width="2"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHECKOUT -->
+<section class="checkout-section shimmer-bg section">
+  <div class="container">
+    <div class="checkout-grid">
+      <div class="reveal">
+        <h2>Highest converting <span class="accent2">checkout</span> on the market</h2>
+        <p>Your checkout should look like <em>your</em> checkout. Customize every pixel to match your brand identity while leveraging our high-performance infrastructure that delivers a <strong>60%</strong> higher conversion rate than standard checkouts.</p>
+      </div>
+      <div class="reveal" style="display:flex;justify-content:center">
+        <div class="checkout-mock">
+          <div class="co-ttl">Checkout</div>
+          <div class="co-price">$9.95</div>
+          <div class="co-field">user@example.com</div>
+          <div class="co-method sel"><span>Credit/debit card</span><div class="co-icons"><div class="co-ico" style="background:#1a73e8">V</div><div class="co-ico" style="background:#e84040">M</div><div class="co-ico" style="background:#2980b9">A</div></div></div>
+          <div class="co-method"><span>Cryptocurrency</span><div class="co-icons"><div class="co-ico" style="background:#f7931a">₿</div><div class="co-ico" style="background:#627eea">Ξ</div></div></div>
+          <div class="co-method"><span>Cash App Pay</span><div class="co-icons"><div class="co-ico" style="background:#00d632">$</div></div></div>
+          <div class="co-method"><span>Card</span><div class="co-icons"><div class="co-ico" style="background:#333">💳</div></div></div>
+          <button class="co-btn">Pay $9.95</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BUILD -->
+<section class="build-section shimmer-bg section">
+  <div class="container">
+    <h2 class="reveal">Build without limits</h2>
+    <p class="reveal">Forget restrictive drag-and-drop builders. Our editor is a full-featured IDE that gives you complete control. Use any framework you love—<strong>React, Vue, Svelte, Solid</strong>—as long as it works with Node and compiles to HTML/CSS/JS, it runs on Clypex.</p>
+    <div class="ide-mock reveal">
+      <div class="ide-chrome">
+        <div class="win-dot r"></div><div class="win-dot y"></div><div class="win-dot g"></div>
+        <span class="ide-url">builder.myclypex.com</span>
+        <div class="ide-acts"><span style="font-size:11px;color:#4a6a8a;margin-right:8px">My Store</span><button class="ide-act save">⚙ Settings</button><button class="ide-act deploy">Deploy</button></div>
+      </div>
+      <div class="ide-body">
+        <div class="ide-sb">
+          <div class="ide-sb-bar"><span class="il">clypex</span><span>Builder</span></div>
+          <div class="ide-tree-i folder">🔍 Search files...</div>
+          <div class="ide-tree-i folder"><span style="width:14px;text-align:center">▶</span> public</div>
+          <div class="ide-tree-i folder"><span style="width:14px;text-align:center">▶</span> src</div>
+          <div class="ide-tree-i"><span style="width:14px;text-align:center">📄</span> .gitignore</div>
+          <div class="ide-tree-i"><span style="width:14px;text-align:center">📄</span> components.json</div>
+          <div class="ide-tree-i"><span style="width:14px;text-align:center">🌐</span> index</div>
+          <div class="ide-tree-i"><span style="width:14px;text-align:center">📜</span> LICENSE</div>
+          <div class="ide-tree-i"><span style="width:14px;text-align:center">📦</span> package.json</div>
+          <div class="ide-tree-i"><span style="width:14px;text-align:center">⚙</span> tailwind.config.ts</div>
+          <div class="ide-tree-i"><span style="width:14px;text-align:center">⚙</span> vite.config.ts</div>
+        </div>
+        <div class="ide-main2">
+          <div class="ide-welcome" style="text-align:center">
+            <div class="ide-wel-ico">
+              <svg width="34" height="34" viewBox="0 0 34 34" fill="none"><path d="M5 17C5 10.37 10.37 5 17 5" stroke="#00cfff" stroke-width="2" stroke-linecap="round"/><path d="M29 17C29 23.63 23.63 29 17 29" stroke="#7c3aed" stroke-width="2" stroke-linecap="round"/><path d="M17 5 22 10M17 29 12 24" stroke="#4a8fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="ide-wel-ttl">What would you like to build?</div>
+            <div class="ide-wel-sub">Tell Clypex what you want and it will write the code for you.</div>
+          </div>
+          <div class="ide-ask">
+            <div><span class="ide-badge">BETA</span><p style="margin-top:5px">Describe what you want in plain English and Clypex will edit the code for you.</p></div>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8M7.5 3.5 11 7 7.5 10.5" stroke="#4a6a8a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="ide-quick">
+            <button class="ide-qb">+ New File</button>
+            <button class="ide-qb">✏ Visual Editor</button>
+            <button class="ide-qb">📚 Docs</button>
+          </div>
+        </div>
+        <div class="ide-files">
+          <div class="ide-files-ttl">RECENT FILES</div>
+          <div class="ide-file"><span>📹</span> public/hero.mp4</div>
+          <div class="ide-file"><span style="color:#4a8fff">&lt;/&gt;</span> src/pages/LandingPage.tsx</div>
+          <div class="ide-file"><span style="color:#34d399">🌐</span> index</div>
+          <div class="ide-file"><span>📄</span> LICENSE</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING PREVIEW -->
+<section id="pricing" class="pricing-section shimmer-bg section">
+  <div class="container">
+    <h2 class="reveal">Simple, transparent <span class="accent">pricing</span></h2>
+    <p class="reveal">Start your 14-day free trial on the Full plan. No hidden fees, no credit card required.</p>
+    <div class="billing-toggle reveal">
+      <button class="billing-btn active" id="btn-mo" onclick="setBilling('monthly')">Monthly</button>
+      <button class="billing-btn" id="btn-yr" onclick="setBilling('yearly')">Yearly <span class="billing-badge">-20%</span></button>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card reveal">
+        <div class="price-name">Basic</div>
+        <div class="price-desc">Includes essential features</div>
+        <div class="price-amount"><sup>$</sup><span class="num" id="p1">29.99</span><sub>/mo</sub></div>
+        <div class="price-annual" id="a1"></div>
+        <div class="price-meta">
+          <div class="price-mi"><span>💳 Transaction Fee</span><div class="val">0%</div></div>
+          <div class="price-mi"><span>🔧 Payment Methods</span><div class="val">30+</div></div>
+        </div>
+        <div class="price-incl">INCLUDES</div>
+        <div class="price-feat"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5 5.5 10.5 11.5 4.5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>0% transaction fees</div>
+        <div class="price-feat"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5 5.5 10.5 11.5 4.5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>API and embeds</div>
+        <div class="price-feat"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5 5.5 10.5 11.5 4.5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>All premium themes</div>
+        <div class="price-feat"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5 5.5 10.5 11.5 4.5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>30+ payment methods</div>
+        <a href="register" class="price-cta outline">Get Started</a>
+      </div>
+      <div class="price-card popular reveal">
+        <div class="popular-badge">Most Popular</div>
+        <div class="price-name">Full</div>
+        <div class="price-desc">Provides all Clypex features</div>
+        <div class="price-amount"><sup>$</sup><span class="num" id="p2">99.99</span><sub>/mo</sub></div>
+        <div class="price-annual" id="a2"></div>
+        <div class="price-meta">
+          <div class="price-mi"><span>💳 Transaction Fee</span><div class="val">0%</div></div>
+          <div class="price-mi"><span>👥 Team Members</span><div class="val">Unlimited</div></div>
+        </div>
+        <div class="price-incl">INCLUDES</div>
+        <div class="price-feat"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5 5.5 10.5 11.5 4.5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Includes all Basic features</div>
+        <div class="price-feat"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5 5.5 10.5 11.5 4.5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Affiliate program</div>
+        <div class="price-feat"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5 5.5 10.5 11.5 4.5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Unlimited team members</div>
+        <a href="register" class="price-cta filled">Get Started <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2.5 6.5h8M7 3 10.5 6.5 7 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+      <div class="price-card reveal">
+        <div class="price-name">Enterprise</div>
+        <div class="price-desc">All features with dedicated support</div>
+        <div class="price-amount"><sup>$</sup><span class="num" id="p3">199.99</span><sub>/mo</sub></div>
+        <div class="price-annual" id="a3"></div>
+        <div class="price-meta">
+          <div class="price-mi"><span>🎧 Support</span><div class="val">Direct</div></div>
+          <div class="price-mi"><span>&lt;/&gt; Development</span><div class="val">Custom</div></div>
+        </div>
+        <div class="price-incl">INCLUDES</div>
+        <div class="price-feat"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5 5.5 10.5 11.5 4.5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Includes all Full features</div>
+        <div class="price-feat"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5 5.5 10.5 11.5 4.5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Direct support channel</div>
+        <div class="price-feat"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5 5.5 10.5 11.5 4.5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Feature requests</div>
+        <div class="price-feat"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5 5.5 10.5 11.5 4.5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Custom integrations</div>
+        <a href="register" class="price-cta outline">Get Started</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section shimmer-bg section">
+  <div class="cta-glow"></div>
+  <div class="container" style="position:relative;z-index:1">
+    <h2 class="reveal">Ready to scale your business?</h2>
+    <p class="reveal">Join developers and businesses already processing payments with Clypex. Start for free, scale as you grow.</p>
+    <div class="cta-btns reveal">
+      <a href="register" class="btn btn-primary">Start 14-Day Free Trial <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8M7.5 3.5 11 7 7.5 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a href="#" class="btn btn-dark">Contact Sales</a>
+    </div>
+  </div>
+</section>
+
+<footer class="footer-large">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-brand-mark">
+        <img src="assets/brand/clypex-icon.png" alt="Clypex"/>
+        <span>Clypex</span>
+      </div>
+      <p>Zero Latency. Infinite Volume. The commerce platform built for high-performance brands.</p>
+      <div class="footer-social">
+        <a href="#" title="X/Twitter">✕</a>
+        <a href="#" title="GitHub">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12"/></svg>
+        </a>
+        <a href="#" title="YouTube">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        </a>
+        <a href="#" title="Telegram">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.19 13.981 4.23 13.07c-.657-.204-.67-.657.136-.975l11.285-4.353c.548-.197 1.027.132.843.48l-.6-.001z"/></svg>
+        </a>
+        <a href="#" title="Discord">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+        </a>
+      </div>
+      <div class="footer-company-info">
+        <div><strong style="color:#ffffff">UAB Clypex</strong></div>
+        <div>Reg code: 307395204</div>
+        <div>Vilnius, LT-09302</div>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Features</h4>
+      <ul>
+        <li><a href="#">Visual Builder</a></li>
+        <li><a href="#">Affiliate Network</a></li>
+        <li><a href="#">Global Payments</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Product</h4>
+      <ul>
+        <li><a href="pricing">Pricing</a></li>
+        <li><a href="#">Dashboard</a></li>
+        <li><a href="#">Builder</a></li>
+        <li><a href="#">Documentation</a></li>
+        <li><a href="#">Status Page</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Legal</h4>
+      <ul>
+        <li><a href="#">Terms</a></li>
+        <li><a href="#">Privacy</a></li>
+        <li><a href="#">Refunds</a></li>
+        <li><a href="#">Data Processing</a></li>
+        <li><a href="#">Security Policy</a></li>
+        <li><a href="#">Acceptable Use</a></li>
+        <li><a href="#">Report Abuse</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 UAB Clypex. All rights reserved.</span>
+    <img src="assets/brand/clypex-icon.png" alt="" style="height:28px;opacity:.6;filter:grayscale(1) brightness(1.15)"/>
+  </div>
+</footer>
+
+<script>
+/* ── BG PARTICLES ── */
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+function resize(){ canvas.width=innerWidth; canvas.height=innerHeight; }
+resize(); window.addEventListener('resize',resize);
+const P=Array.from({length:60},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.5+.3,dx:(Math.random()-.5)*.22,dy:(Math.random()-.5)*.16,a:Math.random()*.4+.06}));
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  P.forEach(p=>{
+    p.x+=p.dx; p.y+=p.dy;
+    if(p.x<0)p.x=canvas.width; if(p.x>canvas.width)p.x=0;
+    if(p.y<0)p.y=canvas.height; if(p.y>canvas.height)p.y=0;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,255,255,${p.a})`; ctx.fill();
+  });
+  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){
+    const dx=P[i].x-P[j].x,dy=P[i].y-P[j].y,d=Math.sqrt(dx*dx+dy*dy);
+    if(d<130){ctx.beginPath();ctx.moveTo(P[i].x,P[i].y);ctx.lineTo(P[j].x,P[j].y);ctx.strokeStyle=`rgba(255,255,255,${.05*(1-d/130)})`;ctx.lineWidth=.6;ctx.stroke();}
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+
+/* ── SCROLL REVEAL ── */
+const revEls=document.querySelectorAll('.reveal');
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);}});},{threshold:.12});
+revEls.forEach(el=>obs.observe(el));
+
+/* ── 3D DASHBOARD ── */
+const dash=document.getElementById('dash3d');
+const outer=dash.parentElement;
+let is3dActive=false;
+outer.addEventListener('mouseenter',()=>is3dActive=true);
+outer.addEventListener('mouseleave',()=>{
+  is3dActive=false;
+  dash.style.transition='transform .6s cubic-bezier(.25,.46,.45,.94)';
+  dash.style.transform='perspective(1200px) rotateX(0deg) rotateY(0deg)';
+  setTimeout(()=>dash.style.transition='transform .08s linear',650);
+});
+outer.addEventListener('mousemove',e=>{
+  if(!is3dActive) return;
+  const rect=outer.getBoundingClientRect();
+  const cx=rect.left+rect.width/2, cy=rect.top+rect.height/2;
+  const dx=(e.clientX-cx)/rect.width*2;
+  const dy=(e.clientY-cy)/rect.height*2;
+  const rotY=dx*14, rotX=-dy*8;
+  dash.style.transition='transform .08s linear';
+  dash.style.transform=`perspective(1200px) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+});
+
+/* ── FEATURES DROPDOWN ── */
+document.querySelectorAll('.fd-item').forEach(item=>{
+  item.addEventListener('mouseenter',()=>{
+    document.querySelectorAll('.fd-item').forEach(i=>i.classList.remove('active'));
+    item.classList.add('active');
+    const key=item.dataset.preview;
+    document.querySelectorAll('[id^="fd-"]').forEach(el=>el.style.display='none');
+    const target=document.getElementById('fd-'+key);
+    if(target) target.style.display='block';
+  });
+});
+
+/* ── ANIMATED PRICE COUNTER ── */
+const prices={monthly:{v1:29.99,v2:99.99,v3:199.99,a1:'',a2:'',a3:''},yearly:{v1:23.99,v2:79.99,v3:159.99,a1:'$287.90 billed annually',a2:'$959.90 billed annually',a3:'$1919.90 billed annually'}};
+let billing='monthly';
+function animNum(el,from,to,dur=500){
+  const start=performance.now();
+  function step(now){
+    const t=Math.min((now-start)/dur,1);
+    const ease=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    el.textContent=(from+(to-from)*ease).toFixed(2);
+    if(t<1) requestAnimationFrame(step);
+    else el.textContent=to.toFixed(2);
+  }
+  requestAnimationFrame(step);
+}
+function setBilling(mode){
+  if(billing===mode) return;
+  const prev=prices[billing], next=prices[mode];
+  billing=mode;
+  document.getElementById('btn-mo').classList.toggle('active',mode==='monthly');
+  document.getElementById('btn-yr').classList.toggle('active',mode==='yearly');
+  animNum(document.getElementById('p1'),parseFloat(prev.v1),next.v1);
+  animNum(document.getElementById('p2'),parseFloat(prev.v2),next.v2);
+  animNum(document.getElementById('p3'),parseFloat(prev.v3),next.v3);
+  ['a1','a2','a3'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent=next[id]; });
+}
+</script>
+</body>
+</html>

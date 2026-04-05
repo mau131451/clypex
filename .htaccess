@@ -1,0 +1,45 @@
+Options -Indexes
+RewriteEngine On
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "accelerometer=(), camera=(), geolocation=(), gyroscope=(), microphone=(), payment=(), usb=()"
+</IfModule>
+
+RewriteCond %{REQUEST_METHOD} ^(TRACE|TRACK)$ [NC]
+RewriteRule .* - [F,L]
+
+RewriteRule ^storage/ - [F,L,NC]
+RewriteRule ^builder-template-aurex/src/ - [F,L,NC]
+RewriteRule ^builder-template-aurex/node_modules/ - [F,L,NC]
+RewriteRule ^(?:ALL_CODE_DUMP\.txt|server\.out|server\.err)$ - [F,L,NC]
+
+<FilesMatch "^(config\.php|\.env|\.git|\.gitignore|\.gitattributes)$">
+    Require all denied
+</FilesMatch>
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^assets/(.*)$ builder-template-aurex/dist/assets/$1 [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^pm/(.*)$ builder-template-aurex/dist/pm/$1 [L]
+RewriteRule ^s/([a-z0-9-]+)/?$ storefront.php?store=$1 [QSA,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} !^/api/ [NC]
+RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+RewriteRule ^([a-zA-Z0-9-]+)/?$ $1.html [L,QSA]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} !^/api/ [NC]
+RewriteCond %{DOCUMENT_ROOT}/$1.php -f
+RewriteRule ^([a-zA-Z0-9-]+)/?$ $1.php [L,QSA]
+
+RewriteCond %{HTTP_HOST} !^clypex\.website$ [NC]
+RewriteCond %{HTTP_HOST} !^www\.clypex\.website$ [NC]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ storefront.php [QSA,L]

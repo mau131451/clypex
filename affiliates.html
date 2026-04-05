@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Affiliates — Clypex Dashboard</title>
+  <link rel="icon" href="assets/brand/clypex-icon.png" type="image/png"/>
+  <link rel="stylesheet" href="_styles.css"/>
+  <style>
+    html.affiliates-booting #affiliate-empty-card,
+    html.affiliates-booting #affiliate-live-view {
+      display: none !important;
+    }
+    .affiliates-shell { width: 100%; max-width: 1280px; margin: 0 auto; }
+    .pg-actions { gap: 12px; }
+    .btn-primary,
+    .btn-act {
+      min-height: 42px;
+      padding: 0 18px;
+      border-radius: 8px;
+      font-weight: 500;
+      letter-spacing: 0;
+      box-shadow: none;
+    }
+    .btn-primary {
+      background: linear-gradient(180deg, #4f8dff 0%, #2f67ea 100%);
+      border: 1px solid rgba(126, 171, 255, .22);
+    }
+    .btn-primary:hover {
+      transform: none;
+      filter: brightness(1.04);
+      box-shadow: none;
+    }
+    .btn-act {
+      border: 1px solid #3a3a3a;
+      background: #181818;
+      color: #f3f4f6;
+    }
+    .btn-act:hover {
+      background: #202020;
+      border-color: #454545;
+    }
+    .feature-card {
+      margin-bottom: 20px;
+      border-radius: 12px;
+      border: 1px solid #2a2a2a;
+      background: linear-gradient(180deg, #171717 0%, #141414 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.02);
+    }
+    .feature-card-hdr {
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .feature-card-ico {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid #2e446e;
+      background: linear-gradient(180deg, rgba(28,40,66,.95) 0%, rgba(20,29,48,.95) 100%);
+      color: #6da5ff;
+    }
+    .feature-card-title { font-size: 28px; font-weight: 500; letter-spacing: -.02em; }
+    .feature-card-sub { color: #97a0ad; max-width: 920px; }
+    .feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .feature-item {
+      min-height: 104px;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(255,255,255,.015) 0%, rgba(255,255,255,.008) 100%);
+      padding: 22px 18px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+    .feature-item-title { color: #fff; font-size: 15px; font-weight: 500; }
+    .feature-item-sub { color: #7e8896; line-height: 1.55; }
+    .feature-actions { margin-top: 20px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .stat-card {
+      background: linear-gradient(180deg, #171717 0%, #141414 100%);
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .stat-label { color: #9ea4ae; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+    .stat-value { color: #fff; font-size: 28px; font-weight: 500; margin-top: 12px; }
+    .stat-sub { color: #9ea4ae; font-size: 12px; margin-top: 8px; }
+    .tbl-card {
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #171717 0%, #141414 100%);
+    }
+    .affiliates-table-head, .affiliate-row {
+      display: grid; grid-template-columns: minmax(220px, 1.7fr) minmax(120px, .8fr) minmax(100px, .7fr) minmax(120px, .8fr) minmax(100px, .7fr) 90px;
+      gap: 18px; align-items: center;
+    }
+    .affiliates-table-head {
+      padding: 14px 24px; background: rgba(255,255,255,.02); color: #9ea4ae; border-bottom: 1px solid #2b2b2b;
+      font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    }
+    .affiliate-row { padding: 16px 24px; border-bottom: 1px solid #252525; color: #f2f4f7; }
+    .affiliate-row:last-child { border-bottom: none; }
+    .affiliate-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .affiliate-avatar {
+      width: 42px; height: 42px; min-width: 42px; border-radius: 10px; border: 1px solid #2b3d64;
+      background: #1a2236; color: #61a0ff; display: flex; align-items: center; justify-content: center; font-weight: 700;
+    }
+    .affiliate-name { color: #fff; font-size: 15px; font-weight: 500; }
+    .affiliate-sub { color: #9ea4ae; font-size: 12px; margin-top: 4px; }
+    .metric-value { color: #fff; font-size: 14px; font-weight: 500; }
+    .metric-sub { color: #9ea4ae; font-size: 12px; margin-top: 4px; }
+    .badge-status { display: inline-flex; align-items: center; justify-content: center; min-width: 70px; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(20,83,45,.5); color: #35d07f; }
+    .row-btn {
+      width: 34px; height: 34px; border: 1px solid #313131; border-radius: 8px; background: #181818; color: #f2f4f7;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background .18s ease;
+    }
+    .row-btn:hover { background: #202020; border-color: #444; }
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 120; background: rgba(4,4,4,.72); backdrop-filter: blur(6px); display: none;
+      align-items: center; justify-content: center; padding: 22px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .affiliate-modal {
+      width: min(100%, 512px); border-radius: 12px; border: 1px solid #2b2b2b; background: #171717;
+      box-shadow: 0 30px 90px rgba(0,0,0,.45); animation: modalIn .24s cubic-bezier(.22,.8,.28,1);
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(18px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-header, .modal-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px;
+    }
+    .modal-header { border-bottom: 1px solid #2b2b2b; }
+    .modal-footer { justify-content: flex-end; border-top: 1px solid #2b2b2b; background: rgba(255,255,255,.02); }
+    .modal-title { font-size: 18px; font-weight: 700; color: #f5f7fb; }
+    .modal-close { width: 38px; height: 38px; border: 1px solid #313131; border-radius: 8px; background: #181818; color: #eceff4; cursor: pointer; }
+    .modal-close:hover { background: #202020; border-color: #454545; }
+    .modal-body { padding: 24px; }
+    .form-group { margin-bottom: 18px; }
+    .form-label { display: block; font-size: 14px; font-weight: 700; color: #d8dbe1; margin-bottom: 10px; }
+    .input, .select {
+      width: 100%; min-height: 42px; border-radius: 8px; border: 1px solid #343434; background: #202020; color: #f3f4f6;
+      padding: 0 14px; outline: none; font-family: 'Inter', sans-serif; font-size: 13px;
+    }
+    .input:focus, .select:focus { border-color: var(--accent-color); }
+    .notice {
+      border: 1px solid rgba(var(--accent-color-rgb), .28); background: rgba(24,49,109,.18); border-radius: 10px; padding: 14px 16px; color: #cfe2ff; line-height: 1.65;
+    }
+    .hidden { display: none !important; }
+    @media (max-width: 960px) {
+      .feature-grid, .stats-grid { grid-template-columns: 1fr 1fr; }
+      .affiliates-table-head { display: none; }
+      .affiliate-row { grid-template-columns: 1fr; gap: 12px; }
+    }
+    @media (max-width: 720px) {
+      .feature-grid, .stats-grid, .modal-footer { grid-template-columns: 1fr; flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+  <div class="dash-wrap">
+<div id="sidebar"></div>
+<script>
+  (function () {
+    try {
+      var mount = document.getElementById('sidebar');
+        var cached = sessionStorage.getItem('clypex_sidebar_markup_v2');
+      if (mount && cached) mount.innerHTML = cached;
+    } catch (error) {}
+  })();
+</script>
+    <div class="main">
+      <div class="page-content">
+        <section class="affiliates-shell">
+          <div class="pg-hdr">
+            <div>
+              <div class="pg-title">Affiliates</div>
+              <div class="pg-sub">Manage your affiliate program and track partner performance.</div>
+            </div>
+            <div class="pg-actions">
+              <button id="refresh-affiliates-btn" class="btn-act" type="button">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M11.5 2A6 6 0 105 11.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M8 2.5l3.5-.5L12 5.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Refresh
+              </button>
+              <button id="invite-affiliate-btn" class="btn-primary" type="button">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="5" cy="4" r="2.5" stroke="currentColor" stroke-width="1.3"/><path d="M1 10.5c0-2.21 1.79-4 4-4s4 1.79 4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M9.5 7v3M8 8.5h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                Invite Affiliate
+              </button>
+            </div>
+          </div>
+
+          <div id="affiliate-empty-card" class="feature-card hidden" style="display:none">
+            <div class="feature-card-hdr">
+              <div class="feature-card-ico">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2l1.5 3.2 3.5.5-2.5 2.5.6 3.5L10 10l-3.1 1.7.6-3.5L5 5.7l3.5-.5z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+              </div>
+              <div>
+                <div class="feature-card-title">Affiliate Program</div>
+                <div class="feature-card-sub">Turn your customers into brand ambassadors. Reward them with commissions for referring new customers to your store.</div>
+              </div>
+            </div>
+            <div class="feature-grid">
+              <div class="feature-item"><div class="feature-item-title">Commission System</div><div class="feature-item-sub">Set custom commission rates and payouts</div></div>
+              <div class="feature-item"><div class="feature-item-title">Referral Tracking</div><div class="feature-item-sub">Track all affiliate referrals and conversions</div></div>
+              <div class="feature-item"><div class="feature-item-title">Performance Analytics</div><div class="feature-item-sub">Monitor sales and earnings in real-time</div></div>
+              <div class="feature-item"><div class="feature-item-title">Unique Codes</div><div class="feature-item-sub">Automatic discount codes for each affiliate</div></div>
+              <div class="feature-item"><div class="feature-item-title">Easy Management</div><div class="feature-item-sub">Simple dashboard to manage all affiliates</div></div>
+              <div class="feature-item"><div class="feature-item-title">No Monthly Fees</div><div class="feature-item-sub">Only pay when affiliates make sales</div></div>
+            </div>
+            <div class="feature-actions">
+              <button id="enable-program-btn" class="btn-primary" type="button">Enable Affiliate Program</button>
+            </div>
+          </div>
+
+          <div id="affiliate-live-view" class="hidden" style="display:none">
+            <div class="stats-grid">
+              <div class="stat-card"><div class="stat-label">Active Affiliates</div><div id="stat-affiliates" class="stat-value">0</div><div class="stat-sub">Partners currently earning commission</div></div>
+              <div class="stat-card"><div class="stat-label">Referral Clicks</div><div id="stat-clicks" class="stat-value">0</div><div class="stat-sub">Tracked visits from affiliate links</div></div>
+              <div class="stat-card"><div class="stat-label">Conversions</div><div id="stat-conversions" class="stat-value">0</div><div class="stat-sub">Orders attributed to affiliates</div></div>
+              <div class="stat-card"><div class="stat-label">Payouts</div><div id="stat-earnings" class="stat-value">$0</div><div class="stat-sub">Commission owed to your partners</div></div>
+            </div>
+
+            <div class="tbl-card">
+              <div class="affiliates-table-head">
+                <span>Affiliate</span>
+                <span>Code</span>
+                <span>Commission</span>
+                <span>Customers</span>
+                <span>Earnings</span>
+                <span></span>
+              </div>
+              <div id="affiliates-table"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="affiliate-modal" class="modal-backdrop">
+    <div class="affiliate-modal" role="dialog" aria-modal="true" aria-labelledby="affiliate-modal-title">
+      <div class="modal-header">
+        <div id="affiliate-modal-title" class="modal-title">Invite Affiliate</div>
+        <button id="affiliate-modal-close" class="modal-close" type="button" aria-label="Close">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="affiliate-email">Customer Email</label>
+          <input id="affiliate-email" class="input" type="email" placeholder="customer@example.com"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="affiliate-rate">Commission Rate</label>
+          <select id="affiliate-rate" class="select">
+            <option value="10">10%</option>
+            <option value="15">15%</option>
+            <option value="20" selected>20%</option>
+            <option value="25">25%</option>
+            <option value="30">30%</option>
+          </select>
+        </div>
+        <div class="notice">
+          If the customer does not exist yet, we'll create them automatically. Each affiliate gets a unique referral code and a matching coupon so the program stays connected with your discounts.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="affiliate-cancel-btn" class="btn-act" type="button">Cancel</button>
+        <button id="affiliate-submit-btn" class="btn-primary" type="button">Invite Affiliate</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="clypex-store.js"></script>
+  <script src="_sidebar.js"></script>
+  <script>
+    (async () => {
+      document.documentElement.classList.add('affiliates-booting');
+      await window.ClypexStore.ready;
+
+      const {
+        getAffiliateProgram,
+        saveAffiliateProgram,
+        getCustomers,
+        saveCustomers,
+        createCustomer,
+        getCoupons,
+        saveCoupons,
+        escapeHtml,
+        formatCurrency,
+        getSettings
+      } = window.ClypexStore;
+
+      const refs = {
+        emptyCard: document.getElementById('affiliate-empty-card'),
+        liveView: document.getElementById('affiliate-live-view'),
+        table: document.getElementById('affiliates-table'),
+        modal: document.getElementById('affiliate-modal'),
+        email: document.getElementById('affiliate-email'),
+        rate: document.getElementById('affiliate-rate')
+      };
+      const state = { customers: [], program: getAffiliateProgram() };
+
+      function affiliateMembers() {
+        return state.customers.filter(customer => customer.isAffiliate);
+      }
+
+      function saveCouponForAffiliate(code) {
+        const coupons = getCoupons();
+        if (coupons.some(coupon => String(coupon.code || '').toUpperCase() === code)) return;
+        coupons.unshift({
+          id: 'coupon_' + Date.now(),
+          code,
+          discountType: 'percentage',
+          value: 10,
+          usageType: 'unlimited',
+          usageLimit: null,
+          usedCount: 0,
+          productId: '',
+          variantIds: [],
+          enabled: true,
+          createdAt: Date.now()
+        });
+        saveCoupons(coupons);
+      }
+
+      function refreshStats() {
+        const settings = getSettings();
+        const affiliates = affiliateMembers();
+        document.getElementById('stat-affiliates').textContent = affiliates.length;
+        document.getElementById('stat-clicks').textContent = affiliates.reduce((sum, item) => sum + item.affiliate.clicks, 0);
+        document.getElementById('stat-conversions').textContent = affiliates.reduce((sum, item) => sum + item.affiliate.conversions, 0);
+        document.getElementById('stat-earnings').textContent = formatCurrency(affiliates.reduce((sum, item) => sum + item.affiliate.earnings, 0), settings.currency);
+      }
+
+      function renderTable() {
+        const settings = getSettings();
+        const affiliates = affiliateMembers();
+        refs.table.innerHTML = affiliates.map(customer => `
+          <div class="affiliate-row">
+            <div class="affiliate-main">
+              <div class="affiliate-avatar">${escapeHtml((customer.name || customer.email || '?').charAt(0).toUpperCase())}</div>
+              <div>
+                <div class="affiliate-name">${escapeHtml(customer.name)}</div>
+                <div class="affiliate-sub">${escapeHtml(customer.email)}</div>
+              </div>
+            </div>
+            <div>
+              <div class="metric-value">${escapeHtml(customer.affiliate.code || '-')}</div>
+              <div class="metric-sub">Referral code</div>
+            </div>
+            <div>
+              <div class="metric-value">${customer.affiliate.commissionRate}%</div>
+              <div class="metric-sub">Per sale</div>
+            </div>
+            <div>
+              <div class="metric-value">${customer.affiliate.referredCustomers}</div>
+              <div class="metric-sub">${customer.affiliate.conversions} conversions</div>
+            </div>
+            <div>
+              <div class="metric-value">${formatCurrency(customer.affiliate.earnings, settings.currency)}</div>
+              <div class="metric-sub">${customer.affiliate.clicks} clicks</div>
+            </div>
+            <div>
+              <button class="row-btn" type="button" data-action="remove" data-id="${customer.id}" aria-label="Remove">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 4.5h10M6 2.5h4M5 6.5v5M8 6.5v5M11 6.5v5M4 4.5l.5 8a1 1 0 0 0 1 .9h5a1 1 0 0 0 1-.9l.5-8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+          </div>`).join('');
+      }
+
+      function render() {
+        const enabled = state.program.enabled;
+        refs.emptyCard.style.display = enabled ? 'none' : '';
+        refs.liveView.style.display = enabled ? '' : 'none';
+        refs.emptyCard.classList.toggle('hidden', enabled);
+        refs.liveView.classList.toggle('hidden', !enabled);
+        document.getElementById('invite-affiliate-btn').disabled = !enabled;
+        document.getElementById('invite-affiliate-btn').style.opacity = enabled ? '1' : '.55';
+        if (enabled) {
+          refreshStats();
+          renderTable();
+        }
+        document.documentElement.classList.remove('affiliates-booting');
+      }
+
+      function refresh() {
+        state.customers = getCustomers();
+        state.program = getAffiliateProgram();
+        render();
+      }
+
+      function openModal() {
+        refs.email.value = '';
+        refs.rate.value = String(state.program.commissionRate || 20);
+        refs.modal.classList.add('open');
+      }
+
+      function closeModal() {
+        refs.modal.classList.remove('open');
+      }
+
+      document.getElementById('enable-program-btn').addEventListener('click', () => {
+        saveAffiliateProgram({ enabled: true });
+        refresh();
+      });
+
+      document.getElementById('invite-affiliate-btn').addEventListener('click', () => {
+        if (!state.program.enabled) return;
+        openModal();
+      });
+      document.getElementById('affiliate-modal-close').addEventListener('click', closeModal);
+      document.getElementById('affiliate-cancel-btn').addEventListener('click', closeModal);
+      refs.modal.addEventListener('click', event => { if (event.target === refs.modal) closeModal(); });
+
+      document.getElementById('affiliate-submit-btn').addEventListener('click', () => {
+        const email = refs.email.value.trim().toLowerCase();
+        if (!email) {
+          refs.email.focus();
+          return;
+        }
+        const commissionRate = Number(refs.rate.value || state.program.commissionRate || 20);
+        let customer = state.customers.find(item => item.email === email);
+        if (!customer) customer = createCustomer({ email, name: email.split('@')[0] });
+        state.customers = getCustomers();
+        customer = state.customers.find(item => item.email === email) || customer;
+
+        const code = 'AFF-' + email.split('@')[0].replace(/[^a-z0-9]/gi, '').slice(0, 6).toUpperCase();
+        saveCouponForAffiliate(code);
+        state.customers = saveCustomers(state.customers.map(item => item.id === customer.id ? {
+          ...item,
+          isAffiliate: true,
+          affiliate: {
+            ...(item.affiliate || {}),
+            code,
+            status: 'active',
+            commissionRate,
+            clicks: item.affiliate && item.affiliate.clicks || 0,
+            conversions: item.affiliate && item.affiliate.conversions || 0,
+            earnings: item.affiliate && item.affiliate.earnings || 0,
+            referredCustomers: item.affiliate && item.affiliate.referredCustomers || 0,
+            since: Date.now()
+          }
+        } : item));
+        closeModal();
+        refresh();
+      });
+
+      refs.table.addEventListener('click', event => {
+        const button = event.target.closest('[data-action="remove"]');
+        if (!button) return;
+        state.customers = saveCustomers(state.customers.map(customer => customer.id === button.dataset.id ? {
+          ...customer,
+          isAffiliate: false,
+          affiliate: { ...(customer.affiliate || {}), status: 'inactive' }
+        } : customer));
+        refresh();
+      });
+
+      document.getElementById('refresh-affiliates-btn').addEventListener('click', refresh);
+      window.addEventListener('clypex:customers-updated', refresh);
+      window.addEventListener('clypex:affiliate-program-updated', refresh);
+      refresh();
+    })();
+  </script>
+</body>
+</html>

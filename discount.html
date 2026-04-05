@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Discount - Clypex Dashboard</title>
+  <link rel="icon" href="assets/brand/clypex-icon.png" type="image/png"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="_styles.css"/>
+  <style>
+    .discount-shell { width: 100%; max-width: 1280px; margin: 0 auto; }
+    .discount-card {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      padding: 28px;
+    }
+    .discount-title {
+      color: #fff;
+      font: 700 24px 'CorporateS', 'Inter', sans-serif;
+      margin-bottom: 8px;
+    }
+    .discount-copy {
+      color: #9ca3af;
+      font-size: 15px;
+      line-height: 1.6;
+      max-width: 720px;
+      margin-bottom: 24px;
+    }
+    .discount-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .discount-tile {
+      background: #181818;
+      border: 1px solid #2b2b2b;
+      border-radius: 8px;
+      padding: 18px;
+    }
+    .discount-tile-label {
+      color: #8f96a0;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+    .discount-tile-value {
+      color: #fff;
+      font: 700 24px 'CorporateS', 'Inter', sans-serif;
+      letter-spacing: -.03em;
+    }
+    @media (max-width: 900px) {
+      .discount-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="dash-wrap">
+<div id="sidebar"></div>
+<script>
+  (function () {
+    try {
+      var mount = document.getElementById('sidebar');
+        var cached = sessionStorage.getItem('clypex_sidebar_markup_v2');
+      if (mount && cached) mount.innerHTML = cached;
+    } catch (error) {}
+  })();
+</script>
+    <div class="main">
+      <div class="page-content">
+        <section class="discount-shell">
+          <div class="discount-card">
+            <div class="discount-title">Discount</div>
+            <div class="discount-copy">This tab is ready for the same new top navigation and dark flat layout. We can build out dedicated discount rules here next if you want this section separated from coupons.</div>
+            <div class="discount-grid">
+              <div class="discount-tile">
+                <div class="discount-tile-label">Active rules</div>
+                <div class="discount-tile-value">0</div>
+              </div>
+              <div class="discount-tile">
+                <div class="discount-tile-label">Scheduled offers</div>
+                <div class="discount-tile-value">0</div>
+              </div>
+              <div class="discount-tile">
+                <div class="discount-tile-label">Triggered campaigns</div>
+                <div class="discount-tile-value">0</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+  <script src="_sidebar.js"></script>
+</body>
+</html>

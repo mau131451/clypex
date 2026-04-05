@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Customers — Clypex Dashboard</title>
+  <link rel="icon" href="assets/brand/clypex-icon.png" type="image/png"/>
+  <link rel="stylesheet" href="_styles.css"/>
+  <style>
+    .customers-shell { width: 100%; max-width: 1280px; margin: 0 auto; }
+    .customers-toolbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 26px; }
+    .customers-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .customers-tabs { display: flex; flex-wrap: wrap; gap: 10px; }
+    .customers-tab {
+      display: inline-flex; align-items: center; gap: 8px; padding: 12px 10px 13px; color: #c6cad2;
+      border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; font-size: 13px;
+    }
+    .customers-tab.active { color: #5a92ff; border-bottom-color: var(--accent-color); }
+    .customers-controls { display: flex; align-items: center; gap: 8px; padding-bottom: 10px; }
+    .customers-table-head, .customer-row {
+      display: grid; grid-template-columns: minmax(260px, 2fr) minmax(140px, .8fr) minmax(160px, .9fr) minmax(160px, .9fr) 90px;
+      gap: 18px; align-items: center;
+    }
+    .customers-table-head {
+      padding: 14px 24px; background: #171717; color: #9ea4ae; border-bottom: 1px solid #2b2b2b;
+      font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    }
+    .customer-row { padding: 16px 24px; border-bottom: 1px solid #252525; color: #f2f4f7; }
+    .customer-row:last-child { border-bottom: none; }
+    .customer-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .customer-avatar {
+      width: 42px; height: 42px; min-width: 42px; border-radius: 12px; border: 1px solid #2b3d64;
+      background: #1a2236; color: #61a0ff; display: flex; align-items: center; justify-content: center; font-weight: 700;
+    }
+    .customer-name { color: #fff; font-size: 15px; font-weight: 700; }
+    .customer-sub { color: #a6abb4; font-size: 12px; margin-top: 4px; }
+    .metric-value { color: #fff; font-size: 14px; font-weight: 700; }
+    .metric-sub { color: #a6abb4; font-size: 12px; margin-top: 4px; }
+    .badge-tier { display: inline-flex; align-items: center; justify-content: center; min-width: 70px; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .badge-tier.active { background: rgba(20,83,45,.5); color: #35d07f; }
+    .badge-tier.new { background: rgba(37,99,235,.2); color: #8fc0ff; }
+    .badge-tier.regular { background: rgba(120,90,22,.4); color: #f1c15e; }
+    .badge-tier.vip { background: rgba(109,40,217,.3); color: #c4b5fd; }
+    .badge-tier.affiliates { background: rgba(190,24,93,.22); color: #f9a8d4; }
+    .row-btn {
+      width: 30px; height: 30px; border: none; border-radius: 8px; background: transparent; color: #f2f4f7;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background .18s ease;
+    }
+    .row-btn:hover { background: rgba(255,255,255,.05); }
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 120; background: rgba(4,4,4,.72); backdrop-filter: blur(6px); display: none;
+      align-items: center; justify-content: center; padding: 22px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .customer-modal {
+      width: min(100%, 512px); border-radius: 8px; border: 1px solid #2b2b2b; background: #171717;
+      box-shadow: 0 30px 90px rgba(0,0,0,.45); animation: modalIn .24s cubic-bezier(.22,.8,.28,1);
+    }
+    .modal-header, .modal-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px;
+    }
+    .modal-header { border-bottom: 1px solid #2b2b2b; }
+    .modal-footer { justify-content: flex-end; border-top: 1px solid #2b2b2b; background: rgba(255,255,255,.02); }
+    .modal-title { font-size: 18px; font-weight: 700; color: #f5f7fb; }
+    .modal-close { width: 38px; height: 38px; border: none; border-radius: 10px; background: transparent; color: #eceff4; cursor: pointer; }
+    .modal-close:hover { background: rgba(255,255,255,.05); }
+    .modal-body { padding: 24px; }
+    .customer-hero { display: grid; justify-items: center; text-align: center; gap: 12px; margin-bottom: 24px; }
+    .customer-hero-icon {
+      width: 64px; height: 64px; border-radius: 20px; display: flex; align-items: center; justify-content: center;
+      background: #1b2642; color: #67a5ff;
+    }
+    .dialog-input {
+      width: 100%; min-height: 38px; border-radius: 10px; border: 1px solid #343434; background: #2a2a2a; color: #f3f4f6;
+      padding: 0 14px; outline: none; font-family: 'Inter', sans-serif; font-size: 13px;
+    }
+    .dialog-input:focus { border-color: var(--accent-color); }
+    .info-box {
+      margin-top: 18px; border: 1px solid rgba(var(--accent-color-rgb), .5); border-radius: 14px; background: rgba(24,49,109,.35);
+      padding: 18px; color: #b8d1ff; line-height: 1.6;
+    }
+    .toast {
+      position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%) translateY(18px); z-index: 130; min-width: 320px; max-width: calc(100vw - 32px);
+      border-radius: 14px; border: 1px solid rgba(33,201,120,.24); background: rgba(0,56,24,.94); color: #bff6d6; padding: 16px 18px;
+      box-shadow: 0 22px 60px rgba(0,0,0,.38); opacity: 0; pointer-events: none; transition: .22s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+    .customer-modal {
+      width: min(100%, 512px);
+      border-radius: 8px;
+    }
+    .modal-header {
+      padding: 26px 22px 22px;
+    }
+    .modal-title {
+      font-size: 18px;
+      font-family: var(--ui-display-font);
+    }
+    .modal-body {
+      padding: 24px 22px 26px;
+    }
+    .customer-hero {
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .customer-hero-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 8px;
+      background: #1b2642;
+      color: #67a5ff;
+    }
+    .dialog-input {
+      min-height: 38px;
+      border-radius: 8px;
+    }
+    .form-label {
+      font-family: var(--ui-display-font);
+    }
+    .info-box {
+      border-radius: 12px;
+      background: rgba(24,49,109,.28);
+    }
+    .modal-footer {
+      padding: 18px 22px 22px;
+      background: rgba(255,255,255,.03);
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(18px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @media (max-width: 860px) {
+      .customers-toolbar { flex-direction: column; align-items: stretch; }
+      .customers-table-head { display: none; }
+      .customer-row { grid-template-columns: 1fr; gap: 12px; }
+      .customers-controls, .modal-footer { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="dash-wrap">
+<div id="sidebar"></div>
+<script>
+  (function () {
+    try {
+      var mount = document.getElementById('sidebar');
+        var cached = sessionStorage.getItem('clypex_sidebar_markup_v2');
+      if (mount && cached) mount.innerHTML = cached;
+    } catch (error) {}
+  })();
+</script>
+    <div class="main">
+      <div class="page-content">
+        <section class="customers-shell">
+          <div class="customers-toolbar">
+            <div>
+              <div class="pg-title">Customers</div>
+              <div class="pg-sub">Manage your customer relationships and view purchase history.</div>
+            </div>
+            <div class="customers-actions">
+              <button id="refresh-customers-btn" class="btn-act" type="button">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M11.5 2A6 6 0 105 11.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M8 2.5l3.5-.5L12 5.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Refresh
+              </button>
+              <button id="create-customer-btn" class="btn-primary" type="button">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="5" cy="4" r="2.5" stroke="currentColor" stroke-width="1.3"/><path d="M1 10.5c0-2.21 1.79-4 4-4s4 1.79 4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M9.5 7v3M8 8.5h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                Create Customer
+              </button>
+            </div>
+          </div>
+
+          <div class="filter-row">
+            <div id="customer-tabs" class="customers-tabs"></div>
+            <div class="customers-controls">
+              <div class="search-box">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="5.5" cy="5.5" r="4" stroke="currentColor" stroke-width="1.2"/><path d="M9 9L12 12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                <input id="customer-search" type="text" placeholder="Search customers..."/>
+              </div>
+              <button class="btn-filter" type="button">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M1.5 4h10M3.5 7h6M5.5 10h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                Filter
+              </button>
+            </div>
+          </div>
+
+          <div class="tbl-card">
+            <div class="customers-table-head">
+              <span>Customer</span>
+              <span>Orders</span>
+              <span>Lifetime Value</span>
+              <span>Status</span>
+              <span></span>
+            </div>
+            <div id="customers-table"></div>
+            <div id="customers-empty" class="empty-state hidden">
+              <div class="empty-ico">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="10" cy="9" r="4" stroke="currentColor" stroke-width="1.5"/><circle cx="18" cy="9" r="3.5" stroke="currentColor" stroke-width="1.5"/><path d="M2 22c0-4.42 3.58-8 8-8s8 3.58 8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M20 16c2.5.8 4 2.9 4 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </div>
+              <div class="empty-title">No customers yet</div>
+              <div class="empty-sub">When customers start purchasing from your store, they will appear here.</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="customer-modal" class="modal-backdrop">
+    <div class="customer-modal" role="dialog" aria-modal="true" aria-labelledby="customer-modal-title">
+      <div class="modal-header">
+        <div id="customer-modal-title" class="modal-title">Create Customer</div>
+        <button id="customer-modal-close" class="modal-close" type="button" aria-label="Close">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="customer-hero">
+          <div class="customer-hero-icon">
+            <svg width="30" height="30" viewBox="0 0 30 30" fill="none"><circle cx="12" cy="10" r="4.2" stroke="currentColor" stroke-width="1.8"/><path d="M4 24c0-4.42 3.58-8 8-8s8 3.58 8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M22 10v6M19 13h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </div>
+          <div>
+            <div style="font-size:16px;font-weight:700;color:#fff">Create New Customer</div>
+            <div class="pg-sub" style="margin-top:8px">Enter the customer's email address to add them to your store.</div>
+          </div>
+        </div>
+        <label class="form-label" for="customer-email">Email Address *</label>
+        <input id="customer-email" class="dialog-input" type="email" placeholder="customer@example.com"/>
+        <div class="info-box">
+          <strong style="display:block;margin-bottom:8px;color:#fff">Customer Information</strong>
+          Adding a customer by email will create a new customer record in your store. You can upgrade them to an affiliate afterwards if you need to.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="customer-cancel-btn" class="btn-act" type="button">Cancel</button>
+        <button id="customer-submit-btn" class="btn-primary" type="button">Add Customer</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="customer-toast" class="toast">Customer added successfully</div>
+
+  <script src="clypex-store.js"></script>
+  <script src="_sidebar.js"></script>
+  <script>
+    (async () => {
+      await window.ClypexStore.ready;
+
+      const { getCustomers, createCustomer, saveCustomers, escapeHtml, formatCurrency, formatDate, getSettings } = window.ClypexStore;
+      const state = { filter: 'all', search: '', customers: [] };
+      const refs = {
+        tabs: document.getElementById('customer-tabs'),
+        table: document.getElementById('customers-table'),
+        empty: document.getElementById('customers-empty'),
+        modal: document.getElementById('customer-modal'),
+        email: document.getElementById('customer-email'),
+        toast: document.getElementById('customer-toast'),
+        search: document.getElementById('customer-search')
+      };
+      let toastTimer = null;
+
+      function tierClass(value) {
+        return value === 'vip' ? 'vip' : value === 'regular' ? 'regular' : value === 'new' ? 'new' : value === 'affiliates' ? 'affiliates' : 'active';
+      }
+
+      function visibleCustomers() {
+        return state.customers.filter(customer => {
+          const matchesFilter = state.filter === 'all'
+            || (state.filter === 'affiliates' && customer.isAffiliate)
+            || (state.filter !== 'affiliates' && customer.tier === state.filter)
+            || (state.filter === 'active' && customer.status === 'active');
+          const haystack = `${customer.name} ${customer.email} ${customer.country}`.toLowerCase();
+          return matchesFilter && haystack.includes(state.search.toLowerCase());
+        });
+      }
+
+      function counts() {
+        return {
+          all: state.customers.length,
+          active: state.customers.filter(item => item.status === 'active').length,
+          new: state.customers.filter(item => item.tier === 'new').length,
+          regular: state.customers.filter(item => item.tier === 'regular').length,
+          vip: state.customers.filter(item => item.tier === 'vip').length,
+          affiliates: state.customers.filter(item => item.isAffiliate).length
+        };
+      }
+
+      function renderTabs() {
+        const total = counts();
+        refs.tabs.innerHTML = `
+          <div class="customers-tab ${state.filter === 'all' ? 'active' : ''}" data-filter="all">All Customers <span class="ftab-cnt">${total.all}</span></div>
+          <div class="customers-tab ${state.filter === 'active' ? 'active' : ''}" data-filter="active">Active <span class="ftab-cnt">${total.active}</span></div>
+          <div class="customers-tab ${state.filter === 'new' ? 'active' : ''}" data-filter="new">New <span class="ftab-cnt">${total.new}</span></div>
+          <div class="customers-tab ${state.filter === 'regular' ? 'active' : ''}" data-filter="regular">Regulars <span class="ftab-cnt">${total.regular}</span></div>
+          <div class="customers-tab ${state.filter === 'vip' ? 'active' : ''}" data-filter="vip">VIP <span class="ftab-cnt">${total.vip}</span></div>
+          <div class="customers-tab ${state.filter === 'affiliates' ? 'active' : ''}" data-filter="affiliates">Affiliates <span class="ftab-cnt">${total.affiliates}</span></div>`;
+        if (window.clypexRefreshAnimatedTabs) {
+          window.clypexRefreshAnimatedTabs(refs.tabs, '.customers-tab');
+          requestAnimationFrame(() => window.clypexRefreshAnimatedTabs(refs.tabs, '.customers-tab'));
+        }
+      }
+
+      function renderTable() {
+        const settings = getSettings();
+        const items = visibleCustomers();
+        refs.empty.classList.toggle('hidden', items.length > 0);
+        refs.table.innerHTML = items.map(customer => `
+          <div class="customer-row">
+            <div class="customer-main">
+              <div class="customer-avatar">${escapeHtml((customer.name || customer.email || '?').charAt(0).toUpperCase())}</div>
+              <div>
+                <div class="customer-name">${escapeHtml(customer.name)}</div>
+                <div class="customer-sub">${escapeHtml(customer.email)}${customer.isAffiliate ? ' · Affiliate' : ''}</div>
+              </div>
+            </div>
+            <div>
+              <div class="metric-value">${customer.orderCount}</div>
+              <div class="metric-sub">Last seen ${formatDate(customer.lastSeenAt)}</div>
+            </div>
+            <div>
+              <div class="metric-value">${formatCurrency(customer.totalSpent, settings.currency)}</div>
+              <div class="metric-sub">${escapeHtml(customer.country)}</div>
+            </div>
+            <div><span class="badge-tier ${tierClass(customer.isAffiliate ? 'affiliates' : customer.tier)}">${customer.isAffiliate ? 'Affiliate' : customer.tier.toUpperCase()}</span></div>
+            <div><button class="row-btn" type="button" data-action="delete" data-id="${customer.id}" aria-label="Delete"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 4.5h10M6 2.5h4M5 6.5v5M8 6.5v5M11 6.5v5M4 4.5l.5 8a1 1 0 0 0 1 .9h5a1 1 0 0 0 1-.9l.5-8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button></div>
+          </div>`).join('');
+      }
+
+      function showToast(text) {
+        refs.toast.textContent = text;
+        refs.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => refs.toast.classList.remove('show'), 2200);
+      }
+
+      function openModal() {
+        refs.email.value = '';
+        refs.modal.classList.add('open');
+        refs.email.focus();
+      }
+
+      function closeModal() {
+        refs.modal.classList.remove('open');
+      }
+
+      function refresh() {
+        state.customers = getCustomers();
+        renderTabs();
+        renderTable();
+      }
+
+      refs.tabs.addEventListener('click', event => {
+        const tab = event.target.closest('.customers-tab');
+        if (!tab) return;
+        state.filter = tab.dataset.filter;
+        renderTabs();
+        renderTable();
+      });
+
+      refs.search.addEventListener('input', event => {
+        state.search = event.target.value;
+        renderTable();
+      });
+
+      document.getElementById('create-customer-btn').addEventListener('click', openModal);
+      document.getElementById('customer-modal-close').addEventListener('click', closeModal);
+      document.getElementById('customer-cancel-btn').addEventListener('click', closeModal);
+      refs.modal.addEventListener('click', event => { if (event.target === refs.modal) closeModal(); });
+
+      document.getElementById('customer-submit-btn').addEventListener('click', () => {
+        const email = refs.email.value.trim();
+        if (!email) {
+          refs.email.focus();
+          return;
+        }
+        createCustomer({ email, name: email.split('@')[0] });
+        refresh();
+        closeModal();
+        showToast('Customer added successfully');
+      });
+
+      document.getElementById('refresh-customers-btn').addEventListener('click', () => {
+        refresh();
+        showToast('Customer list refreshed');
+      });
+
+      refs.table.addEventListener('click', event => {
+        const button = event.target.closest('[data-action="delete"]');
+        if (!button) return;
+        state.customers = saveCustomers(state.customers.filter(customer => customer.id !== button.dataset.id));
+        renderTabs();
+        renderTable();
+        showToast('Customer removed');
+      });
+
+      window.addEventListener('clypex:customers-updated', refresh);
+      refresh();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Teams — Clypex Dashboard</title>
+  <link rel="icon" href="assets/brand/clypex-icon.png" type="image/png"/>
+  <link rel="stylesheet" href="_styles.css"/>
+  <style>
+    .account-shell { width: 100%; max-width: 1280px; margin: 0 auto; }
+    .account-tabs { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid #2b2b2b; margin-bottom: 24px; }
+    .account-tab { display: inline-flex; align-items: center; gap: 8px; padding: 12px 0 13px; margin-bottom: -11px; color: #c6cad2; border-bottom: 2px solid transparent; font-size: 13px; text-decoration: none; font-family: var(--ui-display-font); letter-spacing: .07em; }
+    .account-tab svg { color: #a9b0ba; }
+    .account-tab.active { color: #5a92ff; border-bottom-color: var(--accent-color); font-weight: 500; }
+    .account-tab.active svg { color: #5a92ff; }
+    .teams-top { background: #171717; border: 1px solid #2b2b2b; border-radius: 8px; padding: 24px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    .teams-top-title { color: #fff; font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+    .teams-top-copy { color: #aeb6c0; font-size: 14px; line-height: 1.55; max-width: 560px; }
+    .teams-empty-card, .team-list-card { background: #171717; border: 1px solid #2b2b2b; border-radius: 8px; }
+    .teams-empty-card { min-height: 380px; display: none; align-items: center; justify-content: center; padding: 30px 24px; }
+    .teams-empty-card.show { display: flex; }
+    .team-list-card { display: none; padding: 16px; }
+    .team-list-card.show { display: block; }
+    .teams-empty-state { display: grid; justify-items: center; text-align: center; max-width: 540px; }
+    .teams-empty-icon { width: 72px; height: 72px; border-radius: 18px; background: rgba(59,130,246,.12); color: #6ca4ff; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+    .teams-empty-title { color: #fff; font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+    .teams-empty-sub { color: #aeb6c0; font-size: 15px; line-height: 1.6; margin-bottom: 20px; }
+    .team-item { border: 1px solid #333; border-radius: 12px; padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .team-main { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .team-icon { width: 44px; height: 44px; min-width: 44px; border-radius: 14px; background: rgba(59,130,246,.12); color: #6ca4ff; display: flex; align-items: center; justify-content: center; }
+    .team-name { color: #fff; font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .team-meta { color: #aeb6c0; font-size: 13px; }
+    .team-badge { display: inline-flex; align-items: center; justify-content: center; height: 30px; padding: 0 12px; border-radius: 999px; background: rgba(59,130,246,.14); color: #9ec1ff; font-size: 12px; font-weight: 700; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 120; background: rgba(4,4,4,.72); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 22px; }
+    .modal-backdrop.open { display: flex; }
+    .team-modal { width: min(100%, 512px); max-height: calc(100vh - 40px); overflow: auto; border-radius: 8px; border: 1px solid #2b2b2b; background: #171717; box-shadow: 0 30px 90px rgba(0,0,0,.45); animation: modalIn .24s cubic-bezier(.22,.8,.28,1); }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 30px 24px 24px; border-bottom: 1px solid #2b2b2b; }
+    .modal-title { font-size: 18px; font-weight: 700; color: #f5f7fb; }
+    .modal-close { width: 38px; height: 38px; border: none; border-radius: 10px; background: transparent; color: #eceff4; cursor: pointer; }
+    .modal-close:hover { background: rgba(255,255,255,.05); }
+    .modal-body { padding: 24px; }
+    .modal-footer { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 24px; border-top: 1px solid #2b2b2b; background: rgba(255,255,255,.02); }
+    .team-hero { display: grid; justify-items: center; text-align: center; gap: 14px; margin-bottom: 26px; }
+    .team-hero-icon { width: 62px; height: 62px; border-radius: 8px; background: rgba(59,130,246,.12); color: #6ca4ff; display: flex; align-items: center; justify-content: center; }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(18px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .team-hero-copy { color: #aeb6c0; font-size: 15px; line-height: 1.55; }
+    .form-group { margin-bottom: 18px; }
+    .form-label-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .form-label { color: #d8dbe1; font-size: 14px; font-weight: 700; }
+    .form-meta { color: #aeb6c0; font-size: 13px; }
+    .team-input { width: 100%; height: 38px; border-radius: 10px; border: 1px solid #343434; background: #2a2a2a; color: #f3f4f6; padding: 0 14px; outline: none; font-family: 'Inter', sans-serif; font-size: 13px; }
+    .team-input::placeholder { color: #8f96a0; }
+    .team-input:focus { border-color: var(--accent-color); }
+    .stores-box { border: 1px solid #343434; border-radius: 12px; background: rgba(255,255,255,.01); padding: 16px; }
+    .store-option { display: flex; align-items: center; justify-content: space-between; gap: 16px; border: 1px solid #343434; border-radius: 10px; padding: 12px 14px; color: #fff; }
+    .switch { position: relative; width: 40px; height: 22px; min-width: 40px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch-slider { position: absolute; inset: 0; border-radius: 999px; background: #4a4a4a; transition: .24s ease; cursor: pointer; }
+    .switch-slider::before { content: ''; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; border-radius: 50%; background: #fff; transition: .24s cubic-bezier(.22,.8,.28,1); }
+    .switch input:checked + .switch-slider { background: var(--accent-color); }
+    .switch input:checked + .switch-slider::before { transform: translateX(18px); }
+    .store-note { color: #8f96a0; font-size: 12px; line-height: 1.55; margin-top: 10px; }
+    .form-error { color: #ff8484; font-size: 12px; margin-top: 8px; display: none; }
+    .form-error.show { display: block; }
+    @media (max-width: 760px) {
+      .teams-top, .team-item, .modal-footer { flex-direction: column; align-items: stretch; }
+      .teams-top .btn-primary, .teams-empty-state .btn-primary, .modal-footer .btn-primary, .modal-footer .btn-act { width: 100%; justify-content: center; }
+    }
+    :root[data-theme="light"] .account-tabs {
+      border-bottom-color: #d9e0ea;
+    }
+    :root[data-theme="light"] .account-tab {
+      color: #344054;
+    }
+    :root[data-theme="light"] .account-tab svg {
+      color: currentColor;
+    }
+    :root[data-theme="light"] .account-tab.active {
+      color: #175cd3;
+      border-bottom-color: #175cd3;
+    }
+    :root[data-theme="light"] .teams-top,
+    :root[data-theme="light"] .teams-empty-card,
+    :root[data-theme="light"] .team-list-card,
+    :root[data-theme="light"] .team-item {
+      background: #ffffff;
+      border-color: #e4e7ec;
+      box-shadow: 0 8px 24px rgba(16,24,40,.04), 0 1px 4px rgba(16,24,40,.03);
+    }
+    :root[data-theme="light"] .teams-top-title,
+    :root[data-theme="light"] .teams-empty-title,
+    :root[data-theme="light"] .team-name,
+    :root[data-theme="light"] .modal-title,
+    :root[data-theme="light"] .form-label {
+      color: #101828;
+    }
+    :root[data-theme="light"] .teams-top-copy,
+    :root[data-theme="light"] .teams-empty-sub,
+    :root[data-theme="light"] .team-meta,
+    :root[data-theme="light"] .team-hero-copy,
+    :root[data-theme="light"] .form-meta,
+    :root[data-theme="light"] .store-note {
+      color: #667085;
+    }
+    :root[data-theme="light"] .modal-backdrop {
+      background: rgba(15,23,42,.22);
+      backdrop-filter: blur(8px);
+    }
+    :root[data-theme="light"] .team-modal {
+      background: #ffffff;
+      border-color: #e4e7ec;
+      box-shadow: 0 24px 60px rgba(16,24,40,.18);
+    }
+    :root[data-theme="light"] .modal-header,
+    :root[data-theme="light"] .modal-footer {
+      border-color: #e4e7ec;
+    }
+    :root[data-theme="light"] .modal-footer {
+      background: #f8fafc;
+    }
+    :root[data-theme="light"] .team-input,
+    :root[data-theme="light"] .stores-box,
+    :root[data-theme="light"] .store-option {
+      background: #ffffff;
+      border-color: #d0d5dd;
+      color: #101828;
+    }
+    :root[data-theme="light"] .team-input::placeholder {
+      color: #98a2b3;
+    }
+    :root[data-theme="light"] .switch-slider {
+      background: #475467;
+    }
+  </style>
+</head>
+<body>
+  <div class="dash-wrap">
+<div id="sidebar"></div>
+<script>
+  (function () {
+    try {
+      var mount = document.getElementById('sidebar');
+        var cached = sessionStorage.getItem('clypex_sidebar_markup_v2');
+      if (mount && cached) mount.innerHTML = cached;
+    } catch (error) {}
+  })();
+</script>
+    <div class="main">
+      <div class="page-content">
+        <section class="account-shell">
+          <div class="pg-hdr">
+            <div>
+              <div class="pg-title">Account Settings</div>
+              <div class="pg-sub">Manage your account preferences and security settings.</div>
+            </div>
+          </div>
+
+          <div class="account-tabs">
+<a class="account-tab" href="account-settings?tab=profile"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="4.2" r="2.2" stroke="currentColor" stroke-width="1.2"/><path d="M2.2 12c0-2.1 2.1-3.9 4.8-3.9 2.6 0 4.8 1.8 4.8 3.9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Profile</a>
+<a class="account-tab" href="account-settings?tab=security"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1.6 2.7 3.4v2.9c0 2.4 1.6 4.2 4.3 5.3 2.7-1.1 4.3-2.9 4.3-5.3V3.4L7 1.6Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>Security</a>
+<a class="account-tab" href="payments"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1.5" y="3" width="11" height="8" rx="1.6" stroke="currentColor" stroke-width="1.2"/><path d="M1.5 5.8h11" stroke="currentColor" stroke-width="1.2"/></svg>Payment Methods</a>
+<a class="account-tab" href="account-settings?tab=billing"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="2" y="2.5" width="10" height="9" rx="1.4" stroke="currentColor" stroke-width="1.2"/><path d="M4.4 2.5V1.4M9.6 2.5V1.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Billing</a>
+<a class="account-tab active" href="teams"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="4.8" cy="4.4" r="1.8" stroke="currentColor" stroke-width="1.2"/><circle cx="9.6" cy="4.4" r="1.8" stroke="currentColor" stroke-width="1.2"/><path d="M2 11.5c0-1.9 1.5-3.3 3.5-3.3s3.5 1.4 3.5 3.3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M10.6 8.4c1 .3 1.9 1.2 1.9 3.1" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Teams</a>
+<a class="account-tab" href="api-keys"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M4 4L1.8 7 4 10M10 4 12.2 7 10 10M8 2 6 12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>API &amp; Integrations</a>
+          </div>
+
+          <div class="teams-top">
+            <div>
+              <div class="teams-top-title">Teams</div>
+              <div class="teams-top-copy">Collaborate with your team by sharing store access and managing permissions.</div>
+            </div>
+            <button id="create-team-btn" class="btn-primary" type="button"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Create Team</button>
+          </div>
+
+          <div id="teams-empty-card" class="teams-empty-card">
+            <div class="teams-empty-state">
+              <div class="teams-empty-icon">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><circle cx="11.5" cy="11.2" r="4" stroke="currentColor" stroke-width="1.7"/><circle cx="20.7" cy="11.2" r="3.6" stroke="currentColor" stroke-width="1.7"/><path d="M4 24.5c0-4.2 3.3-7.2 7.5-7.2s7.5 3 7.5 7.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M22.5 18.2c2 .5 4 2.3 4 6.3M24.2 22.5v5M21.7 25h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </div>
+              <div class="teams-empty-title">No teams yet</div>
+              <div class="teams-empty-sub">Create your first team to start collaborating with others. Teams allow you to share store access and manage permissions efficiently.</div>
+              <button id="empty-create-team-btn" class="btn-primary" type="button"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Create Your First Team</button>
+            </div>
+          </div>
+
+          <div id="team-list-card" class="team-list-card"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="team-modal" class="modal-backdrop">
+    <div class="team-modal" role="dialog" aria-modal="true" aria-labelledby="team-modal-title">
+      <div class="modal-header">
+        <div id="team-modal-title" class="modal-title">Create Team</div>
+        <button id="team-close-btn" class="modal-close" type="button" aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="team-hero">
+          <div class="team-hero-icon">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><circle cx="11.5" cy="11" r="3.8" stroke="currentColor" stroke-width="1.7"/><circle cx="20.5" cy="11" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 24.5c0-4 3.1-7 7-7s7 3 7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M22.2 17.8c1.8.4 3.3 1.8 4.1 4.7M23.8 23.3h5M26.3 20.8v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </div>
+          <div class="team-hero-copy">Create a team to collaborate with others and share store access.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="team-name">Team Name *</label>
+          <input id="team-name" class="team-input" type="text" placeholder="e.g., Marketing Team"/>
+          <div id="team-name-error" class="form-error">Team name is required.</div>
+        </div>
+          <div class="form-group">
+            <div class="form-label-row">
+              <div class="form-label">Stores</div>
+            <div id="team-store-meta" class="form-meta">1 of 1 selected</div>
+            </div>
+            <div class="stores-box">
+              <label class="store-option">
+              <span id="team-store-name">Store</span>
+              <span class="switch"><input id="team-store" type="checkbox" checked/><span class="switch-slider"></span></span>
+              </label>
+            </div>
+          <div class="store-note">Team members will have access to selected stores based on their permissions.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="team-cancel-btn" class="btn-act" type="button">Cancel</button>
+        <button id="team-submit-btn" class="btn-primary" type="button">Create Team</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="clypex-store.js"></script>
+  <script src="_sidebar.js"></script>
+  <script>
+    (async () => {
+      await window.ClypexStore.ready;
+
+      const { getTeams, saveTeams } = window.ClypexStore;
+      const activeStore = typeof window.ClypexStore.getActiveStore === 'function'
+        ? window.ClypexStore.getActiveStore()
+        : null;
+      const refs = {
+        empty: document.getElementById('teams-empty-card'),
+        list: document.getElementById('team-list-card'),
+        modal: document.getElementById('team-modal'),
+        name: document.getElementById('team-name'),
+        store: document.getElementById('team-store'),
+        error: document.getElementById('team-name-error'),
+        storeMeta: document.getElementById('team-store-meta'),
+        storeName: document.getElementById('team-store-name')
+      };
+      const currentStoreName = activeStore && activeStore.name ? activeStore.name : 'Current Store';
+
+      refs.storeName.textContent = currentStoreName;
+
+      function syncStoreMeta() {
+        refs.storeMeta.textContent = refs.store.checked ? '1 of 1 selected' : '0 of 1 selected';
+      }
+
+      function setModal(open) {
+        refs.modal.classList.toggle('open', open);
+      }
+
+      function render() {
+        const teams = getTeams();
+        const hasTeams = teams.length > 0;
+        refs.empty.classList.toggle('show', !hasTeams);
+        refs.list.classList.toggle('show', hasTeams);
+        refs.list.innerHTML = teams.map(team => `
+          <div class="team-item">
+            <div class="team-main">
+              <div class="team-icon">
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="7.6" cy="7.2" r="2.6" stroke="currentColor" stroke-width="1.4"/><circle cx="14.5" cy="7.2" r="2.3" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 17.3c0-2.8 2.3-5 5.1-5s5.1 2.2 5.1 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M15.8 12.2c1.4.3 2.9 1.3 3.7 5.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              </div>
+              <div>
+                <div class="team-name">${window.ClypexStore.escapeHtml(team.name)}</div>
+                <div class="team-meta">${team.stores.join(', ')} • Created ${window.ClypexStore.formatDate(team.createdAt)}</div>
+              </div>
+            </div>
+            <div class="team-badge">${team.stores.length} Store${team.stores.length === 1 ? '' : 's'}</div>
+          </div>
+        `).join('');
+      }
+
+      function openModal() {
+        refs.name.value = '';
+        refs.store.checked = true;
+        syncStoreMeta();
+        refs.error.classList.remove('show');
+        setModal(true);
+      }
+
+      document.getElementById('create-team-btn').addEventListener('click', openModal);
+      document.getElementById('empty-create-team-btn').addEventListener('click', openModal);
+      document.getElementById('team-close-btn').addEventListener('click', () => setModal(false));
+      document.getElementById('team-cancel-btn').addEventListener('click', () => setModal(false));
+      document.getElementById('team-submit-btn').addEventListener('click', () => {
+        const name = refs.name.value.trim();
+        refs.error.classList.toggle('show', !name);
+        if (!name) return;
+        const teams = getTeams();
+        teams.unshift({ id: 'team_' + Date.now(), name, stores: refs.store.checked ? [currentStoreName] : [], createdAt: Date.now() });
+        saveTeams(teams);
+        render();
+        setModal(false);
+      });
+      refs.store.addEventListener('change', syncStoreMeta);
+      refs.modal.addEventListener('click', event => {
+        if (event.target === refs.modal) setModal(false);
+      });
+
+      window.addEventListener('clypex:teams-updated', render);
+      syncStoreMeta();
+      render();
+    })();
+  </script>
+</body>
+</html>

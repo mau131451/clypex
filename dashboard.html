@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Dashboard — Clypex Dashboard</title>
+  <link rel="icon" href="assets/brand/clypex-icon.png" type="image/png"/>
+  <link rel="stylesheet" href="_styles.css"/>
+  <style>
+    .dashboard-shell { width: 100%; max-width: 1280px; margin: 0 auto; padding: 24px 32px 42px; }
+    .dashboard-topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 26px;
+      flex-wrap: wrap;
+    }
+    .dashboard-tabs {
+      position: relative; display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
+      border-bottom: 1px solid #2b2b2b; min-height: 50px;
+    }
+    .dashboard-tab-indicator {
+      position: absolute; left: 0; bottom: -1px; height: 2px; border-radius: 999px; background: #3c82f6;
+      width: 88px; transform: translateX(0); transition: transform .28s cubic-bezier(.22,.8,.28,1), width .28s cubic-bezier(.22,.8,.28,1), opacity .18s ease;
+      opacity: 1; pointer-events: none;
+    }
+    .dashboard-tab {
+      position: relative; display: inline-flex; align-items: center; gap: 8px; height: auto; padding: 12px 10px 13px;
+      color: #b4bbc5; font-size: 13px; font-weight: 500; cursor: pointer; background: none; border: none;
+      font-family: var(--ui-font); letter-spacing: 0; margin-bottom: -1px;
+      transition: none;
+    }
+    .dashboard-tab svg { color: #9aa3af; transition: none; }
+    .dashboard-tab:hover { color: #eef2f7; }
+    .dashboard-tab:hover svg { color: #dfe6ef; }
+    .dashboard-tab.active { color: #ffffff; }
+    .dashboard-tab.active svg { color: #4d8fff; }
+    .dashboard-actions { display: flex; align-items: center; gap: 12px; }
+    .range-shell { position: relative; }
+    .range-btn {
+      display: inline-flex; align-items: center; gap: 10px; min-width: 116px; justify-content: space-between;
+      height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #3a3a3a; background: #252525;
+      color: #f3f4f6; font: 600 13px var(--ui-display-font); letter-spacing: .07em; cursor: pointer;
+    }
+    .range-btn:hover, .range-btn.open { border-color: #4d7ef6; box-shadow: 0 0 0 1px rgba(59,130,246,.28) inset; }
+    .range-menu {
+      position: absolute; right: 0; top: calc(100% + 10px); width: 256px; border-radius: 12px; background: #171717;
+      border: 1px solid #2b2b2b; box-shadow: 0 22px 60px rgba(0,0,0,.48); padding: 8px; z-index: 40; display: none;
+    }
+    .range-menu.show { display: block; }
+    .range-option {
+      width: 100%; border: none; background: transparent; color: #d5d8de; padding: 11px 12px; border-radius: 10px;
+      text-align: left; font: 500 14px var(--ui-display-font); letter-spacing: .07em; cursor: pointer;
+    }
+    .range-option:hover { background: rgba(255,255,255,.04); }
+    .range-option.active { background: rgba(59,130,246,.14); color: #5a92ff; }
+    .dashboard-title { font-size: 42px; line-height: 1.05; letter-spacing: -.04em; margin-bottom: 10px; }
+    .dashboard-subtitle { color: #a8adb6; font-size: 16px; margin-bottom: 30px; }
+    .dashboard-panel { display: none; }
+    .dashboard-panel.active { display: block; }
+    .dashboard-grid-3 {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-bottom: 24px;
+      align-items: stretch;
+    }
+    .dashboard-card {
+      background: #141414; border: 1px solid #2b2b2b; border-radius: 8px; padding: 24px;
+    }
+    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .card-title {
+      font-size: 15px; font-weight: 400; color: #b5bac3; font-family: var(--ui-display-font);
+      letter-spacing: .01em;
+    }
+    .card-copy { display: none; }
+    .card-icon, .card-chip {
+      min-width: 40px; height: 40px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(49,95,230,.18); color: #5a92ff;
+    }
+    .card-chip {
+      min-width: auto; height: 28px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(16,185,129,.12); color: #34d399;
+    }
+    .metric-value {
+      font-size: 26px; font-weight: 400; color: #fff; font-family: var(--ui-display-font);
+      letter-spacing: -.03em;
+    }
+    .metric-value.big { font-size: 38px; line-height: 1.1; text-align: center; margin-bottom: 8px; }
+    .metric-muted { text-align: center; color: #aeb6c0; font-size: 15px; }
+    .metric-trend { color: #22e6a0; font-size: 14px; font-weight: 400; margin-top: 10px; font-family: var(--ui-display-font); }
+    .stack-list { display: grid; gap: 16px; }
+    .progress-row { display: grid; gap: 8px; }
+    .progress-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #fff; font-size: 14px; font-weight: 600;
+    }
+    .progress-bar { height: 8px; border-radius: 999px; background: #262626; overflow: hidden; }
+    .progress-bar span { display: block; height: 100%; border-radius: inherit; }
+    .empty-box {
+      min-height: 170px; border: 1px solid #343434; border-radius: 8px; background: #1a1a1a;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px;
+      color: #9ea4ae;
+    }
+    .empty-box svg { margin-bottom: 14px; color: #a5a5a5; }
+    .empty-title { color: #c8ccd3; font-size: 16px; font-weight: 700; }
+    .empty-copy { color: #8e949f; font-size: 14px; margin-top: 6px; }
+    .chart-card {
+      background: #141414; border: 1px solid #2b2b2b; border-radius: 8px; padding: 24px; margin-bottom: 24px;
+    }
+    .chart-shell {
+      height: 300px; margin-top: 18px; border-bottom: 1px solid #232323; position: relative;
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .chart-shell::before {
+      content: ''; position: absolute; left: 22px; right: 22px; top: 42px; height: 1px; background: rgba(255,255,255,.03);
+      box-shadow: 0 124px 0 rgba(255,255,255,.03);
+    }
+    .chart-axis-note { position: absolute; bottom: 12px; color: #8e949f; font-size: 13px; }
+    .metric-grid-bottom {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;
+      align-items: stretch;
+    }
+    .purchase-row { display: grid; gap: 14px; }
+    .purchase-line {
+      display: grid; gap: 8px; color: #d4d7dd; font-size: 14px;
+    }
+    .purchase-line-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .chart-widget {
+      margin-top: 18px; border: 1px solid #232323; border-radius: 8px; background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+      overflow: visible;
+    }
+    .chart-plot {
+      position: relative; height: 320px; padding: 28px 20px 56px;
+      border-bottom: 1px solid #232323;
+      overflow: visible;
+    }
+    .chart-legend {
+      position: absolute; right: 20px; top: 18px; display: inline-flex; align-items: center; gap: 8px;
+      color: #b7bcc5; font-size: 14px;
+    }
+    .chart-legend-dot {
+      width: 12px; height: 12px; border-radius: 999px; background: #3b82f6;
+      box-shadow: 0 0 0 4px rgba(59,130,246,.12);
+    }
+    .chart-gridline {
+      position: absolute; left: 20px; right: 20px; height: 1px; background: rgba(255,255,255,.04);
+    }
+    .chart-gridline.top { top: 90px; }
+    .chart-gridline.mid { top: 192px; }
+    .chart-gridline.bottom { bottom: 54px; }
+    .chart-svg {
+      position: absolute; inset: 54px 20px 50px 20px; width: calc(100% - 40px); height: calc(100% - 104px);
+      overflow: visible;
+    }
+    .chart-line {
+      fill: none; stroke: #3b82f6; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+      filter: drop-shadow(0 0 12px rgba(59,130,246,.2));
+    }
+    .chart-area {
+      fill: url(#chart-area-gradient);
+      opacity: .22;
+    }
+    .chart-point {
+      fill: #3b82f6; stroke: #171717; stroke-width: 2; pointer-events: none;
+      transition: fill .15s ease;
+    }
+    .chart-point.active { fill: #6ea4ff; }
+    .chart-hit {
+      fill: transparent; cursor: pointer;
+    }
+    .chart-hover-band {
+      fill: transparent;
+      cursor: pointer;
+    }
+    .chart-tooltip {
+      position: absolute; min-width: 168px; max-width: 220px; padding: 14px 18px; border-radius: 12px;
+      background: #111111; border: 1px solid #2b2b2b; box-shadow: 0 22px 60px rgba(0,0,0,.48);
+      pointer-events: none; opacity: 0; transform: translate(-50%, -16px); transition: opacity .16s ease;
+      z-index: 3;
+    }
+    .chart-tooltip.show { opacity: 1; }
+    .chart-tooltip-date { color: #f3f4f6; font-size: 14px; font-weight: 700; padding-bottom: 10px; border-bottom: 1px solid #232323; }
+    .chart-tooltip-row {
+      display: flex; align-items: center; gap: 10px; color: #d4d7dd; font-size: 14px; padding-top: 12px;
+    }
+    .chart-tooltip-value { margin-left: auto; font-weight: 700; color: #f3f4f6; }
+    .chart-x-label {
+      position: absolute; bottom: 22px; transform: translateX(-50%); color: #7f8794; font-size: 12px;
+      letter-spacing: .02em;
+    }
+    .chart-summary {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-radius: 0 0 8px 8px;
+      overflow: hidden;
+    }
+    .chart-summary-item {
+      padding: 16px 18px 18px; text-align: center;
+    }
+    .chart-summary-item + .chart-summary-item { border-left: 1px solid #232323; }
+    .chart-summary-label { color: #b7bcc5; font-size: 13px; margin-bottom: 6px; }
+    .chart-summary-value { color: #ffffff; font-size: 14px; font-weight: 800; }
+    .chart-summary-value.positive { color: #22e6a0; }
+    .support-fab {
+      position: fixed; right: 24px; bottom: 24px; z-index: 50; border: none; border-radius: 999px; background: #3365f0;
+      color: #fff; height: 42px; padding: 0 20px; display: inline-flex; align-items: center; gap: 8px;
+      font: 600 13px var(--ui-display-font); letter-spacing: .07em; box-shadow: 0 12px 30px rgba(51,101,240,.35); cursor: pointer;
+    }
+    .support-fab:hover { background: #2b58d8; }
+    :root[data-theme="light"] .dashboard-shell {
+      background: transparent;
+    }
+    :root[data-theme="light"] .dashboard-topbar {
+      margin-bottom: 30px;
+    }
+    :root[data-theme="light"] .dashboard-tabs {
+      border-bottom: 1px solid #d9e0ea;
+      min-height: 48px;
+    }
+    :root[data-theme="light"] .dashboard-tab {
+      color: #111827;
+      font-weight: 500;
+    }
+    :root[data-theme="light"] .dashboard-tab svg,
+    :root[data-theme="light"] .dashboard-tab path,
+    :root[data-theme="light"] .dashboard-tab circle {
+      color: currentColor;
+      stroke: currentColor;
+    }
+    :root[data-theme="light"] .dashboard-tab:hover {
+      color: #111827;
+    }
+    :root[data-theme="light"] .dashboard-tab.active {
+      color: #2f6bff;
+    }
+    :root[data-theme="light"] .dashboard-tab.active svg,
+    :root[data-theme="light"] .dashboard-tab.active path,
+    :root[data-theme="light"] .dashboard-tab.active circle {
+      color: #2f6bff;
+      stroke: #2f6bff;
+    }
+    :root[data-theme="light"] .dashboard-tab-indicator {
+      background: #2f6bff;
+    }
+    :root[data-theme="light"] .range-btn {
+      background: #ffffff;
+      color: #111827;
+      border-color: #d0d5dd;
+      box-shadow: 0 1px 2px rgba(16,24,40,.04);
+    }
+    :root[data-theme="light"] .range-btn:hover,
+    :root[data-theme="light"] .range-btn.open {
+      border-color: #bfd0ff;
+      box-shadow: 0 0 0 4px rgba(47,107,255,.08);
+    }
+    :root[data-theme="light"] .range-menu {
+      background: #ffffff;
+      border-color: #e4e7ec;
+      box-shadow: 0 18px 44px rgba(16,24,40,.12);
+    }
+    :root[data-theme="light"] .range-option {
+      color: #111827;
+    }
+    :root[data-theme="light"] .range-option:hover {
+      background: #f8fafc;
+    }
+    :root[data-theme="light"] .range-option.active {
+      background: #eef4ff;
+      color: #2f6bff;
+    }
+    :root[data-theme="light"] .dashboard-title {
+      color: #101828;
+      text-shadow: none;
+    }
+    :root[data-theme="light"] .dashboard-subtitle {
+      color: #667085;
+    }
+    :root[data-theme="light"] .dashboard-shell .metric-value,
+    :root[data-theme="light"] .dashboard-shell .metric-value.big,
+    :root[data-theme="light"] .dashboard-shell .card-title,
+    :root[data-theme="light"] .dashboard-shell .progress-head,
+    :root[data-theme="light"] .dashboard-shell .purchase-line,
+    :root[data-theme="light"] .dashboard-shell .purchase-line-head,
+    :root[data-theme="light"] .dashboard-shell .chart-summary-value,
+    :root[data-theme="light"] .dashboard-shell .chart-tooltip-date,
+    :root[data-theme="light"] .dashboard-shell .chart-tooltip-value {
+      color: #101828;
+    }
+    :root[data-theme="light"] .dashboard-shell .metric-trend {
+      color: #12b76a;
+    }
+    :root[data-theme="light"] .dashboard-shell .metric-muted,
+    :root[data-theme="light"] .dashboard-shell .card-copy,
+    :root[data-theme="light"] .dashboard-shell .empty-copy,
+    :root[data-theme="light"] .dashboard-shell .chart-legend,
+    :root[data-theme="light"] .dashboard-shell .chart-summary-label,
+    :root[data-theme="light"] .dashboard-shell .chart-tooltip-row,
+    :root[data-theme="light"] .dashboard-shell .chart-x-label,
+    :root[data-theme="light"] .dashboard-shell .purchase-line strong {
+      color: #667085;
+    }
+    :root[data-theme="light"] .dashboard-shell .card-icon,
+    :root[data-theme="light"] .dashboard-shell .card-chip {
+      background: #eef4ff;
+      color: #2f6bff;
+      border: 1px solid #dbe7ff;
+    }
+    :root[data-theme="light"] .dashboard-shell .progress-bar {
+      background: #eaedf3;
+    }
+    :root[data-theme="light"] .dashboard-shell .chart-widget {
+      background: #ffffff;
+      border-color: #e4e7ec;
+    }
+    :root[data-theme="light"] .dashboard-shell .chart-plot {
+      border-bottom-color: #e4e7ec;
+    }
+    :root[data-theme="light"] .dashboard-shell .chart-shell::before {
+      background: rgba(152,162,179,.18);
+      box-shadow: 0 124px 0 rgba(152,162,179,.18);
+    }
+    :root[data-theme="light"] .dashboard-shell .chart-gridline {
+      background: rgba(152,162,179,.18);
+    }
+    :root[data-theme="light"] .dashboard-shell .chart-point {
+      stroke: #ffffff;
+    }
+    :root[data-theme="light"] .dashboard-shell .chart-tooltip {
+      background: #ffffff;
+      border-color: #e4e7ec;
+      box-shadow: 0 16px 38px rgba(16,24,40,.14);
+    }
+    :root[data-theme="light"] .dashboard-shell .chart-summary-item + .chart-summary-item {
+      border-left-color: #e4e7ec;
+    }
+    :root[data-theme="light"] .dashboard-shell .empty-box {
+      box-shadow: 0 2px 6px rgba(16,24,40,.02);
+    }
+    :root[data-theme="light"] .dashboard-shell .range-option.active {
+      background: #eef4ff;
+      color: #175cd3;
+    }
+    :root[data-theme="light"] .dashboard-shell .range-btn svg,
+    :root[data-theme="light"] .dashboard-shell .range-btn path,
+    :root[data-theme="light"] .dashboard-shell .range-btn rect,
+    :root[data-theme="light"] .dashboard-shell .range-btn line,
+    :root[data-theme="light"] .dashboard-shell .range-option svg,
+    :root[data-theme="light"] .dashboard-shell .range-option path {
+      stroke: currentColor;
+      color: currentColor;
+    }
+    :root[data-theme="light"] .support-fab {
+      background: linear-gradient(180deg, #4f8dff 0%, #2f67ea 100%);
+      box-shadow: 0 12px 28px rgba(47,103,234,.2);
+    }
+    :root[data-theme="light"] .dashboard-card {
+      background: #ffffff;
+      border-color: #e4e7ec;
+      box-shadow: 0 8px 24px rgba(16,24,40,.04), 0 1px 4px rgba(16,24,40,.03);
+    }
+    :root[data-theme="light"] .card-title {
+      color: #344054;
+    }
+    :root[data-theme="light"] .card-icon,
+    :root[data-theme="light"] .card-chip {
+      background: #eef4ff;
+      color: #2f6bff;
+    }
+    :root[data-theme="light"] .card-chip {
+      color: #0f9f6e;
+      background: #ecfdf3;
+    }
+    :root[data-theme="light"] .metric-value,
+    :root[data-theme="light"] .metric-value.big {
+      color: #101828;
+    }
+    :root[data-theme="light"] .metric-muted,
+    :root[data-theme="light"] .empty-copy {
+      color: #667085;
+    }
+    :root[data-theme="light"] .metric-trend {
+      color: #12b76a;
+    }
+    :root[data-theme="light"] .progress-head {
+      color: #111827;
+    }
+    :root[data-theme="light"] .progress-bar {
+      background: #edf2f7;
+    }
+    :root[data-theme="light"] .empty-box {
+      background: #ffffff;
+      border-color: #e4e7ec;
+    }
+    :root[data-theme="light"] .empty-box svg {
+      color: #2f6bff;
+    }
+    :root[data-theme="light"] .empty-title {
+      color: #101828;
+    }
+    :root[data-theme="light"] .chart-card {
+      background: #ffffff;
+      border-color: #e4e7ec;
+      box-shadow: 0 8px 24px rgba(16,24,40,.04), 0 1px 4px rgba(16,24,40,.03);
+    }
+    :root[data-theme="light"] .chart-widget {
+      background: #ffffff;
+      border-color: #e4e7ec;
+    }
+    :root[data-theme="light"] .chart-plot {
+      border-bottom-color: #e4e7ec;
+    }
+    :root[data-theme="light"] .chart-gridline {
+      background: #edf2f7;
+      box-shadow: none;
+    }
+    :root[data-theme="light"] .chart-legend,
+    :root[data-theme="light"] .chart-summary-label,
+    :root[data-theme="light"] .chart-x-label,
+    :root[data-theme="light"] .chart-axis-note {
+      color: #667085;
+    }
+    :root[data-theme="light"] .chart-tooltip {
+      background: #ffffff;
+      border-color: #e4e7ec;
+      box-shadow: 0 18px 44px rgba(16,24,40,.14);
+    }
+    :root[data-theme="light"] .chart-tooltip-date,
+    :root[data-theme="light"] .chart-tooltip-value,
+    :root[data-theme="light"] .chart-summary-value {
+      color: #101828;
+    }
+    :root[data-theme="light"] .chart-tooltip-row {
+      color: #667085;
+    }
+    :root[data-theme="light"] .chart-summary-item + .chart-summary-item {
+      border-left-color: #e4e7ec;
+    }
+    :root[data-theme="light"] .support-fab {
+      box-shadow: 0 12px 24px rgba(47,107,255,.18);
+    }
+    @media (max-width: 1180px) {
+      .dashboard-grid-3, .metric-grid-bottom { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .dashboard-shell { padding: 20px 16px 34px; }
+      .dashboard-title { font-size: 32px; }
+      .dashboard-topbar { align-items: stretch; }
+      .dashboard-actions { width: 100%; justify-content: flex-end; }
+      .range-menu { width: min(256px, calc(100vw - 32px)); }
+      .dashboard-tabs { overflow-x: auto; scrollbar-width: none; }
+      .dashboard-tabs::-webkit-scrollbar { display: none; }
+      .dashboard-tab { flex: 0 0 auto; }
+      .chart-plot { height: 280px; padding: 48px 14px 54px; }
+      .chart-gridline { left: 14px; right: 14px; }
+      .chart-svg { inset: 72px 14px 48px 14px; width: calc(100% - 28px); height: calc(100% - 120px); }
+      .chart-tooltip { min-width: 150px; padding: 12px 14px; }
+      .chart-summary { grid-template-columns: 1fr; }
+      .chart-summary-item + .chart-summary-item { border-left: none; border-top: 1px solid #232323; }
+    }
+    :root[data-theme="light"] .range-btn,
+    :root[data-theme="light"] .range-btn:hover,
+    :root[data-theme="light"] .range-btn.open {
+      background: #ffffff !important;
+      color: #111827 !important;
+      border-color: #d0d5dd !important;
+      box-shadow: 0 1px 2px rgba(16,24,40,.04) !important;
+    }
+    :root[data-theme="light"] .range-btn svg,
+    :root[data-theme="light"] .range-btn path,
+    :root[data-theme="light"] .range-btn rect,
+    :root[data-theme="light"] .range-btn line,
+    :root[data-theme="light"] .range-option,
+    :root[data-theme="light"] .range-option svg,
+    :root[data-theme="light"] .range-option path {
+      color: currentColor !important;
+      stroke: currentColor !important;
+    }
+    :root[data-theme="light"] .range-menu {
+      background: #ffffff;
+      border-color: #e4e7ec;
+      box-shadow: 0 18px 44px rgba(16,24,40,.12);
+    }
+    :root[data-theme="light"] .range-option {
+      color: #111827;
+    }
+    :root[data-theme="light"] .range-option:hover {
+      background: #f8fafc;
+    }
+    :root[data-theme="light"] .range-option.active {
+      background: #eef4ff;
+      color: #175cd3;
+    }
+  </style>
+</head>
+<body>
+  <div class="dash-wrap">
+    <div id="sidebar"></div>
+    <script>
+      (function () {
+        try {
+          var mount = document.getElementById('sidebar');
+        var cached = sessionStorage.getItem('clypex_sidebar_markup_v2');
+          if (mount && cached) mount.innerHTML = cached;
+        } catch (error) {}
+      })();
+    </script>
+    <div class="main">
+      <div class="dashboard-shell">
+        <div class="dashboard-topbar">
+          <div class="dashboard-tabs">
+            <button class="dashboard-tab active" type="button" data-panel="overview">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.2 10.3 5.1 7.4 7.2 9.3 11.8 4.7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Overview
+            </button>
+            <button class="dashboard-tab" type="button" data-panel="visitors">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1.5 7s2.1-4 5.5-4 5.5 4 5.5 4-2.1 4-5.5 4S1.5 7 1.5 7Z" stroke="currentColor" stroke-width="1.2"/><circle cx="7" cy="7" r="1.6" stroke="currentColor" stroke-width="1.2"/></svg>
+              Visitors
+            </button>
+            <button class="dashboard-tab" type="button" data-panel="customers">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="5" cy="4.2" r="2" stroke="currentColor" stroke-width="1.2"/><circle cx="9.2" cy="4.2" r="1.8" stroke="currentColor" stroke-width="1.2"/><path d="M1.4 11c0-2.1 1.7-3.8 3.8-3.8S9 8.9 9 11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+              Customers
+            </button>
+            <span id="dashboard-tab-indicator" class="dashboard-tab-indicator" aria-hidden="true"></span>
+          </div>
+          <div class="dashboard-actions">
+            <div class="range-shell">
+              <button id="range-btn" class="range-btn" type="button" aria-expanded="false">
+                <span style="display:inline-flex;align-items:center;gap:8px">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="2" y="2.5" width="10" height="9" rx="1.5" stroke="currentColor" stroke-width="1.1"/><path d="M2 5.3h10M4.6 1.7v1.8M9.4 1.7v1.8" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+                  <span id="range-label">Today</span>
+                </span>
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2.5 4 5 6.5 7.5 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div id="range-menu" class="range-menu">
+                <button class="range-option active" type="button" data-range="Today">Today</button>
+                <button class="range-option" type="button" data-range="Yesterday">Yesterday</button>
+                <button class="range-option" type="button" data-range="Last 7 days">Last 7 days</button>
+                <button class="range-option" type="button" data-range="Last 30 days">Last 30 days</button>
+                <button class="range-option" type="button" data-range="This week">This week</button>
+                <button class="range-option" type="button" data-range="Last week">Last week</button>
+                <button class="range-option" type="button" data-range="This month">This month</button>
+                <button class="range-option" type="button" data-range="Last month">Last month</button>
+                <button class="range-option" type="button" data-range="This year">This year</button>
+                <button class="range-option" type="button" data-range="Custom range">Custom range</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-title" id="greeting-text">Good evening, there</div>
+        <div class="dashboard-subtitle">Here's what's happening with your store today.</div>
+
+        <section class="dashboard-panel active" data-dashboard-panel="overview">
+          <div class="dashboard-grid-3">
+            <div class="dashboard-card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Total revenue</div>
+                </div>
+                <div class="card-icon">
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 3.5v11M6.4 6.2c0-1.1 1-2 2.3-2 1.4 0 2.4.7 2.4 1.9 0 2.9-5 1.4-5 4.4 0 1.3 1.1 2.1 2.7 2.1 1.5 0 2.6-.8 2.6-2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                </div>
+              </div>
+              <div class="metric-value">$0.00</div>
+              <div class="metric-trend">+0% change</div>
+            </div>
+            <div class="dashboard-card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Conversion rate</div>
+                </div>
+                <div class="card-icon">
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 9h12M10.8 5.6 14.2 9l-3.4 3.4M7.2 5.6 3.8 9l3.4 3.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+              </div>
+              <div class="metric-value">0%</div>
+              <div class="metric-trend">+0% change</div>
+            </div>
+            <div class="dashboard-card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">New customers</div>
+                </div>
+                <div class="card-icon">
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="7" cy="6" r="2.3" stroke="currentColor" stroke-width="1.3"/><path d="M3 14c0-2.2 1.8-4 4-4s4 1.8 4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 7.3v4.2M10.9 9.4h4.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                </div>
+              </div>
+              <div class="metric-value">0</div>
+              <div class="metric-trend">+0% change</div>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="card-title">Revenue Trend</div>
+            <div class="card-copy">Revenue over time</div>
+            <div class="chart-widget" data-chart="revenue"></div>
+          </div>
+        </section>
+
+        <section class="dashboard-panel" data-dashboard-panel="visitors">
+          <div class="dashboard-grid-3">
+            <div class="dashboard-card">
+              <div class="card-head">
+                <div class="card-title">Live Visitors</div>
+                <div class="card-chip">Live</div>
+              </div>
+              <div class="metric-value big">0</div>
+              <div class="metric-muted">people browsing your store right now</div>
+            </div>
+            <div class="dashboard-card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Total Visitors</div>
+                  <div class="card-copy">All visitors in selected period</div>
+                </div>
+                <div class="card-icon">
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M1.8 9s2.7-4.8 7.2-4.8S16.2 9 16.2 9s-2.7 4.8-7.2 4.8S1.8 9 1.8 9Z" stroke="currentColor" stroke-width="1.3"/><circle cx="9" cy="9" r="2.2" stroke="currentColor" stroke-width="1.3"/></svg>
+                </div>
+              </div>
+              <div class="metric-value">0</div>
+            </div>
+            <div class="dashboard-card">
+              <div class="card-head">
+                <div class="card-title">Visitor Types</div>
+              </div>
+              <div class="stack-list">
+                <div class="progress-row">
+                  <div class="progress-head"><span>New Visitors</span><span>0 (0%)</span></div>
+                  <div class="progress-bar"><span style="width:100%;background:#60a5fa"></span></div>
+                </div>
+                <div class="progress-row">
+                  <div class="progress-head"><span>Returning Visitors</span><span>0 (0%)</span></div>
+                  <div class="progress-bar"><span style="width:100%;background:#34d399"></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid-3">
+            <div class="dashboard-card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Avg. Session Duration</div>
+                  <div class="card-copy">Time spent on your store</div>
+                </div>
+                <div class="card-icon">
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.3"/><path d="M9 5.5v4l2.5 2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+              </div>
+              <div class="metric-value">00:00:00</div>
+            </div>
+            <div class="dashboard-card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Bounce Rate</div>
+                  <div class="card-copy">Visitors who leave without interaction</div>
+                </div>
+              </div>
+              <div class="metric-value">0%</div>
+            </div>
+            <div class="dashboard-card">
+              <div class="card-head">
+                <div class="card-title">Devices</div>
+              </div>
+              <div class="empty-box">
+                <svg width="30" height="30" viewBox="0 0 30 30" fill="none"><circle cx="15" cy="15" r="12" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 3"/><path d="M11 18c2.5-3.8 6-6.6 10.5-8.5M18 13l3.5.6.6-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <div class="empty-title">Not enough visitors</div>
+                <div class="empty-copy">Come on man, up your game!</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="card-title">Visitors Trend</div>
+            <div class="card-copy">Daily visitors over time</div>
+            <div class="chart-widget" data-chart="visitors"></div>
+          </div>
+
+          <div class="chart-card">
+            <div class="card-title">Visit Times</div>
+            <div class="card-copy">When your visitors are most active</div>
+            <div class="chart-widget" data-chart="visit-times"></div>
+          </div>
+
+          <div class="metric-grid-bottom">
+            <div class="dashboard-card">
+              <div class="card-title">Browsers</div>
+              <div class="empty-box" style="margin-top:20px">
+                <svg width="30" height="30" viewBox="0 0 30 30" fill="none"><circle cx="15" cy="15" r="12" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 3"/><path d="M11 18c2.5-3.8 6-6.6 10.5-8.5M18 13l3.5.6.6-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <div class="empty-title">Not enough visitors</div>
+                <div class="empty-copy">Come on man, up your game!</div>
+              </div>
+            </div>
+            <div class="dashboard-card">
+              <div class="card-title">Top Countries</div>
+              <div class="empty-box" style="margin-top:20px">
+                <svg width="30" height="30" viewBox="0 0 30 30" fill="none"><circle cx="15" cy="15" r="12" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 3"/><path d="M11 18c2.5-3.8 6-6.6 10.5-8.5M18 13l3.5.6.6-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <div class="empty-title">Not enough visitors</div>
+                <div class="empty-copy">Come on man, up your game!</div>
+              </div>
+            </div>
+            <div class="dashboard-card">
+              <div class="card-title">Top Referrers</div>
+              <div class="empty-box" style="margin-top:20px">
+                <svg width="30" height="30" viewBox="0 0 30 30" fill="none"><circle cx="15" cy="15" r="12" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 3"/><path d="M11 18c2.5-3.8 6-6.6 10.5-8.5M18 13l3.5.6.6-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <div class="empty-title">Not enough visitors</div>
+                <div class="empty-copy">Come on man, up your game!</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="dashboard-panel" data-dashboard-panel="customers">
+          <div class="dashboard-grid-3">
+            <div class="dashboard-card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Total Customers</div>
+                  <div class="card-copy">All-time customer count</div>
+                </div>
+                <div class="card-icon">
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="6.5" cy="6.3" r="2.3" stroke="currentColor" stroke-width="1.3"/><circle cx="11.7" cy="6.3" r="2.1" stroke="currentColor" stroke-width="1.3"/><path d="M2.7 14.1c0-2.2 1.8-4 4-4s4 1.8 4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                </div>
+              </div>
+              <div class="metric-value">0</div>
+              <div class="card-copy" style="margin-top:8px">0 new in selected period</div>
+            </div>
+            <div class="dashboard-card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Conversion Rate</div>
+                  <div class="card-copy">Visitors who make a purchase</div>
+                </div>
+              </div>
+              <div class="metric-value">0%</div>
+              <div class="metric-trend">0% from previous period</div>
+            </div>
+            <div class="dashboard-card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Average Order Value</div>
+                  <div class="card-copy">Average amount spent per order</div>
+                </div>
+                <div class="card-icon" style="background:rgba(16,185,129,.12);color:#34d399">
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 3.5v11M6.4 6.2c0-1.1 1-2 2.3-2 1.4 0 2.4.7 2.4 1.9 0 2.9-5 1.4-5 4.4 0 1.3 1.1 2.1 2.7 2.1 1.5 0 2.6-.8 2.6-2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                </div>
+              </div>
+              <div class="metric-value">$0.00</div>
+              <div class="metric-trend">0% from previous period</div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid-3">
+            <div class="dashboard-card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Returning Customer Rate</div>
+                  <div class="card-copy">Customers who purchase again</div>
+                </div>
+                <div class="card-icon">
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M4 6.5h3.5V3M14 11.5h-3.5V15" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.2 6.2A5.3 5.3 0 0 0 4.7 4.8L4 5.5M4.8 11.8A5.3 5.3 0 0 0 13.3 13.2l.7-.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+              </div>
+              <div class="metric-value">0%</div>
+              <div class="metric-trend">0% from previous period</div>
+            </div>
+            <div class="dashboard-card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Customer Lifetime Value</div>
+                  <div class="card-copy">Average revenue per customer</div>
+                </div>
+                <div class="card-icon" style="background:rgba(147,51,234,.14);color:#c084fc">
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 3.5v11M6.4 6.2c0-1.1 1-2 2.3-2 1.4 0 2.4.7 2.4 1.9 0 2.9-5 1.4-5 4.4 0 1.3 1.1 2.1 2.7 2.1 1.5 0 2.6-.8 2.6-2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                </div>
+              </div>
+              <div class="metric-value">$0.00</div>
+              <div class="metric-trend">0% from previous period</div>
+            </div>
+            <div class="dashboard-card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Customer Growth</div>
+                  <div class="card-copy">New customers in selected period</div>
+                </div>
+                <div class="card-icon" style="background:rgba(16,185,129,.12);color:#22e6a0">
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="7" cy="6" r="2.3" stroke="currentColor" stroke-width="1.3"/><path d="M3.1 14c0-2.2 1.8-4 4-4s4 1.8 4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 7v4M11 9h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                </div>
+              </div>
+              <div class="metric-value">0</div>
+              <div class="metric-trend">0% growth rate</div>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="card-title">Customer Acquisition</div>
+            <div class="card-copy">New customers over time</div>
+            <div class="chart-widget" data-chart="customers"></div>
+          </div>
+
+          <div class="metric-grid-bottom">
+            <div class="dashboard-card">
+              <div class="card-title">Top Spenders</div>
+              <div class="empty-box" style="margin-top:20px">
+                <svg width="30" height="30" viewBox="0 0 30 30" fill="none"><circle cx="15" cy="15" r="12" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 3"/><path d="M11 18c2.5-3.8 6-6.6 10.5-8.5M18 13l3.5.6.6-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <div class="empty-title">Not enough customers</div>
+                <div class="empty-copy">Come on man, up your game!</div>
+              </div>
+            </div>
+            <div class="dashboard-card">
+              <div class="card-title">Customer Locations</div>
+              <div class="empty-box" style="margin-top:20px">
+                <svg width="30" height="30" viewBox="0 0 30 30" fill="none"><circle cx="15" cy="15" r="12" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 3"/><path d="M11 18c2.5-3.8 6-6.6 10.5-8.5M18 13l3.5.6.6-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <div class="empty-title">Not enough customers</div>
+                <div class="empty-copy">Come on man, up your game!</div>
+              </div>
+            </div>
+            <div class="dashboard-card">
+              <div class="card-title">Purchase Frequency</div>
+              <div class="purchase-row" style="margin-top:20px">
+                <div class="purchase-line">
+                  <div class="purchase-line-head"><span>One-time</span><strong>0%</strong></div>
+                  <div class="progress-bar"><span style="width:0;background:#3b82f6"></span></div>
+                </div>
+                <div class="purchase-line">
+                  <div class="purchase-line-head"><span>2-3 purchases</span><strong>0%</strong></div>
+                  <div class="progress-bar"><span style="width:0;background:#3b82f6"></span></div>
+                </div>
+                <div class="purchase-line">
+                  <div class="purchase-line-head"><span>4-6 purchases</span><strong>0%</strong></div>
+                  <div class="progress-bar"><span style="width:0;background:#3b82f6"></span></div>
+                </div>
+                <div class="purchase-line">
+                  <div class="purchase-line-head"><span>7+ purchases</span><strong>0%</strong></div>
+                  <div class="progress-bar"><span style="width:0;background:#3b82f6"></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <button class="support-fab" type="button">
+    <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 13.2c.7 0 1.3-.6 1.3-1.3H6.2c0 .7.6 1.3 1.3 1.3ZM12.2 8.5a4.7 4.7 0 1 0-9.4 0c0 1.2-.4 2.3-1.1 3.2h11.6c-.7-.9-1.1-2-1.1-3.2Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+    Support
+  </button>
+
+  <script src="clypex-store.js"></script>
+  <script src="_sidebar.js"></script>
+  <script>
+    (function () {
+      const user = JSON.parse(sessionStorage.getItem('clypex_user') || localStorage.getItem('clypex_user') || '{}');
+      const rawName = (user.email || 'there').split('@')[0] || 'there';
+      const name = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+      const hour = new Date().getHours();
+      const greeting = hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+      document.getElementById('greeting-text').textContent = greeting + ', ' + name;
+
+      const tabs = Array.from(document.querySelectorAll('.dashboard-tab'));
+      const panels = Array.from(document.querySelectorAll('[data-dashboard-panel]'));
+      const tabIndicator = document.getElementById('dashboard-tab-indicator');
+
+      function updateDashboardTabIndicator(activeTab) {
+        if (!tabIndicator || !activeTab) return;
+        tabIndicator.style.width = activeTab.offsetWidth + 'px';
+        tabIndicator.style.transform = 'translateX(' + activeTab.offsetLeft + 'px)';
+      }
+
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const next = tab.dataset.panel;
+          tabs.forEach(item => item.classList.toggle('active', item === tab));
+          panels.forEach(panel => panel.classList.toggle('active', panel.dataset.dashboardPanel === next));
+          updateDashboardTabIndicator(tab);
+        });
+      });
+
+      updateDashboardTabIndicator(document.querySelector('.dashboard-tab.active'));
+      window.addEventListener('resize', () => updateDashboardTabIndicator(document.querySelector('.dashboard-tab.active')));
+
+      const rangeBtn = document.getElementById('range-btn');
+      const rangeMenu = document.getElementById('range-menu');
+      const rangeLabel = document.getElementById('range-label');
+      const rangeOptions = Array.from(document.querySelectorAll('.range-option'));
+      const chartConfigs = {
+        revenue: {
+          legend: 'Gross revenue',
+          seriesLabel: 'Revenue',
+          valuePrefix: '$',
+          valueSuffix: '',
+          decimals: 2,
+          summary: [
+            { label: 'Total', type: 'currency' },
+            { label: 'Average', type: 'currency' },
+            { label: 'Growth', type: 'percentSigned', positive: true }
+          ],
+          points: [
+            { label: 'Mar 14, 2026', shortLabel: '3/14', value: 0 },
+            { label: 'Mar 15, 2026', shortLabel: '3/15', value: 0 },
+            { label: 'Mar 16, 2026', shortLabel: '3/16', value: 0 },
+            { label: 'Mar 17, 2026', shortLabel: '3/17', value: 0 },
+            { label: 'Mar 18, 2026', shortLabel: '3/18', value: 0 },
+            { label: 'Mar 19, 2026', shortLabel: '3/19', value: 0 },
+            { label: 'Mar 20, 2026', shortLabel: '3/20', value: 0 }
+          ]
+        },
+        visitors: {
+          legend: 'Total visitors',
+          seriesLabel: 'Visitors',
+          valuePrefix: '',
+          valueSuffix: '',
+          decimals: 0,
+          summary: [
+            { label: 'Total', type: 'integer' },
+            { label: 'Average', type: 'integer' },
+            { label: 'Growth', type: 'percentSigned', positive: true }
+          ],
+          points: [
+            { label: 'Mar 14, 2026', shortLabel: '3/14', value: 0 },
+            { label: 'Mar 15, 2026', shortLabel: '3/15', value: 0 },
+            { label: 'Mar 16, 2026', shortLabel: '3/16', value: 0 },
+            { label: 'Mar 17, 2026', shortLabel: '3/17', value: 0 },
+            { label: 'Mar 18, 2026', shortLabel: '3/18', value: 0 },
+            { label: 'Mar 19, 2026', shortLabel: '3/19', value: 0 },
+            { label: 'Mar 20, 2026', shortLabel: '3/20', value: 0 }
+          ]
+        },
+        'visit-times': {
+          legend: 'Activity score',
+          seriesLabel: 'Activity',
+          valuePrefix: '',
+          valueSuffix: '',
+          decimals: 0,
+          summary: [
+            { label: 'Peak', type: 'integer' },
+            { label: 'Average', type: 'integer' },
+            { label: 'Growth', type: 'percentSigned', positive: true }
+          ],
+          points: [
+            { label: '12 AM', shortLabel: '12a', value: 0 },
+            { label: '4 AM', shortLabel: '4a', value: 0 },
+            { label: '8 AM', shortLabel: '8a', value: 0 },
+            { label: '12 PM', shortLabel: '12p', value: 0 },
+            { label: '4 PM', shortLabel: '4p', value: 0 },
+            { label: '8 PM', shortLabel: '8p', value: 0 },
+            { label: '11 PM', shortLabel: '11p', value: 0 }
+          ]
+        },
+        customers: {
+          legend: 'New customers',
+          seriesLabel: 'Customers',
+          valuePrefix: '',
+          valueSuffix: '',
+          decimals: 0,
+          summary: [
+            { label: 'Total', type: 'integer' },
+            { label: 'Average', type: 'integer' },
+            { label: 'Growth', type: 'percentSigned', positive: true }
+          ],
+          points: [
+            { label: 'Mar 15, 2026', shortLabel: '3/15', value: 0 },
+            { label: 'Mar 16, 2026', shortLabel: '3/16', value: 0 },
+            { label: 'Mar 17, 2026', shortLabel: '3/17', value: 0 },
+            { label: 'Mar 18, 2026', shortLabel: '3/18', value: 0 },
+            { label: 'Mar 19, 2026', shortLabel: '3/19', value: 0 },
+            { label: 'Mar 20, 2026', shortLabel: '3/20', value: 0 },
+            { label: 'Mar 21, 2026', shortLabel: '3/21', value: 0 }
+          ]
+        }
+      };
+
+      function formatChartValue(config, value) {
+        if (config.valuePrefix === '$') return '$' + value.toFixed(config.decimals ?? 2);
+        if (config.decimals && config.decimals > 0) return value.toFixed(config.decimals);
+        return String(Math.round(value));
+      }
+
+      function computeSummary(config) {
+        const values = config.points.map(point => point.value);
+        const total = values.reduce((sum, item) => sum + item, 0);
+        const average = values.length ? total / values.length : 0;
+        const first = values[0] || 0;
+        const last = values[values.length - 1] || 0;
+        const growth = first === 0 ? (last > 0 ? 100 : 0) : Math.round(((last - first) / first) * 100);
+        return config.summary.map(item => {
+          if (item.type === 'currency') return { ...item, value: '$' + total.toFixed(2) };
+          if (item.type === 'currencyAverage' || item.type === 'currency-average') return { ...item, value: '$' + average.toFixed(2) };
+          if (item.type === 'integer') return { ...item, value: String(Math.round(total)) };
+          if (item.type === 'integerAverage' || item.type === 'integer-average') return { ...item, value: String(Math.round(average)) };
+          return { ...item, value: `${growth >= 0 ? '+' : ''}${growth}%` };
+        }).map((item, index) => {
+          if (item.label === 'Average') {
+            if (config.valuePrefix === '$') item.value = '$' + average.toFixed(2);
+            else item.value = String(Math.round(average));
+          }
+          if (item.label === 'Peak') {
+            item.value = String(Math.max(...values));
+          }
+          return item;
+        });
+      }
+
+      function renderChart(container, config) {
+        const points = config.points;
+        const maxValue = Math.max(...points.map(point => point.value), 1);
+        const minValue = 0;
+        const width = 100;
+        const height = 100;
+        const stepX = points.length > 1 ? width / (points.length - 1) : width;
+        const normalizeY = value => height - (((value - minValue) / (maxValue - minValue || 1)) * (height * .68) + height * .16);
+        const coords = points.map((point, index) => ({
+          ...point,
+          x: stepX * index,
+          y: normalizeY(point.value)
+        }));
+        const renderedCoords = coords;
+        const linePath = coords.map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`).join(' ');
+        const areaPath = `${linePath} L ${coords[coords.length - 1].x} ${height} L ${coords[0].x} ${height} Z`;
+        const summary = computeSummary(config);
+        const gradientId = 'chart-area-gradient-' + config.seriesLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        const bandWidth = points.length > 1 ? stepX : 12;
+
+        container.innerHTML = `
+          <div class="chart-plot">
+            <div class="chart-legend"><span class="chart-legend-dot"></span>${config.legend}</div>
+            <div class="chart-gridline top"></div>
+            <div class="chart-gridline mid"></div>
+            <div class="chart-gridline bottom"></div>
+            <svg class="chart-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="${gradientId}" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#3b82f6" stop-opacity=".55"></stop>
+                  <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"></stop>
+                </linearGradient>
+              </defs>
+              ${renderedCoords.map((point, index) => {
+                const x = index === 0 ? 0 : point.x - bandWidth / 2;
+                const widthValue = index === 0 || index === renderedCoords.length - 1 ? bandWidth / 2 : bandWidth;
+                return `<rect class="chart-hover-band" data-index="${index}" x="${x}" y="0" width="${widthValue}" height="${height}"></rect>`;
+              }).join('')}
+              <path class="chart-area" fill="url(#${gradientId})" d="${areaPath}"></path>
+              <path class="chart-line" d="${linePath}"></path>
+              ${renderedCoords.map((point, index) => `<circle class="chart-point${index === renderedCoords.length - 1 ? ' active' : ''}" data-index="${index}" cx="${point.x}" cy="${point.y}" r="${index === renderedCoords.length - 1 ? 4.5 : 3.5}"></circle>`).join('')}
+              ${renderedCoords.map((point, index) => `<circle class="chart-hit" data-index="${index}" cx="${point.x}" cy="${point.y}" r="12"></circle>`).join('')}
+            </svg>
+            <div class="chart-tooltip"></div>
+            ${renderedCoords.map(point => `<div class="chart-x-label" style="left:calc(20px + (${point.x} / ${width}) * (100% - 40px))">${point.shortLabel}</div>`).join('')}
+          </div>
+          <div class="chart-summary">
+            ${summary.map(item => `<div class="chart-summary-item"><div class="chart-summary-label">${item.label}</div><div class="chart-summary-value${item.positive ? ' positive' : ''}">${item.value}</div></div>`).join('')}
+          </div>
+        `;
+
+        const tooltip = container.querySelector('.chart-tooltip');
+        const pointNodes = Array.from(container.querySelectorAll('.chart-point'));
+        const hitNodes = Array.from(container.querySelectorAll('.chart-hit'));
+        const bandNodes = Array.from(container.querySelectorAll('.chart-hover-band'));
+        const plot = container.querySelector('.chart-plot');
+
+        function showPoint(index) {
+          const point = renderedCoords[index];
+          pointNodes.forEach((node, nodeIndex) => node.classList.toggle('active', nodeIndex === index));
+          tooltip.innerHTML = `
+            <div class="chart-tooltip-date">${point.label}</div>
+            <div class="chart-tooltip-row">
+              <span class="chart-legend-dot" style="width:10px;height:10px;box-shadow:none"></span>
+              <span>${config.seriesLabel}</span>
+              <span class="chart-tooltip-value">${formatChartValue(config, point.value)}${config.valueSuffix}</span>
+            </div>
+          `;
+          const plotRect = plot.getBoundingClientRect();
+          const tooltipWidth = 168;
+          const rawX = 20 + (point.x / width) * (plotRect.width - 40);
+          const x = Math.min(plotRect.width - tooltipWidth / 2 - 8, Math.max(tooltipWidth / 2 + 8, rawX));
+          const y = 54 + (point.y / height) * (plotRect.height - 104);
+          tooltip.style.left = x + 'px';
+          tooltip.style.top = y + 'px';
+          tooltip.classList.add('show');
+        }
+
+        hitNodes.forEach(node => {
+          node.addEventListener('mouseenter', () => showPoint(Number(node.dataset.index)));
+          node.addEventListener('mousemove', () => showPoint(Number(node.dataset.index)));
+        });
+        bandNodes.forEach(node => {
+          node.addEventListener('mouseenter', () => showPoint(Number(node.dataset.index)));
+          node.addEventListener('mousemove', () => showPoint(Number(node.dataset.index)));
+        });
+
+        plot.addEventListener('mouseleave', () => showPoint(renderedCoords.length - 1));
+        showPoint(renderedCoords.length - 1);
+      }
+
+      document.querySelectorAll('.chart-widget[data-chart]').forEach(node => {
+        const config = chartConfigs[node.dataset.chart];
+        if (config) renderChart(node, config);
+      });
+
+      rangeBtn.addEventListener('click', () => {
+        const next = !rangeMenu.classList.contains('show');
+        rangeMenu.classList.toggle('show', next);
+        rangeBtn.classList.toggle('open', next);
+        rangeBtn.setAttribute('aria-expanded', String(next));
+      });
+
+      rangeOptions.forEach(option => {
+        option.addEventListener('click', () => {
+          rangeOptions.forEach(item => item.classList.toggle('active', item === option));
+          rangeLabel.textContent = option.dataset.range;
+          rangeMenu.classList.remove('show');
+          rangeBtn.classList.remove('open');
+          rangeBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      document.addEventListener('click', event => {
+        if (!event.target.closest('.range-shell')) {
+          rangeMenu.classList.remove('show');
+          rangeBtn.classList.remove('open');
+          rangeBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

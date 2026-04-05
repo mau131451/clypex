@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Account Settings — Clypex Dashboard</title>
+  <link rel="icon" href="assets/brand/clypex-icon.png" type="image/png"/>
+  <link rel="stylesheet" href="_styles.css"/>
+  <style>
+    .account-shell { width: 100%; max-width: 1280px; margin: 0 auto; }
+    .account-tabs {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #2b2b2b;
+      margin-bottom: 24px;
+    }
+    .account-tabs::-webkit-scrollbar { display: none; }
+    .account-tab { display: inline-flex; align-items: center; gap: 8px; padding: 12px 0 13px; margin-bottom: -11px; color: #c6cad2; border-bottom: 2px solid transparent; font-size: 13px; text-decoration: none; cursor: pointer; font-family: var(--ui-display-font); letter-spacing: .07em; }
+    .account-tab svg { color: #a9b0ba; }
+    .account-tab.active { color: #5a92ff; border-bottom-color: var(--accent-color); font-weight: 500; }
+    .account-tab.active svg { color: #5a92ff; }
+    .account-panel { display: none; }
+    .account-panel.active { display: block; }
+    .account-grid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(340px, .9fr); gap: 24px; align-items: start; }
+    .billing-grid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(320px, .9fr); gap: 24px; align-items: start; }
+    .stack, .billing-side, .status-list, .quick-actions, .tips-list, .status-meta, .check-list { display: grid; gap: 24px; }
+    .settings-card { background: #171717; border: 1px solid #2b2b2b; border-radius: 8px; padding: 24px; }
+    .card-title { color: #fff; font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .card-sub { color: #aeb6c0; font-size: 14px; line-height: 1.6; margin-bottom: 24px; }
+    .profile-head, .wallet-head, .plan-head, .password-box, .twofa-row, .billing-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .profile-head { justify-content: flex-start; margin-bottom: 26px; }
+    .profile-avatar { width: 80px; height: 80px; min-width: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #3b82f6, #2457d6); color: #fff; font-size: 26px; font-weight: 700; }
+    .profile-name { color: #fff; font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .profile-email { color: #aeb6c0; font-size: 14px; margin-bottom: 8px; }
+    .status-pill { display: inline-flex; align-items: center; gap: 6px; color: #00d08a; font-size: 13px; font-weight: 500; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 22px; }
+    .form-group { margin-bottom: 20px; }
+    .form-group:last-child { margin-bottom: 0; }
+    .form-label { display: block; color: #fff; font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+    .text-input, .secure-input { width: 100%; height: 42px; border-radius: 10px; border: 1px solid #343434; background: #2a2a2a; color: #f3f4f6; padding: 0 14px; outline: none; font-family: 'Inter', sans-serif; font-size: 13px; }
+    .text-input::placeholder, .secure-input::placeholder { color: #8f96a0; }
+    .text-input:focus, .secure-input:focus { border-color: var(--accent-color); }
+    .quick-actions { gap: 12px; }
+    .quick-btn, .full-btn { width: 100%; border-radius: 10px; border: 1px solid #343434; background: transparent; color: #f5f7fb; display: inline-flex; align-items: center; justify-content: center; gap: 10px; font: 600 14px var(--ui-display-font); letter-spacing: .07em; cursor: pointer; }
+    .quick-btn { height: 46px; }
+    .full-btn { height: 38px; font-size: 13px; }
+    .quick-btn:hover, .full-btn:hover { background: rgba(255,255,255,.03); }
+    .quick-btn.danger { background: #e02424; border-color: #e02424; color: #fff; }
+    .quick-btn.danger:hover { background: #c81e1e; border-color: #c81e1e; }
+    .status-list { gap: 16px; }
+    .status-row, .status-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: #fff; font-size: 14px; }
+    .status-row span:first-child { color: #d5dae2; }
+    .status-value { color: #fff; font-weight: 600; text-align: right; }
+    .status-value.success { color: #ecfdf5; }
+    .status-value.warning { color: #fde68a; }
+    .warning-banner { display: flex; align-items: flex-start; gap: 14px; border: 1px solid rgba(194, 101, 18, .78); border-radius: 14px; background: rgba(54, 29, 12, .88); color: #fbbf24; padding: 18px 18px 18px 16px; margin-bottom: 24px; }
+    .warning-banner a { color: #fcd34d; font-weight: 700; }
+    .empty-card { min-height: 384px; display: grid; align-content: center; justify-items: center; text-align: center; border: 1px solid #2b2b2b; border-radius: 8px; background: #171717; padding: 34px 24px; }
+    .empty-card.small { min-height: 236px; }
+    .empty-icon, .mini-icon, .hero-icon, .security-icon, .session-icon { display: flex; align-items: center; justify-content: center; color: #9ca3af; }
+    .empty-icon { width: 78px; height: 78px; margin-bottom: 18px; }
+    .mini-icon, .security-icon, .session-icon { width: 50px; height: 50px; min-width: 50px; border-radius: 12px; background: rgba(59,130,246,.16); color: #64a4ff; }
+    .security-icon, .session-icon { width: 40px; height: 40px; min-width: 40px; background: rgba(59,130,246,.12); color: #66a5ff; }
+    .empty-title { color: #fff; font-size: 17px; font-weight: 700; margin-bottom: 10px; }
+    .empty-sub, .tip-copy, .hero-copy, .password-copy, .security-copy, .session-copy { color: #aeb6c0; font-size: 14px; line-height: 1.55; }
+    .wallet-label, .plan-price { color: #aeb6c0; font-size: 14px; }
+    .wallet-value { color: #fff; font-size: 20px; font-weight: 700; margin-top: 2px; }
+    .plan-name, .password-name, .security-name, .session-name { color: #fff; font-size: 17px; font-weight: 700; }
+    .trial-chip, .badge-muted { display: inline-flex; align-items: center; justify-content: center; height: 22px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .trial-chip { background: rgba(59,130,246,.18); color: #8fc0ff; margin-left: 8px; }
+    .badge-muted { min-width: 76px; height: 28px; background: #2a2a2a; color: #cdd3dc; font-size: 12px; }
+    .divider { height: 1px; background: #2b2b2b; margin: 18px 0; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .billing-info-empty { display: grid; justify-items: center; text-align: center; padding: 48px 12px 22px; }
+    .billing-info-empty .empty-title { font-size: 15px; margin-bottom: 6px; }
+    .billing-info-empty .empty-sub { max-width: 240px; margin-bottom: 16px; }
+    .edit-btn, .pill-btn { height: 34px; padding: 0 14px; border-radius: 10px; border: 1px solid #343434; background: transparent; color: #f3f4f6; font: 600 13px var(--ui-display-font); letter-spacing: .07em; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+    .edit-btn:hover, .pill-btn:hover { background: rgba(255,255,255,.03); }
+    .password-box { margin-top: 10px; border: 1px solid #2f2f2f; border-radius: 12px; padding: 16px; }
+    .password-main, .security-main, .session-main { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .dash-box { border: 1px dashed #343434; border-radius: 12px; padding: 30px 22px; display: grid; justify-items: center; text-align: center; }
+    .score-wrap { display: grid; justify-items: center; text-align: center; }
+    .score-circle { width: 96px; height: 96px; margin-bottom: 12px; }
+    .score-text { fill: #fff; font-size: 15px; font-weight: 700; }
+    .score-sub { color: #d7dbe3; font-size: 14px; margin-bottom: 22px; }
+    .check-list { gap: 14px; width: 100%; }
+    .check-item { display: flex; align-items: center; gap: 12px; color: #fff; font-size: 14px; font-weight: 600; }
+    .tip-card { border: 1px solid #343434; border-radius: 12px; padding: 16px 14px; }
+    .tip-card.blue { border-color: rgba(59,130,246,.8); background: rgba(28,42,84,.42); }
+    .tip-card.green { border-color: rgba(34,197,94,.78); background: rgba(14,51,29,.42); }
+    .tip-card.orange { border-color: rgba(217,119,6,.78); background: rgba(58,34,10,.42); }
+    .tip-title, .hero-title, .requirements-title { color: #fff; font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 120; background: rgba(4,4,4,.72); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 22px; }
+    .modal-backdrop.open { display: flex; }
+    .settings-modal { width: min(100%, 512px); max-height: calc(100vh - 40px); overflow: auto; border-radius: 8px; border: 1px solid #2b2b2b; background: #171717; box-shadow: 0 30px 90px rgba(0,0,0,.45); animation: modalIn .24s cubic-bezier(.22,.8,.28,1); }
+    .modal-header, .modal-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px; }
+    .modal-header { border-bottom: 1px solid #2b2b2b; }
+    .modal-footer { justify-content: flex-end; border-top: 1px solid #2b2b2b; background: rgba(255,255,255,.02); }
+    .modal-title { font-size: 18px; font-weight: 700; color: #f5f7fb; }
+    .modal-close { width: 38px; height: 38px; border: none; border-radius: 10px; background: transparent; color: #eceff4; cursor: pointer; }
+    .modal-close:hover { background: rgba(255,255,255,.05); }
+    .modal-body { padding: 24px; }
+    .modal-hero { display: grid; justify-items: center; text-align: center; gap: 14px; margin-bottom: 24px; }
+    .hero-icon { width: 64px; height: 64px; border-radius: 8px; background: rgba(59,130,246,.14); color: #67a5ff; }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(18px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .input-wrap { position: relative; }
+    .toggle-visibility { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); width: 28px; height: 28px; border: none; border-radius: 8px; background: transparent; color: #9ea4ae; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .toggle-visibility:hover { background: rgba(255,255,255,.04); color: #f5f7fb; }
+    .requirements-box { margin-top: 18px; border: 1px solid #343434; border-radius: 12px; background: rgba(255,255,255,.02); padding: 16px; }
+    .requirements-list { margin: 0; padding-left: 18px; color: #aeb6c0; line-height: 1.7; }
+    .toast { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%) translateY(18px); z-index: 130; min-width: 320px; max-width: calc(100vw - 32px); border-radius: 14px; border: 1px solid rgba(33,201,120,.24); background: rgba(0,56,24,.94); color: #bff6d6; padding: 16px 18px; box-shadow: 0 22px 60px rgba(0,0,0,.38); opacity: 0; pointer-events: none; transition: .22s ease; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.error { border-color: rgba(239,68,68,.3); background: rgba(88,10,10,.94); color: #ffd4d4; }
+    .billing-warning { display: flex; align-items: flex-start; gap: 14px; border: 1px solid rgba(194,101,18,.9); border-radius: 8px; background: rgba(54,29,12,.88); color: #ffbf2f; padding: 18px 16px; margin-bottom: 24px; }
+    .billing-warning-icon { width: 18px; height: 18px; min-width: 18px; margin-top: 2px; }
+    .billing-warning-title { color: #ffbf2f; font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .billing-warning-copy { color: #ffbf2f; font-size: 14px; line-height: 1.55; }
+    .billing-warning-link { display: inline-block; margin-top: 10px; color: #ffd24d; font-size: 14px; font-weight: 700; text-decoration: underline; }
+    .billing-empty-card { min-height: 334px; display: grid; align-content: center; justify-items: center; text-align: center; padding: 40px 24px; }
+    .billing-empty-card .empty-icon { width: 66px; height: 66px; margin-bottom: 16px; }
+    .billing-empty-card.small { min-height: 280px; }
+    .billing-side .settings-card { position: relative; }
+    .wallet-card-icon, .plan-card-icon { width: 50px; height: 50px; min-width: 50px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: rgba(49,86,213,.16); color: #67a5ff; }
+    .wallet-head, .plan-head { margin-bottom: 20px; }
+    .wallet-balance-wrap, .plan-copy-wrap { display: flex; flex-direction: column; justify-content: center; }
+    .wallet-label, .plan-price { color: #aeb6c0; font-size: 14px; }
+    .wallet-value { color: #fff; font-size: 22px; font-weight: 800; margin-top: 2px; }
+    .wallet-actions { position: relative; }
+    .topup-trigger { width: 100%; height: 38px; border-radius: 8px; border: 1px solid #343434; background: transparent; color: #f3f4f6; display: inline-flex; align-items: center; justify-content: center; gap: 10px; font: 600 13px var(--ui-display-font); cursor: pointer; }
+    .topup-trigger:hover { background: rgba(255,255,255,.03); }
+    .topup-menu { position: absolute; left: 0; right: 0; top: calc(100% + 10px); z-index: 25; display: none; border: 1px solid #343434; border-radius: 8px; background: #171717; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.45); animation: modalIn .2s cubic-bezier(.22,.8,.28,1); }
+    .topup-menu.open { display: block; }
+    .topup-menu-head { padding: 14px 16px 10px; border-bottom: 1px solid #2b2b2b; }
+    .topup-menu-title { color: #fff; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .topup-menu-sub { color: #9ca3af; font-size: 12px; line-height: 1.45; }
+    .topup-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px 16px; }
+    .topup-option { min-height: 70px; border: 1px solid #343434; border-radius: 8px; background: #222; color: #fff; padding: 12px; text-align: left; cursor: pointer; transition: .18s ease; }
+    .topup-option:hover { border-color: #4a4a4a; background: #272727; }
+    .topup-option strong { display: block; font-size: 18px; margin-bottom: 4px; }
+    .topup-option span { display: block; color: #aeb6c0; font-size: 12px; }
+    .topup-custom { padding: 0 16px 16px; }
+    .topup-custom .text-input { height: 40px; border-radius: 8px; }
+    .topup-menu-foot { padding: 0 16px 16px; }
+    .topup-note { color: #7f8792; font-size: 12px; line-height: 1.45; }
+    .plan-summary-line { display: flex; align-items: center; gap: 10px; color: #d2d7de; font-size: 14px; }
+    .plan-summary-line strong { color: #fff; font-weight: 700; }
+    .plan-summary-line svg { min-width: 14px; }
+    .plan-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; }
+    .billing-info-card { min-height: 348px; display: flex; flex-direction: column; }
+    .billing-info-content { flex: 1; display: grid; }
+    .billing-info-empty { display: grid; justify-items: center; align-content: center; text-align: center; padding: 34px 12px 0; }
+    .billing-info-filled { display: none; gap: 18px; align-content: start; padding-top: 18px; }
+    .billing-info-card.has-details .billing-info-empty { display: none; }
+    .billing-info-card.has-details .billing-info-filled { display: grid; }
+    .billing-info-card.has-details .billing-warning-link { display: none; }
+    .billing-info-label { color: #8f96a0; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+    .billing-info-value { color: #fff; font-size: 15px; font-weight: 600; line-height: 1.55; }
+    .billing-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; }
+    .billing-info-block { display: grid; gap: 4px; }
+    .billing-info-address { padding-top: 4px; border-top: 1px solid #2b2b2b; }
+    .billing-modal { width: min(100%, 672px); max-height: calc(100vh - 40px); overflow: auto; border-radius: 8px; border: 1px solid #2b2b2b; background: #171717; box-shadow: 0 30px 90px rgba(0,0,0,.45); animation: modalIn .24s cubic-bezier(.22,.8,.28,1); }
+    .billing-modal .modal-header { padding: 26px 22px; }
+    .billing-modal .modal-body { padding: 24px 22px 0; }
+    .billing-modal .modal-footer { padding: 22px; background: rgba(255,255,255,.03); }
+    .billing-form-grid { display: grid; gap: 18px; }
+    .billing-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .billing-form-row.compact { grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    .billing-modal .text-input, .billing-modal .secure-input, .billing-select { width: 100%; height: 38px; border-radius: 8px; border: 1px solid #343434; background: #2a2a2a; color: #f3f4f6; padding: 0 14px; outline: none; font-family: 'Inter', sans-serif; font-size: 13px; }
+    .billing-select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, #9ea4ae 50%), linear-gradient(135deg, #9ea4ae 50%, transparent 50%); background-position: calc(100% - 20px) calc(50% - 3px), calc(100% - 14px) calc(50% - 3px); background-size: 6px 6px, 6px 6px; background-repeat: no-repeat; padding-right: 38px; }
+    .search-select { position: relative; }
+    .search-select-trigger { width: 100%; height: 38px; border-radius: 8px; border: 1px solid #343434; background: #2a2a2a; color: #f3f4f6; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 12px; cursor: pointer; font: 500 13px 'Inter', sans-serif; }
+    .search-select-trigger.open { border-color: var(--accent-color); }
+    .search-select-trigger-value { color: #f3f4f6; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .search-select-trigger.placeholder .search-select-trigger-value { color: #9098a3; }
+    .search-select-menu { position: absolute; left: 0; right: 0; top: calc(100% + 6px); border: 1px solid #343434; border-radius: 8px; background: #171717; box-shadow: 0 24px 60px rgba(0,0,0,.4); padding: 10px; z-index: 60; display: none; }
+    .search-select-menu.open { display: block; }
+    .search-select-head { position: relative; }
+    .search-select-head svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #8f97a4; pointer-events: none; }
+    .search-select-input { width: 100%; height: 40px; padding: 0 12px 0 40px; border-radius: 8px; border: 1px solid var(--accent-color); background: #151515; color: #fff; outline: none; font: 500 13px 'Inter', sans-serif; }
+    .search-select-input::placeholder { color: #8f97a4; }
+    .search-select-list { margin-top: 8px; max-height: 230px; overflow: auto; padding-right: 4px; }
+    .search-select-option { width: 100%; padding: 10px 2px; border: none; background: none; color: #fff; text-align: left; cursor: pointer; border-radius: 8px; font: 600 13px var(--ui-display-font); }
+    .search-select-option:hover, .search-select-option.active { background: rgba(255,255,255,.03); }
+    .billing-section-divider { height: 1px; background: #2b2b2b; margin: 4px 0; }
+    .billing-section-title { color: #fff; font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .billing-required { color: #ff7777; }
+    .plan-modal { width: min(100%, 1280px); max-height: calc(100vh - 40px); overflow: auto; border-radius: 8px; border: 1px solid #2b2b2b; background: #171717; box-shadow: 0 30px 90px rgba(0,0,0,.45); animation: modalIn .24s cubic-bezier(.22,.8,.28,1); }
+    .plan-modal .modal-header { padding: 24px 26px; position: sticky; top: 0; z-index: 2; background: #171717; }
+    .plan-modal .modal-body { padding: 0; }
+    .plan-modal-scroll { padding: 22px 22px 0; }
+    .plan-hero { text-align: center; padding: 22px 16px 18px; }
+    .plan-hero-title { color: #e7e7e7; font-size: 22px; font-weight: 800; margin-bottom: 10px; }
+    .plan-hero-copy { color: #aeb6c0; font-size: 14px; line-height: 1.6; margin-bottom: 16px; }
+    .plan-countdown { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 16px; border-radius: 999px; background: rgba(49,86,213,.16); color: #8fc0ff; font-size: 13px; font-weight: 700; }
+    .plan-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+    .plan-tier { position: relative; border: 1px solid #2f2f2f; border-radius: 8px; background: #171717; overflow: hidden; }
+    .plan-tier.current { border-color: #3156d5; box-shadow: inset 0 0 0 2px #3156d5; }
+    .plan-tier-header { min-height: 162px; padding: 26px 24px 22px; display: flex; flex-direction: column; justify-content: space-between; }
+    .plan-tier.basic .plan-tier-header { background: #1a2238; }
+    .plan-tier.full .plan-tier-header { background: #1b2337; }
+    .plan-tier.enterprise .plan-tier-header { background: #2c1939; }
+    .plan-tier-badge, .plan-tier-popular { position: absolute; top: 10px; display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .plan-tier-badge { left: 16px; background: rgba(16,185,129,.12); color: #34d399; border: 1px solid rgba(16,185,129,.3); }
+    .plan-tier-popular { right: 0; border-radius: 0 0 0 8px; background: #3365f0; color: #fff; }
+    .plan-tier-icon { width: 46px; height: 46px; border-radius: 999px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+    .plan-tier.basic .plan-tier-icon { background: rgba(49,86,213,.18); color: #6ea5ff; }
+    .plan-tier.full .plan-tier-icon { background: rgba(49,86,213,.18); color: #7fb2ff; }
+    .plan-tier.enterprise .plan-tier-icon { background: rgba(147,51,234,.2); color: #c084fc; }
+    .plan-tier-topline { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .plan-tier-name { color: #fff; font-size: 17px; font-weight: 800; }
+    .plan-tier-copy { color: #7fb2ff; font-size: 14px; }
+    .plan-tier.enterprise .plan-tier-copy { color: #c084fc; }
+    .plan-tier-pricewrap { text-align: right; color: #fff; }
+    .plan-tier-old { display: block; color: #6b7280; font-size: 14px; text-decoration: line-through; margin-bottom: 4px; }
+    .plan-tier-price { font-size: 20px; font-weight: 800; }
+    .plan-tier-price small { color: #aeb6c0; font-size: 14px; font-weight: 600; }
+    .plan-tier-body { padding: 24px; }
+    .plan-feature-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+    .plan-feature-chip { min-height: 66px; border: 1px solid #343434; border-radius: 8px; background: #262626; padding: 12px 14px; }
+    .plan-feature-chip span { display: block; color: #9ea4ae; font-size: 12px; margin-bottom: 6px; }
+    .plan-feature-chip strong { color: #fff; font-size: 15px; }
+    .plan-list-title { color: #fff; font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+    .plan-list { display: grid; gap: 10px; margin-bottom: 18px; }
+    .plan-list-item { display: flex; align-items: flex-start; gap: 10px; color: #d6d6d6; font-size: 14px; line-height: 1.5; }
+    .plan-list-item.minus { color: #a0a0a0; }
+    .plan-tier-action { width: 100%; height: 42px; border-radius: 8px; border: 1px solid #343434; background: transparent; color: #f3f4f6; font: 700 13px var(--ui-display-font); cursor: pointer; }
+    .plan-tier.current .plan-tier-action { border-color: #343434; background: transparent; color: #d6d6d6; }
+    .plan-tier-action.primary { background: #3365f0; border-color: #3365f0; }
+    .service-banner { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 22px; border: 1px solid #2f2f2f; border-radius: 8px; padding: 22px 24px; background: #171717; }
+    .service-banner-main { display: flex; align-items: center; gap: 14px; }
+    .service-banner-icon { width: 40px; height: 40px; min-width: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: rgba(49,86,213,.16); color: #67a5ff; }
+    .service-banner-title { color: #fff; font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+    .service-banner-copy { color: #aeb6c0; font-size: 14px; line-height: 1.5; }
+    .service-banner-meta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; color: #d8d8d8; font-size: 13px; }
+    .service-banner-price { text-align: right; color: #fff; font-size: 16px; font-weight: 800; }
+    .service-banner-price small { display: block; color: #9ea4ae; font-size: 13px; font-weight: 500; margin-top: 4px; }
+    .service-banner-action { min-width: 194px; height: 36px; border-radius: 8px; border: 1px solid #3365f0; background: #3365f0; color: #fff; font: 700 13px var(--ui-display-font); cursor: pointer; }
+    .comparison-card { margin-top: 32px; border: 1px solid #2f2f2f; border-radius: 8px; padding: 28px 24px; }
+    .comparison-title, .faq-title { color: #fff; font-size: 18px; font-weight: 800; margin-bottom: 22px; }
+    .comparison-table { width: 100%; border-collapse: collapse; }
+    .comparison-table th, .comparison-table td { padding: 16px 14px; border-bottom: 1px solid #2a2a2a; text-align: center; color: #d8d8d8; }
+    .comparison-table th:first-child, .comparison-table td:first-child { text-align: left; padding-left: 0; }
+    .comparison-table th { color: #8f96a0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+    .comparison-table tr:last-child td { border-bottom: none; }
+    .comparison-feature { display: flex; align-items: center; gap: 10px; color: #dcdcdc; font-size: 14px; font-weight: 600; }
+    .comparison-feature svg { color: #50545b; }
+    .comparison-check { color: #00d08a; font-size: 24px; line-height: 1; }
+    .comparison-cross { color: #9ca3af; font-size: 24px; line-height: 1; }
+    .faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 36px; padding-bottom: 28px; }
+    .faq-card { border: 1px solid #2f2f2f; border-radius: 8px; padding: 18px 16px; background: #171717; }
+    .faq-card-title { color: #f3f4f6; font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+    .faq-card-copy { color: #aeb6c0; font-size: 14px; line-height: 1.55; }
+    .plan-modal-footer { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 24px; border-top: 1px solid #2b2b2b; background: #202020; }
+    .plan-modal-footer-copy { color: #aeb6c0; font-size: 14px; }
+    .plan-modal-footer-copy a { color: #63a6ff; text-decoration: none; }
+    .plan-modal-footer-copy a:hover { text-decoration: underline; }
+    @media (max-width: 1100px) {
+      .account-grid, .billing-grid { grid-template-columns: 1fr; }
+      .plan-grid, .faq-grid { grid-template-columns: 1fr; }
+      .service-banner { flex-direction: column; align-items: stretch; }
+      .service-banner-price { text-align: left; }
+    }
+    @media (max-width: 760px) {
+      .form-grid, .btn-row, .modal-footer { grid-template-columns: 1fr; flex-direction: column; align-items: stretch; }
+      .profile-head, .password-box, .twofa-row, .billing-card-head { flex-direction: column; align-items: stretch; }
+      .quick-btn, .modal-footer .btn-act, .modal-footer .btn-primary { width: 100%; justify-content: center; }
+      .account-tabs { gap: 18px; }
+      .billing-form-row, .billing-form-row.compact, .plan-actions, .billing-info-grid, .topup-options { grid-template-columns: 1fr; }
+      .plan-modal-footer { flex-direction: column; align-items: stretch; }
+    }
+    :root[data-theme="light"] .account-tabs {
+      border-bottom-color: #d9e0ea;
+    }
+    :root[data-theme="light"] .account-tab {
+      color: #344054;
+    }
+    :root[data-theme="light"] .account-tab svg {
+      color: currentColor;
+    }
+    :root[data-theme="light"] .account-tab.active {
+      color: #175cd3;
+      border-bottom-color: #175cd3;
+    }
+    :root[data-theme="light"] .settings-card,
+    :root[data-theme="light"] .empty-card,
+    :root[data-theme="light"] .faq-card,
+    :root[data-theme="light"] .comparison-card,
+    :root[data-theme="light"] .service-banner,
+    :root[data-theme="light"] .plan-tier {
+      background: #ffffff;
+      border-color: #e4e7ec;
+      box-shadow: 0 8px 24px rgba(16,24,40,.04), 0 1px 4px rgba(16,24,40,.03);
+    }
+    :root[data-theme="light"] .card-title,
+    :root[data-theme="light"] .profile-name,
+    :root[data-theme="light"] .empty-title,
+    :root[data-theme="light"] .plan-name,
+    :root[data-theme="light"] .password-name,
+    :root[data-theme="light"] .security-name,
+    :root[data-theme="light"] .session-name,
+    :root[data-theme="light"] .billing-section-title,
+    :root[data-theme="light"] .billing-info-value,
+    :root[data-theme="light"] .topup-menu-title,
+    :root[data-theme="light"] .plan-hero-title,
+    :root[data-theme="light"] .comparison-title,
+    :root[data-theme="light"] .faq-title,
+    :root[data-theme="light"] .faq-card-title,
+    :root[data-theme="light"] .service-banner-title,
+    :root[data-theme="light"] .modal-title {
+      color: #101828;
+    }
+    :root[data-theme="light"] .card-sub,
+    :root[data-theme="light"] .profile-email,
+    :root[data-theme="light"] .empty-sub,
+    :root[data-theme="light"] .tip-copy,
+    :root[data-theme="light"] .hero-copy,
+    :root[data-theme="light"] .password-copy,
+    :root[data-theme="light"] .security-copy,
+    :root[data-theme="light"] .session-copy,
+    :root[data-theme="light"] .wallet-label,
+    :root[data-theme="light"] .plan-price,
+    :root[data-theme="light"] .billing-info-label,
+    :root[data-theme="light"] .topup-menu-sub,
+    :root[data-theme="light"] .topup-note,
+    :root[data-theme="light"] .plan-hero-copy,
+    :root[data-theme="light"] .service-banner-copy,
+    :root[data-theme="light"] .faq-card-copy {
+      color: #667085;
+    }
+    :root[data-theme="light"] .wallet-value,
+    :root[data-theme="light"] .status-row,
+    :root[data-theme="light"] .status-value,
+    :root[data-theme="light"] .plan-summary-line span,
+    :root[data-theme="light"] .plan-summary-line strong,
+    :root[data-theme="light"] .service-banner-price,
+    :root[data-theme="light"] .comparison-feature,
+    :root[data-theme="light"] .comparison-table td,
+    :root[data-theme="light"] .form-label {
+      color: #101828;
+    }
+    :root[data-theme="light"] .wallet-value,
+    :root[data-theme="light"] .plan-name,
+    :root[data-theme="light"] .card-title,
+    :root[data-theme="light"] .empty-title,
+    :root[data-theme="light"] .billing-info-value,
+    :root[data-theme="light"] .profile-name,
+    :root[data-theme="light"] .form-label,
+    :root[data-theme="light"] .topup-menu-title,
+    :root[data-theme="light"] .billing-section-title {
+      font-weight: 500;
+    }
+    :root[data-theme="light"] .trial-chip,
+    :root[data-theme="light"] .wallet-label,
+    :root[data-theme="light"] .plan-price,
+    :root[data-theme="light"] .billing-info-label,
+    :root[data-theme="light"] .empty-sub,
+    :root[data-theme="light"] .billing-info-copy {
+      color: #667085;
+    }
+    :root[data-theme="light"] .empty-icon,
+    :root[data-theme="light"] .mini-icon,
+    :root[data-theme="light"] .security-icon,
+    :root[data-theme="light"] .session-icon {
+      background: #eef4ff;
+      color: #98a2b3;
+    }
+    :root[data-theme="light"] .empty-icon svg,
+    :root[data-theme="light"] .mini-icon svg,
+    :root[data-theme="light"] .security-icon svg,
+    :root[data-theme="light"] .session-icon svg {
+      color: #98a2b3;
+      stroke: currentColor;
+    }
+    :root[data-theme="light"] .divider,
+    :root[data-theme="light"] .billing-info-address,
+    :root[data-theme="light"] .billing-section-divider,
+    :root[data-theme="light"] .modal-header,
+    :root[data-theme="light"] .modal-footer,
+    :root[data-theme="light"] .topup-menu-head,
+    :root[data-theme="light"] .plan-modal-footer {
+      border-color: #e4e7ec;
+    }
+    :root[data-theme="light"] .text-input,
+    :root[data-theme="light"] .secure-input,
+    :root[data-theme="light"] .billing-select,
+    :root[data-theme="light"] .search-select-trigger,
+    :root[data-theme="light"] .search-select-input,
+    :root[data-theme="light"] .topup-option {
+      background: #ffffff;
+      border-color: #d0d5dd;
+      color: #101828;
+    }
+    :root[data-theme="light"] .search-select-trigger-value,
+    :root[data-theme="light"] .search-select-option {
+      color: #101828;
+    }
+    :root[data-theme="light"] .search-select-trigger.placeholder .search-select-trigger-value,
+    :root[data-theme="light"] .search-select-input::placeholder,
+    :root[data-theme="light"] .text-input::placeholder,
+    :root[data-theme="light"] .secure-input::placeholder {
+      color: #98a2b3;
+    }
+    :root[data-theme="light"] .search-select-menu,
+    :root[data-theme="light"] .topup-menu {
+      background: #ffffff;
+      border-color: #e4e7ec;
+      box-shadow: 0 18px 44px rgba(16,24,40,.12);
+    }
+    :root[data-theme="light"] .search-select-option:hover,
+    :root[data-theme="light"] .search-select-option.active,
+    :root[data-theme="light"] .topup-option:hover {
+      background: #f8fafc;
+    }
+    :root[data-theme="light"] .warning-banner,
+    :root[data-theme="light"] .billing-warning {
+      background: #fffaeb;
+      border-color: #f7b955;
+      color: #b54708;
+    }
+    :root[data-theme="light"] .billing-warning-title,
+    :root[data-theme="light"] .billing-warning-copy,
+    :root[data-theme="light"] .billing-warning-link {
+      color: #b54708;
+    }
+    :root[data-theme="light"] .modal-backdrop {
+      background: rgba(15,23,42,.22);
+      backdrop-filter: blur(8px);
+    }
+    :root[data-theme="light"] .settings-modal,
+    :root[data-theme="light"] .billing-modal,
+    :root[data-theme="light"] .plan-modal {
+      background: #ffffff;
+      border-color: #e4e7ec;
+      box-shadow: 0 24px 60px rgba(16,24,40,.18);
+    }
+    :root[data-theme="light"] .modal-footer,
+    :root[data-theme="light"] .billing-modal .modal-footer,
+    :root[data-theme="light"] .plan-modal-footer {
+      background: #f8fafc;
+    }
+    :root[data-theme="light"] .plan-modal .modal-header {
+      background: #ffffff;
+    }
+    :root[data-theme="light"] .comparison-table th {
+      color: #667085;
+    }
+    :root[data-theme="light"] .quick-btn,
+    :root[data-theme="light"] .full-btn,
+    :root[data-theme="light"] .edit-btn,
+    :root[data-theme="light"] .pill-btn,
+    :root[data-theme="light"] .topup-trigger,
+    :root[data-theme="light"] .plan-tier-action,
+    :root[data-theme="light"] .service-banner-action {
+      background: #ffffff;
+      border-color: #d0d5dd;
+      color: #101828;
+    }
+    :root[data-theme="light"] .quick-btn:hover,
+    :root[data-theme="light"] .full-btn:hover,
+    :root[data-theme="light"] .edit-btn:hover,
+    :root[data-theme="light"] .pill-btn:hover,
+    :root[data-theme="light"] .topup-trigger:hover,
+    :root[data-theme="light"] .plan-tier-action:hover,
+    :root[data-theme="light"] .service-banner-action:hover {
+      background: #f8fafc;
+      border-color: #bcc5d1;
+    }
+    :root[data-theme="light"] .quick-btn.danger {
+      background: linear-gradient(180deg, #f97066 0%, #ef4444 100%);
+      border-color: #ef4444;
+      color: #ffffff;
+    }
+    :root[data-theme="light"] .plan-tier.current .plan-tier-action {
+      background: #f8fafc;
+      border-color: #d0d5dd;
+      color: #667085;
+    }
+    :root[data-theme="light"] .plan-tier-action.primary,
+    :root[data-theme="light"] .service-banner-action {
+      background: linear-gradient(180deg, #4f8dff 0%, #2f67ea 100%);
+      border-color: rgba(59,130,246,.12);
+      color: #ffffff;
+    }
+    :root[data-theme="light"] .modal-close,
+    :root[data-theme="light"] .toggle-visibility {
+      background: #ffffff;
+      border: 1px solid #d0d5dd;
+      color: #667085;
+    }
+    :root[data-theme="light"] .modal-close:hover,
+    :root[data-theme="light"] .toggle-visibility:hover {
+      background: #f8fafc;
+      color: #101828;
+    }
+  </style>
+</head>
+<body>
+  <div class="dash-wrap">
+<div id="sidebar"></div>
+<script>
+  (function () {
+    try {
+      var mount = document.getElementById('sidebar');
+        var cached = sessionStorage.getItem('clypex_sidebar_markup_v2');
+      if (mount && cached) mount.innerHTML = cached;
+    } catch (error) {}
+  })();
+</script>
+    <div class="main">
+      <div class="page-content">
+        <section class="account-shell">
+          <div class="pg-hdr">
+            <div>
+              <div class="pg-title">Account Settings</div>
+              <div class="pg-sub">Manage your account preferences and security settings.</div>
+            </div>
+          </div>
+
+          <div class="account-tabs">
+<a class="account-tab" data-tab-link="profile" href="account-settings?tab=profile"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="4.2" r="2.2" stroke="currentColor" stroke-width="1.2"/><path d="M2.2 12c0-2.1 2.1-3.9 4.8-3.9 2.6 0 4.8 1.8 4.8 3.9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Profile</a>
+<a class="account-tab" data-tab-link="security" href="account-settings?tab=security"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1.6 2.7 3.4v2.9c0 2.4 1.6 4.2 4.3 5.3 2.7-1.1 4.3-2.9 4.3-5.3V3.4L7 1.6Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>Security</a>
+<a class="account-tab" href="payments"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1.5" y="3" width="11" height="8" rx="1.6" stroke="currentColor" stroke-width="1.2"/><path d="M1.5 5.8h11" stroke="currentColor" stroke-width="1.2"/></svg>Payment Methods</a>
+<a class="account-tab" data-tab-link="billing" href="account-settings?tab=billing"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="2" y="2.5" width="10" height="9" rx="1.4" stroke="currentColor" stroke-width="1.2"/><path d="M4.4 2.5V1.4M9.6 2.5V1.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Billing</a>
+<a class="account-tab" href="teams"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="4.8" cy="4.4" r="1.8" stroke="currentColor" stroke-width="1.2"/><circle cx="9.6" cy="4.4" r="1.8" stroke="currentColor" stroke-width="1.2"/><path d="M2 11.5c0-1.9 1.5-3.3 3.5-3.3s3.5 1.4 3.5 3.3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M10.6 8.4c1 .3 1.9 1.2 1.9 3.1" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Teams</a>
+<a class="account-tab" href="api-keys"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M4 4L1.8 7 4 10M10 4 12.2 7 10 10M8 2 6 12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>API &amp; Integrations</a>
+          </div>
+
+          <div id="profile-panel" class="account-panel active">
+            <div class="account-grid">
+              <div class="settings-card">
+                <div class="card-title">Profile Information</div>
+                <div class="card-sub">View and update your personal details.</div>
+                <div class="profile-head">
+                  <div id="profile-avatar" class="profile-avatar">V</div>
+                  <div>
+                    <div id="profile-name" class="profile-name">User</div>
+                    <div id="profile-email-text" class="profile-email">user@example.com</div>
+                    <div class="status-pill">
+                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.2" stroke="currentColor" stroke-width="1.2"/><path d="M4.4 7.2 6.2 9l3.5-4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      Verified
+                    </div>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="profile-first-name">First Name</label>
+                    <input id="profile-first-name" class="text-input" type="text" placeholder="First name"/>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="profile-last-name">Last Name</label>
+                    <input id="profile-last-name" class="text-input" type="text" placeholder="Last name"/>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="profile-email">Email</label>
+                  <input id="profile-email" class="text-input" type="email" placeholder="Email address"/>
+                </div>
+              </div>
+
+              <div class="stack">
+                <div class="settings-card">
+                  <div class="card-title">Quick Actions</div>
+                  <div class="quick-actions">
+                    <button id="open-email-modal-btn" class="quick-btn" type="button"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1.7" y="3" width="11.6" height="9" rx="1.6" stroke="currentColor" stroke-width="1.2"/><path d="M2.4 4l5.1 4 5.1-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Change Email</button>
+                    <button id="open-password-modal-btn" class="quick-btn" type="button"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M6.5 9.5 9.8 6.2M4.7 7.4 3.2 8.9a2.3 2.3 0 0 0 3.3 3.3L8 10.7M10.3 7.6l1.5-1.5a2.3 2.3 0 0 0-3.3-3.3L7 4.3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Change Password</button>
+                    <button id="security-tab-btn" class="quick-btn" type="button"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 1.7 3 3.6v3c0 2.5 1.7 4.3 4.5 5.5 2.8-1.2 4.5-3 4.5-5.5v-3L7.5 1.7Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>Security Settings</button>
+                    <button id="export-data-btn" class="quick-btn" type="button"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 2.5v6M5.2 6.2 7.5 8.5l2.3-2.3M2.5 10.5v1a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Export Data</button>
+                    <button id="delete-account-btn" class="quick-btn danger" type="button"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M3.5 4.2h8M6 2.5h3M5 4.2v7.3m5-7.3v7.3M4.2 4.2l.5 7a1 1 0 0 0 1 .9h3.6a1 1 0 0 0 1-.9l.5-7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Delete Account</button>
+                  </div>
+                </div>
+
+                <div class="settings-card">
+                  <div class="card-title">Account Status</div>
+                  <div class="status-list">
+                    <div class="status-row"><span>Member since</span><span id="member-since" class="status-value">Mar 19, 2026</span></div>
+                    <div class="status-row"><span>Last login</span><span class="status-value">Just now</span></div>
+                    <div class="status-row"><span>Email status</span><span class="status-value success">Verified</span></div>
+                    <div class="status-row"><span>2FA status</span><span id="twofa-status-text" class="status-value warning">Disabled</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="security-panel" class="account-panel">
+            <div class="account-grid">
+              <div class="stack">
+                <div class="settings-card">
+                  <div class="card-title">Password</div>
+                  <div class="password-box">
+                    <div class="password-main">
+                      <div class="security-icon">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M8 13l4.6-4.6M5.8 10.9 3.7 13a2.7 2.7 0 0 0 3.8 3.8l2.1-2.1M14.2 9.1l2.1-2.1a2.7 2.7 0 1 0-3.8-3.8L10.4 5.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                      </div>
+                      <div>
+                        <div class="password-name">Password</div>
+                        <div class="password-copy">Last changed 2 days ago</div>
+                      </div>
+                    </div>
+                    <button class="pill-btn" type="button" data-open-modal="password-modal">Change</button>
+                  </div>
+                </div>
+
+                <div class="settings-card">
+                  <div class="card-title">Two-Factor Authentication</div>
+                  <div class="card-sub">Add an extra layer of security when signing in to your account</div>
+                  <div class="twofa-row">
+                    <div class="security-main">
+                      <div class="security-icon">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2.2 4.3 4.6v3.8c0 3.1 2.1 5.4 5.7 6.8 3.6-1.4 5.7-3.7 5.7-6.8V4.6L10 2.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                      </div>
+                      <div>
+                        <div class="security-name">Authenticator App</div>
+                        <div class="security-copy">Use an app like Google Authenticator or Authy</div>
+                        <button id="setup-auth-btn" class="btn-primary" type="button" style="margin-top:14px">Set up authenticator</button>
+                      </div>
+                    </div>
+                    <div class="badge-muted">Not set up</div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="twofa-row" style="margin-bottom:0">
+                    <div style="width:100%">
+                      <div class="security-main" style="margin-bottom:14px">
+                        <div class="security-icon">
+                          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2.6c2.4 0 4.4 2 4.4 4.4 0 2.5-1.9 4.4-4.4 4.4S5.6 9.5 5.6 7c0-2.4 2-4.4 4.4-4.4ZM10 11.4v6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M7 17.2h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                        </div>
+                        <div>
+                          <div class="security-name">Security Keys</div>
+                          <div class="security-copy">Use fingerprint, face, or device PIN</div>
+                        </div>
+                      </div>
+                      <div class="dash-box">
+                        <div class="empty-icon" style="width:64px;height:64px;margin-bottom:12px">
+                          <svg width="44" height="44" viewBox="0 0 44 44" fill="none"><path d="M22 7c7.4 0 13.4 6 13.4 13.4 0 6.4-4.5 11.7-10.5 13v-5.2a4.8 4.8 0 0 0 3.1-4.5 4.9 4.9 0 0 0-9.8 0v10c-5.5-1.7-9.6-6.8-9.6-12.8C8.6 13 14.6 7 22 7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                        <div class="empty-title" style="font-size:15px">No security keys registered yet</div>
+                        <button id="add-security-key-btn" class="full-btn" type="button" style="max-width:164px;margin-top:16px"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Add Security Key</button>
+                      </div>
+                    </div>
+                    <div class="badge-muted">Not set up</div>
+                  </div>
+                </div>
+
+                <div class="settings-card">
+                  <div class="card-title">Active Sessions</div>
+                  <div class="password-box" style="margin-top:18px">
+                    <div class="session-main">
+                      <div class="session-icon">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3.2" y="3.5" width="13.6" height="9.8" rx="1.6" stroke="currentColor" stroke-width="1.4"/><path d="M7.5 16.5h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                      </div>
+                      <div>
+                        <div class="session-name">Chrome on Windows</div>
+                        <div class="session-copy">151.202.34.44 - 1d ago</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stack">
+                <div class="settings-card">
+                  <div class="card-title">Security Score</div>
+                  <div class="score-wrap">
+                    <svg class="score-circle" viewBox="0 0 120 120" fill="none">
+                      <circle cx="60" cy="60" r="44" stroke="#2d2d2d" stroke-width="7"/>
+                      <path d="M16 60a44 44 0 0 1 88 0" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/>
+                      <text x="60" y="66" text-anchor="middle" class="score-text">50%</text>
+                    </svg>
+                    <div class="score-sub">Fair security level</div>
+                    <div class="check-list">
+                      <div class="check-item"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="#10b981" stroke-width="1.2"/><path d="M4.8 8.1 7 10.3l4.2-4.6" stroke="#10b981" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Strong password</div>
+                      <div class="check-item"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="#10b981" stroke-width="1.2"/><path d="M4.8 8.1 7 10.3l4.2-4.6" stroke="#10b981" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Email verified</div>
+                      <div class="check-item"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="#ef4444" stroke-width="1.2"/><path d="M5.5 5.5 10.5 10.5M10.5 5.5l-5 5" stroke="#ef4444" stroke-width="1.3" stroke-linecap="round"/></svg>Two-factor authentication</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="settings-card">
+                  <div class="card-title">Security Tips</div>
+                  <div class="tips-list">
+                    <div class="tip-card blue"><div class="tip-title">Enable 2FA</div><div class="tip-copy">Add an extra layer of security to your account.</div></div>
+                    <div class="tip-card green"><div class="tip-title">Regular Reviews</div><div class="tip-copy">Check your active sessions regularly.</div></div>
+                    <div class="tip-card orange"><div class="tip-title">Strong Passwords</div><div class="tip-copy">Use unique passwords for all accounts.</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="billing-panel" class="account-panel">
+            <div id="billing-warning-banner" class="billing-warning">
+              <svg class="billing-warning-icon" viewBox="0 0 18 18" fill="none"><path d="M9 2.2 16 14.8H2L9 2.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 6.2v4.1M9 12.8h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              <div>
+                <div class="billing-warning-title">Billing Information Required</div>
+                <div class="billing-warning-copy">Add your billing information so invoices and account details stay accurate during beta.</div>
+                <a href="#" id="add-billing-details-link" class="billing-warning-link">Add Billing Details</a>
+              </div>
+            </div>
+            <div class="billing-grid">
+              <div class="stack">
+                <div class="settings-card">
+                  <div class="card-title">Recent Transactions</div>
+                  <div class="card-sub">Your wallet activity and payment history.</div>
+                  <div class="empty-card billing-empty-card">
+                    <div class="empty-icon"><svg width="50" height="50" viewBox="0 0 50 50" fill="none"><rect x="7" y="13" width="36" height="24" rx="6" stroke="currentColor" stroke-width="2.4"/><path d="M7 21h36M15 29h10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+                    <div class="empty-title">No transactions yet</div>
+                    <div class="empty-sub">Transactions will appear here once billing and payments are fully enabled.</div>
+                  </div>
+                </div>
+                <div class="settings-card">
+                  <div class="card-title">Invoices</div>
+                  <div class="empty-card billing-empty-card small">
+                    <div class="empty-icon"><svg width="48" height="48" viewBox="0 0 48 48" fill="none"><path d="M16 8h16l6 6v22a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M32 8v8h8" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 22h12M18 28h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+                    <div class="empty-title">No invoices</div>
+                    <div class="empty-sub">When you pay for something on Clypex, invoices will appear here which you can view and export for tax purposes.</div>
+                  </div>
+                </div>
+              </div>
+              <div class="billing-side">
+                <div class="settings-card">
+                  <div class="card-title">Wallet Balance</div>
+                  <div class="wallet-head">
+                    <div class="wallet-card-icon"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><rect x="4" y="7" width="18" height="12" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M17 13h.01M7 10h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+                    <div class="wallet-balance-wrap"><div class="wallet-label">Available Balance</div><div class="wallet-value">$0.00</div></div>
+                  </div>
+                  <div class="wallet-actions"><div class="empty-sub">Wallet top-ups are disabled until the real payment flow is connected.</div></div>
+                </div>
+                <div class="settings-card">
+                  <div class="card-title">Current Plan</div>
+                  <div class="plan-head">
+                    <div class="plan-card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3.2 14.7 8.7l6 .9-4.3 4.2 1 5.9L12 16.7 6.6 19.7l1-5.9L3.3 9.6l6-.9L12 3.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div>
+                    <div class="plan-copy-wrap"><div class="plan-name">Full <span class="trial-chip">Trial</span></div><div class="plan-price">$99.99/mo</div></div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="status-meta">
+                    <div class="plan-summary-line"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.2" stroke="#3b82f6" stroke-width="1.2"/><path d="M7 4.4v2.9l1.8 1" stroke="#3b82f6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Trial ends: <strong>Apr 1, 2026</strong></span></div>
+                    <div class="plan-summary-line"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.2" stroke="#ef4444" stroke-width="1.2"/><path d="M4.9 4.9 9.1 9.1M9.1 4.9 4.9 9.1" stroke="#ef4444" stroke-width="1.2" stroke-linecap="round"/></svg><span>Auto-renew: <strong>Disabled</strong></span></div>
+                  </div>
+                  <div class="plan-actions">
+                    <button id="manage-plan-btn" class="full-btn" type="button">Manage Plan</button>
+                    <button id="resume-subscription-btn" class="full-btn" type="button">Resume Subscription</button>
+                  </div>
+                </div>
+                <div id="billing-info-card" class="settings-card billing-info-card">
+                  <div class="billing-card-head">
+                    <div class="card-title" style="margin-bottom:0">Billing Information</div>
+                    <button id="edit-billing-btn" class="edit-btn" type="button"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2.2 10.8 4 10.4 10 4.4 8.6 3 2.6 9l-.4 1.8Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M7.8 3.8 9.2 5.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Edit</button>
+                  </div>
+                  <div class="billing-info-content">
+                    <div class="billing-info-empty">
+                      <div class="empty-icon" style="width:56px;height:56px;margin-bottom:14px"><svg width="34" height="34" viewBox="0 0 34 34" fill="none"><rect x="7" y="10" width="8" height="17" rx="1.8" stroke="currentColor" stroke-width="1.8"/><rect x="19" y="6" width="8" height="21" rx="1.8" stroke="currentColor" stroke-width="1.8"/><path d="M11 14h.01M23 10h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+                      <div class="empty-title">No billing info</div>
+                      <div class="empty-sub">Add details for invoices.</div>
+                      <button id="add-details-btn" class="full-btn" type="button" style="max-width:160px">Add Details</button>
+                    </div>
+                    <div id="billing-info-filled" class="billing-info-filled">
+                      <div class="billing-info-grid">
+                        <div class="billing-info-block">
+                          <div class="billing-info-label">Legal Business Name</div>
+                          <div id="billing-display-name" class="billing-info-value"></div>
+                        </div>
+                        <div class="billing-info-block">
+                          <div class="billing-info-label">Business Type</div>
+                          <div id="billing-display-type" class="billing-info-value"></div>
+                        </div>
+                        <div class="billing-info-block">
+                          <div class="billing-info-label">Tax ID / EIN</div>
+                          <div id="billing-display-tax" class="billing-info-value"></div>
+                        </div>
+                        <div class="billing-info-block">
+                          <div class="billing-info-label">Country</div>
+                          <div id="billing-display-country" class="billing-info-value"></div>
+                        </div>
+                      </div>
+                      <div class="billing-info-block billing-info-address">
+                        <div class="billing-info-label">Billing Address</div>
+                        <div id="billing-display-address" class="billing-info-value"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="email-modal" class="modal-backdrop">
+    <div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="email-modal-title">
+      <div class="modal-header">
+        <div id="email-modal-title" class="modal-title">Change Email</div>
+        <button class="modal-close" type="button" data-close-modal="email-modal" aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-hero">
+          <div class="hero-icon"><svg width="30" height="30" viewBox="0 0 30 30" fill="none"><rect x="4" y="7" width="22" height="16" rx="2.8" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 8.5 15 16l9.5-7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="hero-title">Change Your Email</div><div class="hero-copy">Enter your current password and then enter your new email address</div></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="change-email-input">Email address</label>
+          <input id="change-email-input" class="text-input" type="email" placeholder="user@example.com"/>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label" for="change-email-password">Password</label>
+          <div class="input-wrap">
+            <input id="change-email-password" class="secure-input" type="password" placeholder="***********"/>
+            <button class="toggle-visibility" type="button" data-toggle-input="change-email-password" aria-label="Toggle password visibility"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M1.5 8s2.4-3.8 6.5-3.8S14.5 8 14.5 8s-2.4 3.8-6.5 3.8S1.5 8 1.5 8Z" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.2"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-act" type="button" data-close-modal="email-modal">Cancel</button>
+        <button id="save-email-btn" class="btn-primary" type="button">Change Email</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="password-modal" class="modal-backdrop">
+    <div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="password-modal-title">
+      <div class="modal-header">
+        <div id="password-modal-title" class="modal-title">Change Password</div>
+        <button class="modal-close" type="button" data-close-modal="password-modal" aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-hero">
+          <div class="hero-icon"><svg width="30" height="30" viewBox="0 0 30 30" fill="none"><path d="M11.8 18.2 18 12M9 15.4 6.4 18a3 3 0 0 0 4.2 4.2l2.6-2.6M21 14.6l2.6-2.6a3 3 0 0 0-4.2-4.2l-2.6 2.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+          <div><div class="hero-title">Change Your Password</div><div class="hero-copy">Enter your current password and choose a new secure password.</div></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="current-password-input">Current Password</label>
+          <div class="input-wrap">
+            <input id="current-password-input" class="secure-input" type="password" placeholder="***********"/>
+            <button class="toggle-visibility" type="button" data-toggle-input="current-password-input" aria-label="Toggle password visibility"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M1.5 8s2.4-3.8 6.5-3.8S14.5 8 14.5 8s-2.4 3.8-6.5 3.8S1.5 8 1.5 8Z" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.2"/></svg></button>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label" for="new-password-input">New Password</label>
+          <div class="input-wrap">
+            <input id="new-password-input" class="secure-input" type="password" placeholder="***********"/>
+            <button class="toggle-visibility" type="button" data-toggle-input="new-password-input" aria-label="Toggle password visibility"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M1.5 8s2.4-3.8 6.5-3.8S14.5 8 14.5 8s-2.4 3.8-6.5 3.8S1.5 8 1.5 8Z" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.2"/></svg></button>
+          </div>
+        </div>
+        <div class="requirements-box">
+          <div class="requirements-title">Password Requirements</div>
+          <ul class="requirements-list">
+            <li>At least 8 characters long</li>
+            <li>Contains uppercase and lowercase letters</li>
+            <li>Contains at least one number</li>
+            <li>Contains at least one special character</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-act" type="button" data-close-modal="password-modal">Cancel</button>
+        <button id="save-password-btn" class="btn-primary" type="button">Change Password</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="billing-details-modal" class="modal-backdrop">
+    <div class="billing-modal" role="dialog" aria-modal="true" aria-labelledby="billing-details-modal-title">
+      <div class="modal-header">
+        <div id="billing-details-modal-title" class="modal-title">Edit Billing Information</div>
+        <button class="modal-close" type="button" data-close-modal="billing-details-modal" aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="billing-form-grid">
+          <div class="billing-form-row">
+            <div class="form-group">
+              <label class="form-label" for="billing-legal-name">Legal Business Name <span class="billing-required">*</span></label>
+              <input id="billing-legal-name" class="text-input" type="text" placeholder="My Business LLC"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="billing-business-type">Business Type <span class="billing-required">*</span></label>
+              <div class="search-select">
+                <button id="billing-business-type-trigger" class="search-select-trigger placeholder" type="button" aria-expanded="false">
+                  <span id="billing-business-type-value" class="search-select-trigger-value">Select an option...</span>
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="m4 5.5 3 3 3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <div id="billing-business-type-menu" class="search-select-menu">
+                  <div class="search-select-head">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.4"/><path d="m10.8 10.8 3.2 3.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                    <input id="billing-business-type-search" class="search-select-input" type="text" placeholder="Search options..."/>
+                  </div>
+                  <div id="billing-business-type-list" class="search-select-list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="billing-tax-id">Tax ID / EIN</label>
+            <input id="billing-tax-id" class="text-input" type="text" placeholder="12-3456789"/>
+          </div>
+          <div class="billing-section-divider"></div>
+          <div class="billing-section-title">Billing Address</div>
+          <div class="form-group">
+            <label class="form-label" for="billing-address-line1">Address Line 1 <span class="billing-required">*</span></label>
+            <input id="billing-address-line1" class="text-input" type="text" placeholder="123 Business St"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="billing-address-line2">Address Line 2</label>
+            <input id="billing-address-line2" class="text-input" type="text" placeholder="Apt. 123"/>
+          </div>
+          <div class="billing-form-row compact">
+            <div class="form-group">
+              <label class="form-label" for="billing-city">City <span class="billing-required">*</span></label>
+              <input id="billing-city" class="text-input" type="text" placeholder="New York"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="billing-state">State / Province <span class="billing-required">*</span></label>
+              <input id="billing-state" class="text-input" type="text" placeholder="NY"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="billing-postal-code">ZIP / Postal Code <span class="billing-required">*</span></label>
+              <input id="billing-postal-code" class="text-input" type="text" placeholder="10001"/>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:24px">
+            <label class="form-label" for="billing-country">Country <span class="billing-required">*</span></label>
+            <div class="search-select">
+              <button id="billing-country-trigger" class="search-select-trigger" type="button" aria-expanded="false">
+                <span id="billing-country-value" class="search-select-trigger-value">United States of America</span>
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="m4 5.5 3 3 3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div id="billing-country-menu" class="search-select-menu">
+                <div class="search-select-head">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.4"/><path d="m10.8 10.8 3.2 3.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                  <input id="billing-country-search" class="search-select-input" type="text" placeholder="Search options..."/>
+                </div>
+                <div id="billing-country-list" class="search-select-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-act" type="button" data-close-modal="billing-details-modal">Cancel</button>
+        <button id="save-billing-btn" class="btn-primary" type="button">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="plan-modal" class="modal-backdrop">
+    <div class="plan-modal" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title">
+      <div class="modal-header">
+        <div id="plan-modal-title" class="modal-title">Upgrade Your Plan</div>
+        <button class="modal-close" type="button" data-close-modal="plan-modal" aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="plan-modal-scroll">
+        <div class="plan-hero">
+          <div class="plan-hero-title">Take Your Business to the Next Level</div>
+          <div class="plan-hero-copy">Choose the plan that best fits your needs. Upgrade anytime to unlock more features.</div>
+          <div class="plan-countdown"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="7.5" r="5.6" stroke="currentColor" stroke-width="1.3"/><path d="M7.5 4.6v3.1l1.8 1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Trial Offer Ends In: 7d 4h 41m</div>
+        </div>
+        <div class="plan-grid">
+          <div class="plan-tier basic">
+            <div class="plan-tier-header">
+              <div>
+                <div class="plan-tier-icon"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 4.2 13.6 9l5.4.8-3.9 3.8.9 5.3-4.9-2.6-4.9 2.6.9-5.3L3 9.8l5.4-.8L11 4.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+                <div class="plan-tier-topline">
+                  <div>
+                    <div class="plan-tier-name">Basic</div>
+                    <div class="plan-tier-copy">Includes essential features</div>
+                  </div>
+                  <div class="plan-tier-pricewrap"><span class="plan-tier-old">$29.99</span><div class="plan-tier-price">$17.99 <small>/mo</small></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="plan-tier-body">
+              <div class="plan-feature-chips">
+                <div class="plan-feature-chip"><span>Transaction Fee</span><strong>0%</strong></div>
+                <div class="plan-feature-chip"><span>Payment Methods</span><strong>30+</strong></div>
+              </div>
+              <div class="plan-list-title">Includes:</div>
+              <div class="plan-list">
+                <div class="plan-list-item">✓ 0% transaction fees</div>
+                <div class="plan-list-item">✓ API and embeds</div>
+                <div class="plan-list-item">✓ All premium themes</div>
+                <div class="plan-list-item">✓ 30+ payment methods</div>
+                <div class="plan-list-item">✓ Visual Builder</div>
+                <div class="plan-list-item">✓ Custom Domains</div>
+                <div class="plan-list-item">✓ SEO Tools</div>
+              </div>
+              <div class="plan-list-title">Limitations:</div>
+              <div class="plan-list">
+                <div class="plan-list-item minus">✕ No affiliate program</div>
+                <div class="plan-list-item minus">✕ No team members</div>
+              </div>
+              <button class="plan-tier-action" type="button">Downgrade</button>
+            </div>
+          </div>
+          <div class="plan-tier full current">
+            <div class="plan-tier-badge">Current Plan</div>
+            <div class="plan-tier-popular">Most Popular</div>
+            <div class="plan-tier-header">
+              <div>
+                <div class="plan-tier-icon"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 4.2 13.6 9l5.4.8-3.9 3.8.9 5.3-4.9-2.6-4.9 2.6.9-5.3L3 9.8l5.4-.8L11 4.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+                <div class="plan-tier-topline">
+                  <div>
+                    <div class="plan-tier-name">Full</div>
+                    <div class="plan-tier-copy">Provides all Clypex features</div>
+                  </div>
+                  <div class="plan-tier-pricewrap"><span class="plan-tier-old">$99.99</span><div class="plan-tier-price">$59.99 <small>/mo</small></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="plan-tier-body">
+              <div class="plan-feature-chips">
+                <div class="plan-feature-chip"><span>Transaction Fee</span><strong>0%</strong></div>
+                <div class="plan-feature-chip"><span>Team Members</span><strong>Unlimited</strong></div>
+              </div>
+              <div class="plan-list-title">Includes:</div>
+              <div class="plan-list">
+                <div class="plan-list-item">✓ Includes all Basic features</div>
+                <div class="plan-list-item">✓ 0% transaction fees</div>
+                <div class="plan-list-item">✓ Affiliate program</div>
+                <div class="plan-list-item">✓ Teams support</div>
+                <div class="plan-list-item">✓ All premium themes</div>
+                <div class="plan-list-item">✓ Unlimited team members</div>
+              </div>
+              <button class="plan-tier-action" type="button">Current plan</button>
+            </div>
+          </div>
+          <div class="plan-tier enterprise">
+            <div class="plan-tier-header">
+              <div>
+                <div class="plan-tier-icon"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M5.5 19V6.7L11 3l5.5 3.7V19M3 19h16M8 10.5h.01M14 10.5h.01M8 14.5h.01M14 14.5h.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div class="plan-tier-topline">
+                  <div>
+                    <div class="plan-tier-name">Enterprise</div>
+                    <div class="plan-tier-copy">All features with dedicated support</div>
+                  </div>
+                  <div class="plan-tier-pricewrap"><span class="plan-tier-old">$199.99</span><div class="plan-tier-price">$119.99 <small>/mo</small></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="plan-tier-body">
+              <div class="plan-feature-chips">
+                <div class="plan-feature-chip"><span>Support</span><strong>Direct</strong></div>
+                <div class="plan-feature-chip"><span>Development</span><strong>Custom</strong></div>
+              </div>
+              <div class="plan-list-title">Includes:</div>
+              <div class="plan-list">
+                <div class="plan-list-item">✓ Includes all Full features</div>
+                <div class="plan-list-item">✓ Direct support channel</div>
+                <div class="plan-list-item">✓ Feature requests</div>
+                <div class="plan-list-item">✓ Custom integrations</div>
+              </div>
+              <button class="plan-tier-action primary" type="button">Upgrade</button>
+            </div>
+          </div>
+        </div>
+        <div class="service-banner">
+          <div>
+            <div class="service-banner-main">
+              <div class="service-banner-icon"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M4 16.5V7.8a2 2 0 0 1 2-2h3.1L11 3.8l1.9 2H16a2 2 0 0 1 2 2v8.7M3 18.2h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <div>
+                <div class="service-banner-title">Skip the DIY - We'll Build Your Store</div>
+                <div class="service-banner-copy">Get a professionally designed, conversion-optimized store in days, not weeks</div>
+              </div>
+            </div>
+            <div class="service-banner-meta">
+              <span>✓ Advanced SEO</span>
+              <span>✓ Premium template</span>
+              <span>✓ Full usage rights</span>
+              <span>✓ Free changes</span>
+              <span>✓ 24-72 hour delivery</span>
+            </div>
+          </div>
+          <div>
+            <div class="service-banner-price">€299<small>one-time</small></div>
+            <button class="service-banner-action" type="button">Contact on Telegram</button>
+          </div>
+        </div>
+        <div class="comparison-card">
+          <div class="comparison-title">Feature Comparison</div>
+          <table class="comparison-table">
+            <thead>
+              <tr><th>Feature</th><th>Basic</th><th>Full</th><th>Enterprise</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><div class="comparison-feature"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2.2" y="3.7" width="11.6" height="8.6" rx="1.6" stroke="currentColor" stroke-width="1.2"/><path d="M2.2 6.5h11.6" stroke="currentColor" stroke-width="1.2"/></svg>Transaction Fee</div></td><td>0%</td><td>0%</td><td>0%</td></tr>
+              <tr><td><div class="comparison-feature"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2.5 10 6.4l4.2.6-3 2.9.7 4.1L8 11.8 4.1 14l.7-4.1-3-2.9 4.2-.6L8 2.5Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>Visual Builder</div></td><td><span class="comparison-check">◉</span></td><td><span class="comparison-check">◉</span></td><td><span class="comparison-check">◉</span></td></tr>
+              <tr><td><div class="comparison-feature"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.4" stroke="currentColor" stroke-width="1.2"/><path d="M2.8 8h10.4M8 2.6a7.9 7.9 0 0 1 0 10.8M8 2.6a7.9 7.9 0 0 0 0 10.8" stroke="currentColor" stroke-width="1.2"/></svg>Custom Domains</div></td><td><span class="comparison-check">◉</span></td><td><span class="comparison-check">◉</span></td><td><span class="comparison-check">◉</span></td></tr>
+              <tr><td><div class="comparison-feature"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M5 5 2.8 8 5 11M11 5 13.2 8 11 11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>API &amp; Embeds</div></td><td><span class="comparison-check">◉</span></td><td><span class="comparison-check">◉</span></td><td><span class="comparison-check">◉</span></td></tr>
+              <tr><td><div class="comparison-feature"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="7.2" cy="7.2" r="4.3" stroke="currentColor" stroke-width="1.2"/><path d="m10.5 10.5 2.7 2.7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>SEO Tools</div></td><td><span class="comparison-check">◉</span></td><td><span class="comparison-check">◉</span></td><td><span class="comparison-check">◉</span></td></tr>
+              <tr><td><div class="comparison-feature"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2.7 9.6 6l3.6.5-2.6 2.5.6 3.6L8 10.8l-3.2 1.8.6-3.6-2.6-2.5 3.6-.5L8 2.7Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>Premium Themes</div></td><td><span class="comparison-check">◉</span></td><td><span class="comparison-check">◉</span></td><td><span class="comparison-check">◉</span></td></tr>
+              <tr><td><div class="comparison-feature"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2.3" y="3.2" width="11.4" height="9.6" rx="1.7" stroke="currentColor" stroke-width="1.2"/><path d="M3 5l5 4 5-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Affiliate System</div></td><td><span class="comparison-cross">×</span></td><td><span class="comparison-check">◉</span></td><td><span class="comparison-check">◉</span></td></tr>
+              <tr><td><div class="comparison-feature"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="5.3" cy="5.1" r="1.7" stroke="currentColor" stroke-width="1.2"/><circle cx="10.9" cy="4.8" r="1.6" stroke="currentColor" stroke-width="1.2"/><path d="M2.5 12.6c0-1.7 1.4-3 3.2-3s3.2 1.3 3.2 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M10.7 9.2c1 .3 2 1.1 2 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Team Members</div></td><td><span class="comparison-cross">×</span></td><td>Unlimited</td><td>Unlimited</td></tr>
+              <tr><td><div class="comparison-feature"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2.5 10 6.4l4.2.6-3 2.9.7 4.1L8 11.8 4.1 14l.7-4.1-3-2.9 4.2-.6L8 2.5Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>Priority Support</div></td><td><span class="comparison-cross">×</span></td><td><span class="comparison-check">◉</span></td><td><span class="comparison-check">◉</span></td></tr>
+              <tr><td><div class="comparison-feature"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.2" stroke="currentColor" stroke-width="1.2"/><path d="M5.7 5.8h4.6M5.7 8h4.6M5.7 10.2h4.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Direct Support</div></td><td><span class="comparison-cross">×</span></td><td><span class="comparison-cross">×</span></td><td><span class="comparison-check">◉</span></td></tr>
+              <tr><td><div class="comparison-feature"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".45"/></svg>Custom Integrations</div></td><td><span class="comparison-cross">×</span></td><td><span class="comparison-cross">×</span></td><td><span class="comparison-check">◉</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="faq-title" style="margin-top:36px">Frequently Asked Questions</div>
+        <div class="faq-grid">
+          <div class="faq-card"><div class="faq-card-title">Can I change plans later?</div><div class="faq-card-copy">Yes, you can upgrade or downgrade your plan at any time. Changes will be applied immediately and prorated for the remainder of your billing cycle.</div></div>
+          <div class="faq-card"><div class="faq-card-title">Is there a free trial?</div><div class="faq-card-copy">We offer a 14-day free trial on the initial sign up for the Full plan. You can explore all features and see if Clypex is the right fit for your business before committing.</div></div>
+          <div class="faq-card"><div class="faq-card-title">What payment methods do you accept?</div><div class="faq-card-copy">We accept all major credit cards including Visa, Mastercard, and American Express. For Enterprise plans, we also support invoicing and wire transfers.</div></div>
+          <div class="faq-card"><div class="faq-card-title">Can I cancel anytime?</div><div class="faq-card-copy">Absolutely. There are no long-term contracts or cancellation fees. You can cancel your subscription at any time from your account settings.</div></div>
+        </div>
+      </div>
+      <div class="plan-modal-footer">
+        <div class="plan-modal-footer-copy">Need help choosing? <a href="#">Contact our sales team</a></div>
+        <button class="btn-act" type="button" data-close-modal="plan-modal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="account-toast" class="toast">Saved successfully</div>
+
+  <script src="clypex-store.js"></script>
+  <script src="_sidebar.js"></script>
+  <script>
+    (async () => {
+      await window.ClypexStore.ready;
+
+      const ALLOWED_TABS = ['profile', 'security', 'billing'];
+      const ACCOUNT_API_URL = 'api/account.php';
+      const { formatCurrency, formatDate } = window.ClypexStore;
+      const businessMeta = window.ClypexBusinessMeta || {};
+      const BUSINESS_TYPES = Array.isArray(businessMeta.businessTypes) && businessMeta.businessTypes.length
+        ? businessMeta.businessTypes
+        : ['Sole Proprietorship', 'Partnership', 'LLC', 'Corporation', 'Non-profit', 'Other'];
+      const COUNTRIES = Array.isArray(businessMeta.countries) && businessMeta.countries.length
+        ? businessMeta.countries
+        : ['United States of America', 'Canada', 'United Kingdom', 'Germany', 'France'];
+      const refs = {
+        tabLinks: Array.from(document.querySelectorAll('[data-tab-link]')),
+        panels: {
+          profile: document.getElementById('profile-panel'),
+          security: document.getElementById('security-panel'),
+          billing: document.getElementById('billing-panel')
+        },
+        toast: document.getElementById('account-toast'),
+        profileAvatar: document.getElementById('profile-avatar'),
+        profileName: document.getElementById('profile-name'),
+        profileEmailText: document.getElementById('profile-email-text'),
+        memberSince: document.getElementById('member-since'),
+        twofaStatusText: document.getElementById('twofa-status-text'),
+        firstName: document.getElementById('profile-first-name'),
+        lastName: document.getElementById('profile-last-name'),
+        email: document.getElementById('profile-email'),
+        changeEmailInput: document.getElementById('change-email-input'),
+        currentPasswordInput: document.getElementById('current-password-input'),
+        newPasswordInput: document.getElementById('new-password-input'),
+        billingWarningBanner: document.getElementById('billing-warning-banner'),
+        billingInfoCard: document.getElementById('billing-info-card'),
+        billingDisplayName: document.getElementById('billing-display-name'),
+        billingDisplayType: document.getElementById('billing-display-type'),
+        billingDisplayTax: document.getElementById('billing-display-tax'),
+        billingDisplayCountry: document.getElementById('billing-display-country'),
+        billingDisplayAddress: document.getElementById('billing-display-address'),
+        billingLegalName: document.getElementById('billing-legal-name'),
+        billingBusinessTypeTrigger: document.getElementById('billing-business-type-trigger'),
+        billingBusinessTypeValue: document.getElementById('billing-business-type-value'),
+        billingBusinessTypeMenu: document.getElementById('billing-business-type-menu'),
+        billingBusinessTypeSearch: document.getElementById('billing-business-type-search'),
+        billingBusinessTypeList: document.getElementById('billing-business-type-list'),
+        billingTaxId: document.getElementById('billing-tax-id'),
+        billingAddressLine1: document.getElementById('billing-address-line1'),
+        billingAddressLine2: document.getElementById('billing-address-line2'),
+        billingCity: document.getElementById('billing-city'),
+        billingState: document.getElementById('billing-state'),
+        billingPostalCode: document.getElementById('billing-postal-code'),
+        billingCountryTrigger: document.getElementById('billing-country-trigger'),
+        billingCountryValue: document.getElementById('billing-country-value'),
+        billingCountryMenu: document.getElementById('billing-country-menu'),
+        billingCountrySearch: document.getElementById('billing-country-search'),
+        billingCountryList: document.getElementById('billing-country-list'),
+        walletValue: document.querySelector('.wallet-value'),
+        planName: document.querySelector('.plan-name'),
+        planPrice: document.querySelector('.plan-price'),
+        planSummaryLines: Array.from(document.querySelectorAll('.status-meta .plan-summary-line span strong')),
+        planCountdown: document.querySelector('.plan-countdown'),
+        planTiers: Array.from(document.querySelectorAll('.plan-tier')),
+        planModalTitle: document.getElementById('plan-modal-title')
+      };
+      const planMeta = {
+        basic: { label: 'Basic', price: '$19.00/mo' },
+        full: { label: 'Full', price: '$49.00/mo' },
+        enterprise: { label: 'Enterprise', price: '$129.00/mo' }
+      };
+
+      let account = null;
+      let toastTimer = null;
+      let profileTimer = null;
+
+      function fullName(nextAccount) {
+        return `${nextAccount.firstName || ''} ${nextAccount.lastName || ''}`.trim() || nextAccount.email || 'User';
+      }
+
+      function queryTab() {
+        const value = new URLSearchParams(window.location.search).get('tab');
+        return ALLOWED_TABS.includes(value) ? value : 'profile';
+      }
+
+      function setActiveTab(tab) {
+        refs.tabLinks.forEach(link => link.classList.toggle('active', link.dataset.tabLink === tab));
+        Object.keys(refs.panels).forEach(key => refs.panels[key].classList.toggle('active', key === tab));
+      }
+
+      function switchTo(tab) {
+        const next = ALLOWED_TABS.includes(tab) ? tab : 'profile';
+        const url = new URL(window.location.href);
+        url.searchParams.set('tab', next);
+        window.history.replaceState({}, '', url);
+        setActiveTab(next);
+      }
+
+      function showToast(message, type) {
+        refs.toast.textContent = message;
+        refs.toast.classList.toggle('error', type === 'error');
+        refs.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => refs.toast.classList.remove('show'), 2400);
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+      }
+
+      function setTriggerValue(trigger, valueNode, value, placeholder) {
+        const hasValue = Boolean(String(value || '').trim());
+        trigger.classList.toggle('placeholder', !hasValue);
+        valueNode.textContent = hasValue ? value : placeholder;
+      }
+
+      function renderSearchOptions(items, activeValue, query, container, onSelect) {
+        const q = String(query || '').trim().toLowerCase();
+        const filtered = items.filter(item => !q || item.toLowerCase().includes(q));
+        container.innerHTML = filtered.map(item => `<button class="search-select-option${item === activeValue ? ' active' : ''}" type="button" data-value="${item.replace(/"/g, '&quot;')}">${item}</button>`).join('');
+        container.querySelectorAll('[data-value]').forEach(button => button.addEventListener('click', () => onSelect(button.dataset.value || '')));
+      }
+
+      function closeBillingMenus() {
+        refs.billingBusinessTypeMenu.classList.remove('open');
+        refs.billingCountryMenu.classList.remove('open');
+        refs.billingBusinessTypeTrigger.classList.remove('open');
+        refs.billingCountryTrigger.classList.remove('open');
+        refs.billingBusinessTypeTrigger.setAttribute('aria-expanded', 'false');
+        refs.billingCountryTrigger.setAttribute('aria-expanded', 'false');
+      }
+
+      function hasBillingDetails(nextAccount) {
+        const billing = nextAccount.billing || {};
+        return Boolean(
+          billing.businessLegalName &&
+          billing.businessType &&
+          billing.addressLine1 &&
+          billing.city &&
+          billing.stateProvince &&
+          billing.postalCode &&
+          billing.country
+        );
+      }
+
+      function composeBillingAddress(nextAccount) {
+        const billing = nextAccount.billing || {};
+        return [
+          billing.addressLine1,
+          billing.addressLine2,
+          [billing.city, billing.stateProvince, billing.postalCode].filter(Boolean).join(', ')
+        ].filter(Boolean).join(', ');
+      }
+
+      function syncLocalUser(nextAccount) {
+        const user = {
+          id: nextAccount.id,
+          email: nextAccount.email,
+          first_name: nextAccount.firstName,
+          last_name: nextAccount.lastName,
+          store_name: nextAccount.storeName,
+          store_url: nextAccount.storeUrl,
+          createdAt: nextAccount.joinedAt
+        };
+        sessionStorage.setItem('clypex_user', JSON.stringify(user));
+        localStorage.setItem('clypex_user', JSON.stringify(user));
+      }
+
+      function renderProfile(nextAccount) {
+        refs.profileAvatar.textContent = fullName(nextAccount).charAt(0).toUpperCase();
+        refs.profileName.textContent = fullName(nextAccount);
+        refs.profileEmailText.textContent = nextAccount.email;
+        refs.memberSince.textContent = formatDate(nextAccount.joinedAt);
+        refs.twofaStatusText.textContent = nextAccount.twoFactorEnabled ? 'Enabled' : 'Disabled';
+        refs.twofaStatusText.className = 'status-value ' + (nextAccount.twoFactorEnabled ? 'success' : 'warning');
+        refs.firstName.value = nextAccount.firstName || '';
+        refs.lastName.value = nextAccount.lastName || '';
+        refs.email.value = nextAccount.email || '';
+        refs.changeEmailInput.value = nextAccount.email || '';
+      }
+
+      function renderWallet(nextAccount) {
+        refs.walletValue.textContent = formatCurrency(nextAccount.balance || 0, 'USD');
+      }
+
+      function renderPlan(nextAccount) {
+        const subscription = nextAccount.subscription || {};
+        const plan = planMeta[subscription.plan] || planMeta.full;
+        const isTrial = subscription.status === 'trialing';
+        refs.planName.innerHTML = plan.label + (isTrial ? ' <span class="trial-chip">Trial</span>' : '');
+        refs.planPrice.textContent = plan.price;
+        if (refs.planSummaryLines[0]) refs.planSummaryLines[0].textContent = subscription.expiresAt ? formatDate(subscription.expiresAt) : 'Not set';
+        if (refs.planSummaryLines[1]) refs.planSummaryLines[1].textContent = subscription.status === 'active' ? 'Enabled' : 'Disabled';
+        if (refs.planCountdown) {
+          refs.planCountdown.innerHTML = '<svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="7.5" r="5.6" stroke="currentColor" stroke-width="1.3"/><path d="M7.5 4.6v3.1l1.8 1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>' + (subscription.expiresAt ? ('Renews before: ' + formatDate(subscription.expiresAt)) : 'Choose a plan to start');
+        }
+        refs.planTiers.forEach(tier => {
+          const nameEl = tier.querySelector('.plan-tier-name');
+          const button = tier.querySelector('.plan-tier-action');
+          if (!nameEl || !button) return;
+          const planKey = nameEl.textContent.trim().toLowerCase();
+          const isCurrent = planKey === subscription.plan;
+          tier.classList.toggle('current', isCurrent);
+          const badge = tier.querySelector('.plan-tier-badge');
+          if (badge) badge.style.display = isCurrent ? 'inline-flex' : 'none';
+          button.dataset.plan = planKey;
+          if (isCurrent) {
+            button.textContent = subscription.status === 'trialing' ? 'On trial' : 'Current plan';
+            button.disabled = true;
+            button.classList.remove('primary');
+          } else {
+            button.disabled = false;
+            button.textContent = planKey === 'enterprise' ? 'Upgrade' : (subscription.plan === 'enterprise' && planKey !== 'enterprise' ? 'Downgrade' : 'Choose plan');
+            button.classList.toggle('primary', planKey === 'enterprise' || (subscription.plan === 'basic' && planKey === 'full'));
+          }
+        });
+      }
+
+      function renderBilling(nextAccount) {
+        const filled = hasBillingDetails(nextAccount);
+        const billing = nextAccount.billing || {};
+        refs.billingWarningBanner.style.display = filled ? 'none' : 'flex';
+        refs.billingInfoCard.classList.toggle('has-details', filled);
+        refs.billingDisplayName.textContent = billing.businessLegalName || 'Not set';
+        refs.billingDisplayType.textContent = billing.businessType || 'Not set';
+        refs.billingDisplayTax.textContent = billing.taxId || 'Not provided';
+        refs.billingDisplayCountry.textContent = billing.country || 'Not set';
+        refs.billingDisplayAddress.textContent = composeBillingAddress(nextAccount) || 'No billing address saved';
+        refs.billingLegalName.value = billing.businessLegalName || '';
+        refs.billingTaxId.value = billing.taxId || '';
+        refs.billingAddressLine1.value = billing.addressLine1 || '';
+        refs.billingAddressLine2.value = billing.addressLine2 || '';
+        refs.billingCity.value = billing.city || '';
+        refs.billingState.value = billing.stateProvince || '';
+        refs.billingPostalCode.value = billing.postalCode || '';
+        setTriggerValue(refs.billingBusinessTypeTrigger, refs.billingBusinessTypeValue, billing.businessType || '', 'Select an option...');
+        setTriggerValue(refs.billingCountryTrigger, refs.billingCountryValue, billing.country || 'United States of America', 'Select a country...');
+        renderSearchOptions(BUSINESS_TYPES, billing.businessType || '', refs.billingBusinessTypeSearch.value, refs.billingBusinessTypeList, value => {
+          setTriggerValue(refs.billingBusinessTypeTrigger, refs.billingBusinessTypeValue, value, 'Select an option...');
+          closeBillingMenus();
+        });
+        renderSearchOptions(COUNTRIES, billing.country || 'United States of America', refs.billingCountrySearch.value, refs.billingCountryList, value => {
+          setTriggerValue(refs.billingCountryTrigger, refs.billingCountryValue, value, 'Select a country...');
+          closeBillingMenus();
+        });
+      }
+
+      function renderAccount(nextAccount) {
+        account = nextAccount;
+        renderProfile(nextAccount);
+        renderWallet(nextAccount);
+        renderPlan(nextAccount);
+        renderBilling(nextAccount);
+        syncLocalUser(nextAccount);
+      }
+
+      async function requestAccount(action, payload, options) {
+        const useBeacon = options && options.beacon && navigator.sendBeacon && payload;
+        if (useBeacon) {
+          try {
+            const blob = new Blob([JSON.stringify({ action, ...payload })], { type: 'application/json' });
+            navigator.sendBeacon(ACCOUNT_API_URL, blob);
+            return { success: true };
+          } catch (error) {}
+        }
+        const response = await fetch(ACCOUNT_API_URL, {
+          method: payload ? 'POST' : 'GET',
+          credentials: 'same-origin',
+          keepalive: !!(options && options.keepalive),
+          headers: payload ? { 'Content-Type': 'application/json' } : undefined,
+          body: payload ? JSON.stringify({ action, ...payload }) : undefined
+        });
+        const result = await response.json();
+        if (!result.success) {
+          throw new Error(result.message || 'Request failed.');
+        }
+        if (result.account) renderAccount(result.account);
+        return result;
+      }
+
+      async function loadAccount() {
+        const response = await fetch(ACCOUNT_API_URL, { credentials: 'same-origin' });
+        const result = await response.json();
+        if (!result.success || !result.account) {
+          throw new Error(result.message || 'Could not load account.');
+        }
+        renderAccount(result.account);
+      }
+
+      function queueProfileSave() {
+        clearTimeout(profileTimer);
+        profileTimer = setTimeout(async () => {
+          try {
+            await requestAccount('update_profile', {
+              firstName: refs.firstName.value.trim(),
+              lastName: refs.lastName.value.trim(),
+              email: refs.email.value.trim() || account.email
+            });
+          } catch (error) {
+            showToast(error.message || 'Could not save profile.', 'error');
+          }
+        }, 500);
+      }
+
+      function flushProfileSave() {
+        clearTimeout(profileTimer);
+        requestAccount('update_profile', {
+          firstName: refs.firstName.value.trim(),
+          lastName: refs.lastName.value.trim(),
+          email: refs.email.value.trim() || (account && account.email) || ''
+        }, { beacon: true, keepalive: true });
+      }
+
+      refs.tabLinks.forEach(link => link.addEventListener('click', event => {
+        event.preventDefault();
+        switchTo(link.dataset.tabLink);
+      }));
+
+      refs.firstName.addEventListener('input', queueProfileSave);
+      refs.lastName.addEventListener('input', queueProfileSave);
+      refs.email.addEventListener('input', queueProfileSave);
+
+      document.getElementById('open-email-modal-btn').addEventListener('click', () => openModal('email-modal'));
+      document.getElementById('open-password-modal-btn').addEventListener('click', () => openModal('password-modal'));
+      document.getElementById('security-tab-btn').addEventListener('click', () => switchTo('security'));
+      document.getElementById('export-data-btn').addEventListener('click', () => showToast('Account data export is not wired yet.'));
+      document.getElementById('delete-account-btn').addEventListener('click', () => showToast('Delete account is blocked during beta.', 'error'));
+      document.getElementById('setup-auth-btn').addEventListener('click', () => showToast('2FA setup is queued for the next backend pass.'));
+      document.getElementById('add-security-key-btn').addEventListener('click', () => showToast('Security keys are queued for the next backend pass.'));
+      document.getElementById('manage-plan-btn').addEventListener('click', () => openModal('plan-modal'));
+      document.getElementById('resume-subscription-btn').addEventListener('click', async () => {
+        try {
+          const plan = (account.subscription && account.subscription.plan) || 'full';
+          const result = await requestAccount('renew_subscription', { plan });
+          showToast(result.message || 'Subscription resumed.');
+        } catch (error) {
+          showToast(error.message || 'Could not resume subscription.', 'error');
+        }
+      });
+      document.getElementById('edit-billing-btn').addEventListener('click', () => openModal('billing-details-modal'));
+      document.getElementById('add-details-btn').addEventListener('click', () => openModal('billing-details-modal'));
+      document.getElementById('add-billing-details-link').addEventListener('click', event => {
+        event.preventDefault();
+        openModal('billing-details-modal');
+      });
+      refs.billingBusinessTypeTrigger.addEventListener('click', () => {
+        const open = refs.billingBusinessTypeMenu.classList.contains('open');
+        closeBillingMenus();
+        if (!open) {
+          refs.billingBusinessTypeMenu.classList.add('open');
+          refs.billingBusinessTypeTrigger.classList.add('open');
+          refs.billingBusinessTypeTrigger.setAttribute('aria-expanded', 'true');
+          refs.billingBusinessTypeSearch.value = '';
+          renderBilling(account);
+          refs.billingBusinessTypeSearch.focus();
+        }
+      });
+      refs.billingCountryTrigger.addEventListener('click', () => {
+        const open = refs.billingCountryMenu.classList.contains('open');
+        closeBillingMenus();
+        if (!open) {
+          refs.billingCountryMenu.classList.add('open');
+          refs.billingCountryTrigger.classList.add('open');
+          refs.billingCountryTrigger.setAttribute('aria-expanded', 'true');
+          refs.billingCountrySearch.value = '';
+          renderBilling(account);
+          refs.billingCountrySearch.focus();
+        }
+      });
+      refs.billingBusinessTypeSearch.addEventListener('input', () => renderBilling(account));
+      refs.billingCountrySearch.addEventListener('input', () => renderBilling(account));
+      document.getElementById('save-billing-btn').addEventListener('click', async () => {
+        const billing = {
+          businessLegalName: refs.billingLegalName.value.trim(),
+          businessType: refs.billingBusinessTypeValue.textContent.trim() === 'Select an option...' ? '' : refs.billingBusinessTypeValue.textContent.trim(),
+          taxId: refs.billingTaxId.value.trim(),
+          addressLine1: refs.billingAddressLine1.value.trim(),
+          addressLine2: refs.billingAddressLine2.value.trim(),
+          city: refs.billingCity.value.trim(),
+          stateProvince: refs.billingState.value.trim(),
+          postalCode: refs.billingPostalCode.value.trim(),
+          country: refs.billingCountryValue.textContent.trim() === 'Select a country...' ? '' : refs.billingCountryValue.textContent.trim()
+        };
+
+        try {
+          const result = await requestAccount('update_billing', { billing });
+          closeModal('billing-details-modal');
+          showToast(result.message || 'Billing information saved.');
+        } catch (error) {
+          showToast(error.message || 'Could not save billing information.', 'error');
+        }
+      });
+      document.getElementById('save-email-btn').addEventListener('click', async () => {
+        try {
+          const result = await requestAccount('update_profile', {
+            firstName: refs.firstName.value.trim(),
+            lastName: refs.lastName.value.trim(),
+            email: refs.changeEmailInput.value.trim()
+          });
+          refs.email.value = account.email;
+          closeModal('email-modal');
+          showToast(result.message || 'Email updated.');
+        } catch (error) {
+          showToast(error.message || 'Could not update email.', 'error');
+        }
+      });
+      document.getElementById('save-password-btn').addEventListener('click', async () => {
+        try {
+          const result = await requestAccount('change_password', {
+            currentPassword: refs.currentPasswordInput.value,
+            newPassword: refs.newPasswordInput.value
+          });
+          refs.currentPasswordInput.value = '';
+          refs.newPasswordInput.value = '';
+          closeModal('password-modal');
+          showToast(result.message || 'Password changed successfully.');
+        } catch (error) {
+          showToast(error.message || 'Could not change password.', 'error');
+        }
+      });
+
+      document.addEventListener('click', event => {
+        if (!event.target.closest('.search-select')) closeBillingMenus();
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') closeBillingMenus();
+      });
+      window.addEventListener('pagehide', flushProfileSave);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') flushProfileSave();
+      });
+
+      refs.planTiers.forEach(tier => {
+        const button = tier.querySelector('.plan-tier-action');
+        const name = tier.querySelector('.plan-tier-name');
+        if (!button || !name) return;
+        button.addEventListener('click', async () => {
+          const plan = name.textContent.trim().toLowerCase();
+          if (!plan || (account.subscription && account.subscription.plan === plan)) return;
+          try {
+            const result = await requestAccount('renew_subscription', { plan });
+            closeModal('plan-modal');
+            showToast(result.message || 'Subscription updated.');
+          } catch (error) {
+            showToast(error.message || 'Could not update subscription.', 'error');
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-close-modal]').forEach(button => button.addEventListener('click', () => closeModal(button.dataset.closeModal)));
+      document.querySelectorAll('.modal-backdrop').forEach(backdrop => backdrop.addEventListener('click', event => {
+        if (event.target === backdrop) backdrop.classList.remove('open');
+      }));
+      document.querySelectorAll('[data-toggle-input]').forEach(button => button.addEventListener('click', () => {
+        const input = document.getElementById(button.dataset.toggleInput);
+        if (!input) return;
+        input.type = input.type === 'password' ? 'text' : 'password';
+      }));
+
+      try {
+        await loadAccount();
+      } catch (error) {
+        showToast(error.message || 'Could not load account.', 'error');
+      }
+      setActiveTab(queryTab());
+    })();
+  </script>
+</body>
+</html>

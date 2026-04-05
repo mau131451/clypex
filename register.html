@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Clypex — Create account</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    @font-face { font-family: 'Bond'; src: url('assets/fonts/Bond-BoldItalic.otf'); font-weight: 700; font-style: italic; }
+    @font-face { font-family: 'CorporateS'; src: url('assets/fonts/Corporate-S-Bold.otf'); font-weight: 400; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #050505;
+      --bg-soft: #0a0a0a;
+      --panel: rgba(9,9,9,.78);
+      --panel-strong: rgba(12,12,12,.92);
+      --border: rgba(255,255,255,.08);
+      --border-strong: rgba(255,255,255,.14);
+      --text: #f4f4f4;
+      --muted: #909090;
+      --muted-soft: #6f6f6f;
+      --field: #141414;
+      --field-alt: #181818;
+      --field-border: #2c2c2c;
+      --field-focus: #efefef;
+      --danger: #ff8b8b;
+      --success: #f2f2f2;
+    }
+    html, body { height: 100%; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .page-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 82% 72% at 50% 0%, rgba(255,255,255,.09) 0%, rgba(255,255,255,.03) 34%, rgba(5,5,5,.96) 72%, #020202 100%),
+        linear-gradient(180deg, #090909 0%, #040404 100%);
+    }
+
+    #bg-canvas {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0;
+    }
+
+    .split {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ─── LEFT PANEL ─── */
+    .left-panel {
+      flex: 1;
+      padding: 52px 64px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+      backdrop-filter: blur(6px);
+    }
+
+    .lp-title { font-size: 28px; font-weight: 500; margin-bottom: 6px; }
+    .lp-subtitle { font-size: 14px; color: var(--muted); font-weight: 400; margin-bottom: 40px; }
+
+    /* Steps */
+    .steps { display: flex; align-items: flex-start; gap: 0; margin-bottom: 44px; }
+    .step { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 0 0 auto; }
+    .step-circle {
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 500;
+      background: #151515; border: 2px solid #2e2e2e;
+      color: #8e8e8e; transition: all .4s;
+    }
+    .step.done .step-circle { background: #f3f3f3; border-color: #f3f3f3; color: #050505; }
+    .step.active .step-circle { background: #fff; border-color: #fff; color: #050505; box-shadow: 0 0 0 8px rgba(255,255,255,.05); }
+    .step-label { font-size: 11px; font-weight: 500; color: #8b8b8b; text-align: center; line-height: 1.4; max-width: 120px; }
+    .step-label span { display: block; font-size: 10px; font-weight: 400; color: #686868; margin-top: 2px; }
+    .step.done .step-label, .step.active .step-label { color: #f0f0f0; }
+    .step-line { flex: 1; height: 2px; margin: 19px 8px 0; transition: background .4s; }
+    .step-line.done { background: linear-gradient(90deg, rgba(255,255,255,.9), rgba(255,255,255,.35)); }
+    .step-line.pending { background: #222; }
+
+    /* Slides */
+    .slides-container { flex: 1; position: relative; overflow: hidden; }
+    .slide {
+      position: absolute; top: 0; left: 0; width: 100%;
+      opacity: 0; pointer-events: none;
+      transform: translateX(60px);
+      transition: opacity .45s cubic-bezier(.4,0,.2,1), transform .45s cubic-bezier(.4,0,.2,1);
+    }
+    .slide.active {
+      opacity: 1; pointer-events: auto;
+      transform: translateX(0);
+    }
+    .slide.exit {
+      opacity: 0; pointer-events: none;
+      transform: translateX(-60px);
+    }
+
+    /* Fields */
+    .field { margin-bottom: 18px; }
+    .field label { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 400; color: #dfdfdf; margin-bottom: 7px; }
+    .req { color: var(--danger); }
+    .field input, .field textarea {
+      width: 100%; background: var(--field); border: 1px solid var(--field-border);
+      border-radius: 10px; padding: 11px 14px; font-size: 14px; color: #fff;
+      outline: none; font-family: 'Inter', sans-serif; transition: border-color .2s, box-shadow .2s, background .2s;
+      resize: none;
+    }
+    .field input:focus, .field textarea:focus { border-color: var(--field-focus); box-shadow: 0 0 0 4px rgba(255,255,255,.05); background: #171717; }
+    .field input::placeholder, .field textarea::placeholder { color: #595959; }
+    .field-error { font-size: 12px; color: var(--danger); margin-top: 5px; display: flex; align-items: center; gap: 4px; }
+
+    .input-wrap { position: relative; }
+    .input-wrap input[type="password"],
+    .input-wrap input[type="text"] { padding-right: 56px !important; }
+    .eye-btn {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      width: 36px; height: 36px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #171717; border: 1px solid #343434; border-radius: 10px;
+      cursor: pointer; color: #8a8a8a; padding: 0; transition: color .2s, border-color .2s, background .2s;
+    }
+    .eye-btn:hover { color: #fff; border-color: #4a4a4a; background: #1b1b1b; }
+    .eye-btn svg { width: 18px; height: 18px; }
+    .url-wrap { display: flex; }
+    .url-wrap input { border-radius: 8px 0 0 8px; flex: 1; }
+    .url-suffix { background: var(--field-alt); border: 1px solid var(--field-border); border-left: none; border-radius: 0 10px 10px 0; padding: 11px 14px; font-size: 14px; color: #8b8b8b; white-space: nowrap; }
+
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .pwd-req { background: rgba(15,15,15,.92); border: 1px solid #262626; border-radius: 12px; padding: 14px; margin-top: 10px; }
+    .pwd-req-ttl { font-size: 12px; font-weight: 400; color: #a0a0a0; margin-bottom: 10px; }
+    .req-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+    .req-item { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #7a7a7a; }
+    .req-item .ri { font-size: 10px; color: var(--danger); }
+    .req-item.ok .ri { color: #fff; }
+    .req-item.ok { color: #f0f0f0; }
+
+    /* Actions */
+    .form-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 32px; }
+    .btn-prev { display: flex; align-items: center; gap: 6px; background: transparent; border: 1px solid #303030; color: #bcbcbc; font-size: 13px; font-weight: 400; padding: 10px 20px; border-radius: 10px; cursor: pointer; font-family: 'Inter', sans-serif; transition: border-color .2s, color .2s, background .2s; }
+    .btn-prev:hover { border-color: #575757; color: #fff; background: rgba(255,255,255,.03); }
+    .btn-next, .btn-create { display: flex; align-items: center; gap: 6px; background: #fff; color: #000; border: 1px solid #3a3a3a; font-size: 13px; font-weight: 600; padding: 10px 26px; border-radius: 10px; cursor: pointer; font-family: 'Inter', sans-serif; box-shadow: none; transition: background .2s, box-shadow .2s, transform .15s; }
+    .btn-next:hover, .btn-create:hover { background: #e7e7e7; box-shadow: 0 10px 24px rgba(0,0,0,.25); transform: translateY(-1px); }
+    .btn-create:disabled { background: #1f1f1f; color: #666; border-color: #2d2d2d; cursor: not-allowed; box-shadow: none; transform: none; }
+
+    .btn-login-step {
+      display: inline-flex; align-items: center; gap: 6px; justify-content: center;
+      background: #fff; color: #000; border: 1px solid #3a3a3a;
+      font-size: 13px; font-weight: 600; padding: 10px 26px; border-radius: 10px;
+      cursor: pointer; font-family: 'Inter', sans-serif; text-decoration: none;
+      transition: background .2s, box-shadow .2s, transform .15s;
+    }
+    .btn-login-step:hover { background: #e7e7e7; box-shadow: 0 10px 24px rgba(0,0,0,.25); transform: translateY(-1px); }
+
+    .verify-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100%;
+      padding-top: 6px;
+    }
+    .verify-main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding-top: 22px;
+    }
+    .verify-icon-shell {
+      width: 82px;
+      height: 82px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(24,196,143,.12);
+      box-shadow: inset 0 0 0 1px rgba(24,196,143,.08), 0 0 0 18px rgba(6, 60, 45, .36);
+      margin-bottom: 30px;
+    }
+    .verify-title { font-size: 24px; font-weight: 700; margin-bottom: 12px; }
+    .verify-text {
+      max-width: 470px;
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.75;
+      margin-bottom: 28px;
+    }
+    .verify-warn {
+      width: 100%;
+      max-width: 480px;
+      background: rgba(120, 56, 10, .18);
+      border: 1px solid rgba(255, 145, 36, .58);
+      border-radius: 14px;
+      padding: 18px 18px 16px;
+      text-align: left;
+    }
+    .verify-warn-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffca73;
+      margin-bottom: 8px;
+    }
+    .verify-warn-text {
+      font-size: 14px;
+      color: #f4b14d;
+      line-height: 1.65;
+    }
+    .verify-resend {
+      margin-top: 18px;
+      background: none;
+      border: none;
+      color: #d0d0d0;
+      font: 600 13px 'Inter', sans-serif;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .verify-resend:hover { color: #fff; }
+    .verify-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-top: 1px solid rgba(255,255,255,.06);
+      padding-top: 26px;
+      margin-top: 40px;
+    }
+
+    /* Footer */
+    .lp-footer { margin-top: auto; padding-top: 28px; font-size: 11px; color: var(--muted-soft); line-height: 1.65; text-align: center; font-weight: 400; }
+    .lp-footer a { color: #f0f0f0; text-decoration: none; }
+    .lp-footer a:hover { color: #d7d7d7; }
+
+    /* Error/success toast */
+    .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(80px); background: #141414; border: 1px solid rgba(255,255,255,.14); border-radius: 10px; padding: 12px 22px; font-size: 13px; color: #f0f0f0; z-index: 999; transition: transform .3s ease; white-space: nowrap; box-shadow: 0 20px 40px rgba(0,0,0,.35); }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.error { border-color: #6a2727; color: #ff9e9e; }
+
+    /* ─── MOBILE ─── */
+    @media (max-width: 768px) {
+      body { overflow: auto; }
+      .split { flex-direction: column; height: auto; min-height: 100vh; }
+      .left-panel { padding: 32px 24px; }
+      .right-panel { flex: 0 0 auto; border-left: none; border-top: 1px solid rgba(255,255,255,.06); padding: 32px 24px; }
+      .rp-title { font-size: 28px; }
+      .field-row { grid-template-columns: 1fr; }
+      .lp-title { font-size: 22px; }
+      .steps { gap: 0; }
+      .step-label { font-size: 10px; max-width: 80px; }
+      .step-line { margin: 19px 4px 0; }
+    }
+    @media (max-width: 480px) {
+      .left-panel { padding: 24px 16px; }
+      .right-panel { display: none; }
+      .lp-title { font-size: 20px; }
+      .rp-desc, .feature-card { font-size: 13px; }
+    }
+
+    /* ─── REVEAL ─── */
+    .right-panel {
+      flex: 0 0 42%;
+      border-left: 1px solid rgba(255,255,255,.06);
+      padding: 60px 52px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(9,9,9,.72) 0%, rgba(6,6,6,.88) 100%);
+    }
+    .rp-glow { position: absolute; top: 0; right: 0; width: 400px; height: 400px; background: radial-gradient(ellipse 50% 50% at 100% 0%, rgba(255,255,255,.12) 0%, transparent 70%); pointer-events: none; animation: glowPulse 6s ease-in-out infinite; }
+    @keyframes glowPulse { 0%,100%{opacity:1;} 50%{opacity:.5;} }
+    .rp-title { font-size: 42px; font-weight: 500; line-height: 1.1; margin-bottom: 16px; }
+    .rp-title .accent {
+      display: inline-block;
+      color: #f2f2f2;
+      font-style: italic;
+      background: linear-gradient(180deg, #ffffff 0%, #d6d6d6 48%, #8f8f8f 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      padding-right: .08em;
+      padding-bottom: .08em;
+    }
+    .rp-desc { font-size: 15px; color: var(--muted); line-height: 1.7; margin-bottom: 36px; font-weight: 400; }
+    .feature-card {
+      background: rgba(14,14,14,.78); border: 1px solid #272727; border-radius: 14px; padding: 18px 20px;
+      display: flex; align-items: flex-start; gap: 14px; margin-bottom: 14px;
+      transition: border-color .25s, transform .25s, box-shadow .25s;
+      opacity: 0; transform: translateX(30px);
+      animation: slideInRight .6s forwards;
+    }
+    .feature-card:nth-child(1) { animation-delay: .1s; }
+    .feature-card:nth-child(2) { animation-delay: .22s; }
+    .feature-card:nth-child(3) { animation-delay: .34s; }
+    @keyframes slideInRight { to { opacity: 1; transform: translateX(0); } }
+    .feature-card:hover { border-color: #4c4c4c; transform: translateX(-4px); box-shadow: 0 12px 30px rgba(0,0,0,.24); }
+    .fc-ico { width: 40px; height: 40px; min-width: 40px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.08); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+    .fc-title { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+    .fc-desc { font-size: 12.5px; color: #8b8b8b; line-height: 1.55; font-weight: 400; }
+  </style>
+</head>
+<body>
+  <div class="page-bg"></div>
+  <canvas id="bg-canvas"></canvas>
+  <div class="split">
+
+    <!-- Left -->
+    <div class="left-panel">
+      <div class="lp-title">Create your account</div>
+      <div class="lp-subtitle">Let's get you set up with your new Clypex account.</div>
+
+      <div class="steps">
+        <div class="step done" id="step1-ind">
+          <div class="step-circle" id="s1c">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.5 3.5 6.5-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="step-label">Account details <span>Create your account credentials</span></div>
+        </div>
+        <div class="step-line pending" id="line1"></div>
+        <div class="step active" id="step2-ind">
+          <div class="step-circle" id="s2c">🏪</div>
+          <div class="step-label">Store information <span>Set up your store details</span></div>
+        </div>
+        <div class="step-line pending" id="line2"></div>
+        <div class="step" id="step3-ind">
+          <div class="step-circle" id="s3c">⚙</div>
+          <div class="step-label">Complete <span>Welcome to Clypex!</span></div>
+        </div>
+      </div>
+
+      <div class="slides-container">
+
+        <!-- Slide 1: Account details -->
+        <div class="slide" id="slide1">
+          <div class="field">
+            <label>Email address <span class="req">*</span></label>
+            <input type="email" id="email" placeholder="user@example.com"/>
+            <div class="field-error" id="err-email" style="display:none">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1"/><path d="M6 4v3M6 8.5v.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+              Please enter a valid email
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Password <span class="req">*</span></label>
+              <div class="input-wrap">
+                <input type="password" id="pwd1" placeholder="••••••••••••" oninput="checkPwd()" style="padding-right:40px"/>
+                <button class="eye-btn" type="button" onclick="togglePwd('pwd1')" data-toggle-target="pwd1" aria-label="Show password" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2.2 2.2 15.8 15.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M7.65 4.08A8.19 8.19 0 0 1 9 3.97c3.75 0 6.91 2.15 7.5 5.03a6.95 6.95 0 0 1-2.53 3.73M5.03 5.05C3.44 6 2.05 7.4 1.5 9c.58 2.88 3.75 5.03 7.5 5.03 1.05 0 2.05-.17 2.97-.49" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.94 7.94a1.5 1.5 0 0 0 2.12 2.12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Confirm password <span class="req">*</span></label>
+              <div class="input-wrap">
+                <input type="password" id="pwd2" placeholder="••••••••••••" oninput="checkPwd()" onpaste="return false" style="padding-right:40px"/>
+                <button class="eye-btn" type="button" onclick="togglePwd('pwd2')" data-toggle-target="pwd2" aria-label="Show password" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2.2 2.2 15.8 15.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M7.65 4.08A8.19 8.19 0 0 1 9 3.97c3.75 0 6.91 2.15 7.5 5.03a6.95 6.95 0 0 1-2.53 3.73M5.03 5.05C3.44 6 2.05 7.4 1.5 9c.58 2.88 3.75 5.03 7.5 5.03 1.05 0 2.05-.17 2.97-.49" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.94 7.94a1.5 1.5 0 0 0 2.12 2.12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+              </div>
+            </div>
+          </div>
+          <div class="pwd-req">
+            <div class="pwd-req-ttl">Password requirements:</div>
+            <div class="req-grid">
+              <div class="req-item" id="r1"><span class="ri">✕</span> At least 8 characters</div>
+              <div class="req-item" id="r2"><span class="ri">✕</span> One lowercase character</div>
+              <div class="req-item" id="r3"><span class="ri">✕</span> One uppercase character</div>
+              <div class="req-item" id="r4"><span class="ri">✕</span> One number</div>
+              <div class="req-item" id="r5"><span class="ri">✕</span> One symbol</div>
+              <div class="req-item" id="r6"><span class="ri">✕</span> Passwords match</div>
+            </div>
+          </div>
+          <div class="form-actions">
+        <button class="btn-prev" onclick="window.location.href=(window.location.protocol==='file:'?'login.html':'login')">
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M8 3L4.5 6.5 8 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Previous
+            </button>
+            <button class="btn-next" onclick="goStep2()">
+              Next
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M5 3l3.5 3.5L5 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Slide 2: Store information -->
+        <div class="slide" id="slide2">
+          <div class="field-row">
+            <div class="field">
+              <label>Store name <span class="req">*</span></label>
+              <input type="text" id="store-name" placeholder="My Awesome Store"/>
+              <div class="field-error" id="err-name" style="display:none">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1"/><path d="M6 4v3M6 8.5v.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+                Must contain at least 3 characters
+              </div>
+            </div>
+            <div class="field">
+              <label>Store URL <span class="req">*</span></label>
+              <div class="url-wrap">
+                <input type="text" id="store-url" placeholder="mystore"/>
+                <div class="url-suffix">.myclypex.com</div>
+              </div>
+              <div style="font-size:11px;color:#7a7a7a;margin-top:5px;font-weight:400">This will be your store's web address</div>
+              <div class="field-error" id="err-url" style="display:none">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1"/><path d="M6 4v3M6 8.5v.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+                Must contain at least 3 characters
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Description <span class="req">*</span></label>
+            <textarea id="store-desc" rows="4" placeholder="Get trusted software license keys and bestselling e-books—affordable, high-quality, and delivered instantly."></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn-prev" onclick="goStep1()">
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M8 3L4.5 6.5 8 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Previous
+            </button>
+            <button class="btn-create" id="btn-create" onclick="createAccount()" disabled>
+              Create account
+            </button>
+          </div>
+        </div>
+
+        <div class="slide" id="slide3">
+          <div class="verify-wrap">
+            <div class="verify-main">
+              <div class="verify-icon-shell">
+                <svg width="36" height="36" viewBox="0 0 32 32" fill="none"><path d="M6 16.5l6.5 6.5 13.5-14" stroke="#1dd1a1" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="verify-title">Welcome to Clypex!</div>
+              <div class="verify-text">We've sent you a verification email to confirm your account. Please check your inbox and follow the instructions to activate your account.</div>
+              <div class="verify-warn">
+                <div class="verify-warn-title">
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2.3 15.2 13a1.1 1.1 0 0 1-.96 1.7H3.76A1.1 1.1 0 0 1 2.8 13L9 2.3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 6.4v3.8M9 12.8h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                  Can't find the email?
+                </div>
+                <div class="verify-warn-text">Please check your spam or junk folder. It can take a few minutes to arrive.</div>
+              </div>
+              <button class="verify-resend" id="verify-resend-btn" type="button">Resend verification email</button>
+            </div>
+
+            <div class="verify-actions">
+              <button class="btn-prev" type="button" onclick="goStep2()">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M8 3L4.5 6.5 8 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Previous
+              </button>
+        <a class="btn-login-step" href="login.html">
+                Login
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M5 3l3.5 3.5L5 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="lp-footer">
+        <div>© 2026 Clypex UAB. All rights reserved.</div>
+        <div>By continuing, I confirm I am registering for commercial use and agree to the Clypex <a href="#">Terms of Service</a> and <a href="#">Data Processing Addendum</a></div>
+      </div>
+    </div>
+
+    <!-- Right -->
+    <div class="right-panel">
+      <div class="rp-glow"></div>
+      <div class="rp-title">Get started <span class="accent">today</span></div>
+      <div class="rp-desc">Everything you need to sell digital products—instant delivery, flexible payments, and built-in customer support.</div>
+      <div class="feature-card">
+        <div class="fc-ico">⚡</div>
+        <div><div class="fc-title">Instant delivery</div><div class="fc-desc">Automatic file & license key delivery</div></div>
+      </div>
+      <div class="feature-card">
+        <div class="fc-ico">🎨</div>
+        <div><div class="fc-title">Powerful customization</div><div class="fc-desc">Full control over your storefront</div></div>
+      </div>
+      <div class="feature-card">
+        <div class="fc-ico">💳</div>
+        <div><div class="fc-title">Global payments</div><div class="fc-desc">Cards, crypto, wallets & 30+ methods</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const eyeOpenIcon = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 3.75C5.25 3.75 2.085 6.12 1.5 9c.585 2.88 3.75 5.25 7.5 5.25s6.915-2.37 7.5-5.25c-.585-2.88-3.75-5.25-7.5-5.25Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="9" cy="9" r="2.25" stroke="currentColor" stroke-width="1.3"/></svg>';
+    const eyeOffIcon = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2.2 2.2 15.8 15.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M7.65 4.08A8.19 8.19 0 0 1 9 3.97c3.75 0 6.91 2.15 7.5 5.03a6.95 6.95 0 0 1-2.53 3.73M5.03 5.05C3.44 6 2.05 7.4 1.5 9c.58 2.88 3.75 5.03 7.5 5.03 1.05 0 2.05-.17 2.97-.49" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.94 7.94a1.5 1.5 0 0 0 2.12 2.12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
+
+    function syncPasswordToggle(input, button) {
+      const isVisible = input.type === 'text';
+      button.innerHTML = isVisible ? eyeOpenIcon : eyeOffIcon;
+      button.setAttribute('aria-label', isVisible ? 'Hide password' : 'Show password');
+      button.setAttribute('aria-pressed', isVisible ? 'true' : 'false');
+    }
+
+    function togglePwd(id) {
+      const i = document.getElementById(id);
+      const button = document.querySelector('[data-toggle-target="' + id + '"]');
+      i.type = i.type === 'password' ? 'text' : 'password';
+      if (button) syncPasswordToggle(i, button);
+    }
+
+    document.querySelectorAll('[data-toggle-target]').forEach(button => {
+      const input = document.getElementById(button.getAttribute('data-toggle-target'));
+      if (input) syncPasswordToggle(input, button);
+    });
+
+    let currentStep = 1;
+
+    /* ── BG CANVAS ── */
+    const canvas=document.getElementById('bg-canvas');
+    const ctx=canvas.getContext('2d');
+    function resize(){ canvas.width=innerWidth; canvas.height=innerHeight; }
+    resize(); window.addEventListener('resize',resize);
+    const P=Array.from({length:55},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.4+.3,dx:(Math.random()-.5)*.2,dy:(Math.random()-.5)*.15,a:Math.random()*.35+.05}));
+    function drawBg(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      P.forEach(p=>{
+        p.x+=p.dx; p.y+=p.dy;
+        if(p.x<0)p.x=canvas.width; if(p.x>canvas.width)p.x=0;
+        if(p.y<0)p.y=canvas.height; if(p.y>canvas.height)p.y=0;
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fillStyle=`rgba(255,255,255,${Math.min(p.a,.18)})`; ctx.fill();
+      });
+      for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){
+        const dx=P[i].x-P[j].x,dy=P[i].y-P[j].y,d=Math.sqrt(dx*dx+dy*dy);
+        if(d<120){ctx.beginPath();ctx.moveTo(P[i].x,P[i].y);ctx.lineTo(P[j].x,P[j].y);ctx.strokeStyle=`rgba(255,255,255,${.045*(1-d/120)})`;ctx.lineWidth=.6;ctx.stroke();}
+      }
+      requestAnimationFrame(drawBg);
+    }
+    drawBg();
+
+    function showToast(msg, isError=false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast' + (isError?' error':'');
+      t.classList.add('show');
+      setTimeout(()=>t.classList.remove('show'), 4000);
+    }
+
+    function goStep2() {
+      const email = document.getElementById('email').value.trim();
+      const p1 = document.getElementById('pwd1').value;
+      const p2 = document.getElementById('pwd2').value;
+      const errEmail = document.getElementById('err-email');
+      let valid = true;
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errEmail.style.display='flex'; valid=false;
+      } else errEmail.style.display='none';
+      const pwdOk = p1.length>=8 && /[a-z]/.test(p1) && /[A-Z]/.test(p1) && /[0-9]/.test(p1) && /[^a-zA-Z0-9]/.test(p1) && p1===p2;
+      if (!pwdOk) { showToast('Please meet all password requirements', true); valid=false; }
+      if (!valid) return;
+      transitionTo(2);
+    }
+
+    function goStep1() { transitionTo(1); }
+
+    function transitionTo(step) {
+      const from = currentStep;
+      const fromSlide = document.getElementById('slide' + from);
+      const toSlide = document.getElementById('slide' + step);
+      fromSlide.classList.add('exit');
+      fromSlide.classList.remove('active');
+      setTimeout(() => {
+        fromSlide.classList.remove('exit');
+        toSlide.style.transform = step > from ? 'translateX(60px)' : 'translateX(-60px)';
+        toSlide.classList.add('active');
+        setTimeout(() => { toSlide.style.transform = ''; }, 20);
+      }, 150);
+      currentStep = step;
+      updateSteps(step);
+    }
+
+    function updateSteps(step) {
+      for (let i = 1; i <= 3; i++) {
+        const ind = document.getElementById('step' + i + '-ind');
+        ind.classList.remove('done', 'active');
+        if (i < step) ind.classList.add('done');
+        else if (i === step) ind.classList.add('active');
+      }
+      document.getElementById('line1').className = 'step-line ' + (step > 1 ? 'done' : 'pending');
+      document.getElementById('line2').className = 'step-line ' + (step > 2 ? 'done' : 'pending');
+      // update step 1 circle icon
+      const s1c = document.getElementById('s1c');
+      if (step > 1) {
+        s1c.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.5 3.5 6.5-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      }
+      // update step 3 circle icon
+      const s3c = document.getElementById('s3c');
+      if (step >= 3) {
+        s3c.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.5 3.5 6.5-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      } else {
+        s3c.innerHTML = '⚙';
+      }
+    }
+
+    async function createAccount() {
+      const name = document.getElementById('store-name').value.trim();
+      const url  = document.getElementById('store-url').value.trim();
+      const desc = document.getElementById('store-desc').value.trim();
+      const errN = document.getElementById('err-name');
+      const errU = document.getElementById('err-url');
+      let valid = true;
+      if (name.length < 3) { errN.style.display='flex'; valid=false; } else errN.style.display='none';
+      if (url.length < 3)  { errU.style.display='flex'; valid=false; } else errU.style.display='none';
+      if (!valid) return;
+
+      const btn = document.getElementById('btn-create');
+      btn.disabled = true;
+      btn.textContent = 'Creating...';
+
+      const user = {
+        email: document.getElementById('email').value.trim(),
+        password: document.getElementById('pwd1').value,
+        store_name: name,
+        store_url: url,
+        store_desc: desc,
+        created_at: new Date().toISOString()
+      };
+
+      fetch('register.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(user)
+      })
+        .then(response => response.json())
+        .then(payload => {
+          if (!payload.success) {
+            throw new Error(payload.message || 'Registration failed');
+          }
+
+          sessionStorage.removeItem('clypex_logged_in');
+          sessionStorage.removeItem('clypex_user');
+          localStorage.removeItem('clypex_logged_in');
+          localStorage.removeItem('clypex_user');
+          sessionStorage.setItem('clypex_pending_verification_email', user.email);
+          updateSteps(3);
+          transitionTo(3);
+        })
+        .catch(error => {
+          showToast(error.message || 'Registration failed', true);
+          btn.disabled = false;
+          btn.textContent = 'Create account';
+        });
+    }
+
+    function setReq(id, ok) {
+      const el = document.getElementById(id);
+      el.classList.toggle('ok', ok);
+      el.querySelector('.ri').textContent = ok ? '✓' : '✕';
+    }
+    function checkPwd() {
+      const p1 = document.getElementById('pwd1').value;
+      const p2 = document.getElementById('pwd2').value;
+      setReq('r1', p1.length >= 8);
+      setReq('r2', /[a-z]/.test(p1));
+      setReq('r3', /[A-Z]/.test(p1));
+      setReq('r4', /[0-9]/.test(p1));
+      setReq('r5', /[^a-zA-Z0-9]/.test(p1));
+      setReq('r6', p1.length > 0 && p1 === p2);
+    }
+
+    document.getElementById('slide1').classList.add('active');
+    updateSteps(1);
+
+    // Enter key on step 1 fields → go to step 2
+    document.getElementById('email').addEventListener('keydown', e => { if (e.key === 'Enter') goStep2(); });
+    document.getElementById('pwd1').addEventListener('keydown', e => { if (e.key === 'Enter') goStep2(); });
+    document.getElementById('pwd2').addEventListener('keydown', e => { if (e.key === 'Enter') goStep2(); });
+
+    function checkCreateBtn() {
+      const name = document.getElementById('store-name').value.trim();
+      const url  = document.getElementById('store-url').value.trim();
+      const desc = document.getElementById('store-desc').value.trim();
+      const btn  = document.getElementById('btn-create');
+      btn.disabled = !(name.length >= 3 && url.length >= 3 && desc.length > 0);
+    }
+    document.getElementById('store-name').addEventListener('input', checkCreateBtn);
+    document.getElementById('store-url').addEventListener('input', checkCreateBtn);
+    document.getElementById('store-desc').addEventListener('input', checkCreateBtn);
+
+    const resendBtn = document.getElementById('verify-resend-btn');
+    if (resendBtn) {
+      resendBtn.addEventListener('click', () => {
+        const email = sessionStorage.getItem('clypex_pending_verification_email') || document.getElementById('email').value.trim();
+        if (!email) {
+          showToast('We could not find your email address.', true);
+          return;
+        }
+
+        resendBtn.disabled = true;
+        resendBtn.textContent = 'Sending...';
+
+        fetch('resend-verification.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        })
+          .then(response => response.json())
+          .then(payload => {
+            if (!payload.success) {
+              throw new Error(payload.message || 'Could not resend verification email');
+            }
+            showToast(payload.message || 'Verification email sent');
+            resendBtn.disabled = false;
+            resendBtn.textContent = 'Resend verification email';
+          })
+          .catch(error => {
+            showToast(error.message || 'Could not resend verification email', true);
+            resendBtn.disabled = false;
+            resendBtn.textContent = 'Resend verification email';
+          });
+      });
+    }
+  </script>
+</body>
+</html>

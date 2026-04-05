@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Discord — Clypex Dashboard</title>
+  <link rel="icon" href="assets/brand/clypex-icon.png" type="image/png"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="_styles.css"/>
+  <style>
+    .discord-shell { width: 100%; max-width: 1280px; margin: 0 auto; }
+    .discord-card { background: #171717; border: 1px solid #2b2b2b; border-radius: 14px; min-height: 316px; display: flex; align-items: center; justify-content: center; padding: 40px 28px; }
+    .discord-state { display: grid; justify-items: center; text-align: center; max-width: 520px; }
+    .discord-icon { width: 64px; height: 64px; border-radius: 16px; background: rgba(88, 101, 242, .16); color: #7984ff; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
+    .discord-title { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 10px; }
+    .discord-copy { color: #aeb6c0; font-size: 15px; line-height: 1.55; margin-bottom: 24px; }
+    .discord-actions { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .discord-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 164px; height: 38px; padding: 0 16px; border-radius: 10px; border: 1px solid #3a3a3a; background: transparent; color: #f3f4f6; font: 600 13px 'Inter', sans-serif; cursor: pointer; }
+    .discord-secondary:hover { background: rgba(255,255,255,.03); border-color: #515151; }
+    .discord-inline-card { width: 100%; max-width: 720px; border: 1px solid #2e3852; border-radius: 14px; background: rgba(88,101,242,.08); padding: 18px 18px 18px 20px; display: none; align-items: center; justify-content: space-between; gap: 16px; margin-top: 26px; text-align: left; }
+    .discord-inline-card.show { display: flex; }
+    .discord-inline-title { color: #fff; font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .discord-inline-sub { color: #b8c0cd; font-size: 13px; }
+    .discord-inline-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 92px; height: 30px; padding: 0 12px; border-radius: 999px; background: rgba(37, 211, 102, .15); color: #4ade80; font-size: 12px; font-weight: 700; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 120; background: rgba(4,4,4,.72); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 22px; }
+    .modal-backdrop.open { display: flex; }
+    .discord-modal { width: min(100%, 512px); max-height: calc(100vh - 40px); overflow: auto; border-radius: 14px; border: 1px solid #2b2b2b; background: #171717; box-shadow: 0 30px 90px rgba(0,0,0,.45); }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 30px 24px 24px; border-bottom: 1px solid #2b2b2b; }
+    .modal-title { font-size: 18px; font-weight: 700; color: #f5f7fb; }
+    .modal-close { width: 38px; height: 38px; border: none; border-radius: 10px; background: transparent; color: #eceff4; cursor: pointer; }
+    .modal-close:hover { background: rgba(255,255,255,.05); }
+    .modal-body { padding: 24px; }
+    .modal-footer { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 24px; border-top: 1px solid #2b2b2b; background: rgba(255,255,255,.02); }
+    .discord-hero { display: grid; justify-items: center; text-align: center; gap: 14px; margin-bottom: 26px; }
+    .discord-hero-icon { width: 54px; height: 54px; border-radius: 16px; color: #c8d0db; display: flex; align-items: center; justify-content: center; }
+    .discord-hero-copy { color: #aeb6c0; font-size: 15px; line-height: 1.55; }
+    .form-group { margin-bottom: 18px; }
+    .form-group:last-child { margin-bottom: 0; }
+    .form-label { display: block; color: #d8dbe1; font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+    .discord-input { width: 100%; height: 38px; border-radius: 10px; border: 1px solid #343434; background: #2a2a2a; color: #f3f4f6; padding: 0 14px; outline: none; font-family: 'Inter', sans-serif; font-size: 13px; }
+    .discord-input::placeholder { color: #8f96a0; }
+    .discord-input:focus { border-color: var(--accent-color); }
+    .form-error { color: #ff8484; font-size: 12px; margin-top: 8px; display: none; }
+    .form-error.show { display: block; }
+    @media (max-width: 680px) {
+      .discord-card { padding: 30px 18px; }
+      .discord-actions, .modal-footer, .discord-inline-card { flex-direction: column; align-items: stretch; }
+      .discord-actions .btn-primary, .discord-actions .discord-secondary, .modal-footer .btn-primary, .modal-footer .btn-act { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="dash-wrap">
+<div id="sidebar"></div>
+<script>
+  (function () {
+    try {
+      var mount = document.getElementById('sidebar');
+        var cached = sessionStorage.getItem('clypex_sidebar_markup_v2');
+      if (mount && cached) mount.innerHTML = cached;
+    } catch (error) {}
+  })();
+</script>
+    <div class="main">
+      <div class="page-content">
+        <section class="discord-shell">
+          <div class="pg-hdr">
+            <div>
+              <div class="pg-title">Discord</div>
+              <div class="pg-sub">Connect your Discord server to automatically manage roles for customers.</div>
+            </div>
+          </div>
+          <div class="discord-card">
+            <div class="discord-state">
+              <div class="discord-icon">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M11 8.7c-2 .4-4.2 1.3-5.8 3-.6 2.7-.5 5.4 0 8 1.4 1 3 1.8 4.8 2.3l1.1-2.3c-.6-.2-1.2-.5-1.8-.8.2-.2.4-.3.7-.5 2.6 1.3 5.7 1.3 8.3 0 .2.2.4.3.7.5-.6.3-1.2.6-1.8.8l1.1 2.3c1.8-.5 3.4-1.3 4.8-2.3.6-2.6.6-5.3 0-8-1.6-1.7-3.8-2.6-6.2-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11.1" cy="15.8" r="1.6" fill="currentColor"/><circle cx="17" cy="15.8" r="1.6" fill="currentColor"/></svg>
+              </div>
+              <div class="discord-title">Connect Discord</div>
+              <div class="discord-copy">Automatically manage Discord server roles for your customers based on their purchases.</div>
+              <div class="discord-actions">
+                <button class="btn-primary" type="button" style="background:#5865f2">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5.5 4C4 4.3 2.5 5 1.5 6.2c-.3 1.5-.3 3 0 4.5 1 .7 2 1 3 1.3l.7-1.3c-.4-.15-.7-.3-1-.5.1-.1.3-.2.4-.3 1.7.8 3.7.8 5.4 0 .1.1.3.2.4.3-.3.2-.6.35-1 .5l.7 1.3c1-.3 2-.6 3-1.3.3-1.5.3-3 0-4.5-1-1.2-2.5-1.9-4-2.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="5.3" cy="8.2" r=".9" fill="currentColor"/><circle cx="8.7" cy="8.2" r=".9" fill="currentColor"/></svg>
+                  Add to Discord
+                </button>
+                <button id="custom-bot-btn" class="discord-secondary" type="button">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5.7 2.2h2.6l.3 1.4c.3.1.7.3 1 .4l1.2-.7 1.8 1.8-.7 1.2c.2.3.3.7.4 1l1.4.3v2.6l-1.4.3c-.1.3-.3.7-.4 1l.7 1.2-1.8 1.8-1.2-.7c-.3.2-.7.3-1 .4l-.3 1.4H5.7l-.3-1.4c-.3-.1-.7-.3-1-.4l-1.2.7-1.8-1.8.7-1.2c-.2-.3-.3-.7-.4-1L.3 9.2V6.6l1.4-.3c.1-.3.3-.7.4-1l-.7-1.2 1.8-1.8 1.2.7c.3-.2.7-.3 1-.4l.3-1.4Z" stroke="currentColor" stroke-width="1.2"/><circle cx="7" cy="7.9" r="1.8" stroke="currentColor" stroke-width="1.2"/></svg>
+                  Use Custom Bot
+                </button>
+              </div>
+              <div id="discord-connected" class="discord-inline-card">
+                <div>
+                  <div class="discord-inline-title">Custom bot connected</div>
+                  <div id="discord-connected-copy" class="discord-inline-sub"></div>
+                </div>
+                <div class="discord-inline-badge">Connected</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="discord-modal" class="modal-backdrop">
+    <div class="discord-modal" role="dialog" aria-modal="true" aria-labelledby="discord-modal-title">
+      <div class="modal-header">
+        <div id="discord-modal-title" class="modal-title">Custom Discord Bot</div>
+        <button id="discord-close-btn" class="modal-close" type="button" aria-label="Close">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="discord-hero">
+          <div class="discord-hero-icon">
+            <svg width="38" height="38" viewBox="0 0 38 38" fill="none"><path d="M16 8h6l.7 3.1c.8.2 1.6.5 2.3.9l2.7-1.6 3.9 3.9-1.6 2.7c.4.7.7 1.5.9 2.3L35 20v6l-3.1.7c-.2.8-.5 1.6-.9 2.3l1.6 2.7-3.9 3.9-2.7-1.6c-.7.4-1.5.7-2.3.9L22 38h-6l-.7-3.1c-.8-.2-1.6-.5-2.3-.9l-2.7 1.6-3.9-3.9 1.6-2.7c-.4-.7-.7-1.5-.9-2.3L3 26v-6l3.1-.7c.2-.8.5-1.6.9-2.3l-1.6-2.7 3.9-3.9 2.7 1.6c.7-.4 1.5-.7 2.3-.9L16 8Z" stroke="currentColor" stroke-width="1.8"/><circle cx="19" cy="23" r="4.2" stroke="currentColor" stroke-width="1.8"/></svg>
+          </div>
+          <div class="discord-hero-copy">Connect your own Discord bot for full control. You'll need a Discord application with a bot user added to your server.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="guild-id">Server (Guild) ID</label>
+          <input id="guild-id" class="discord-input" type="text" placeholder="123456789012345678"/>
+          <div id="guild-id-error" class="form-error">Server (Guild) ID is required.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="client-id">Client ID</label>
+          <input id="client-id" class="discord-input" type="text" placeholder="123456789012345678"/>
+          <div id="client-id-error" class="form-error">Client ID is required.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="client-secret">Client Secret</label>
+          <input id="client-secret" class="discord-input" type="text" placeholder="Your client secret"/>
+          <div id="client-secret-error" class="form-error">Client secret is required.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="bot-token">Bot Token</label>
+          <input id="bot-token" class="discord-input" type="text" placeholder="Your bot token"/>
+          <div id="bot-token-error" class="form-error">Bot token is required.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="discord-cancel-btn" class="btn-act" type="button">Cancel</button>
+        <button id="discord-submit-btn" class="btn-primary" type="button">Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="clypex-store.js"></script>
+  <script src="_sidebar.js"></script>
+  <script>
+    (async () => {
+      await window.ClypexStore.ready;
+
+      const { getDiscordBot, saveDiscordBot } = window.ClypexStore;
+      const refs = {
+        modal: document.getElementById('discord-modal'),
+        connected: document.getElementById('discord-connected'),
+        connectedCopy: document.getElementById('discord-connected-copy'),
+        guildId: document.getElementById('guild-id'),
+        clientId: document.getElementById('client-id'),
+        clientSecret: document.getElementById('client-secret'),
+        botToken: document.getElementById('bot-token'),
+        errors: {
+          guildId: document.getElementById('guild-id-error'),
+          clientId: document.getElementById('client-id-error'),
+          clientSecret: document.getElementById('client-secret-error'),
+          botToken: document.getElementById('bot-token-error')
+        }
+      };
+
+      function setModal(open) {
+        refs.modal.classList.toggle('open', open);
+      }
+
+      function fillForm(config) {
+        refs.guildId.value = config.guildId;
+        refs.clientId.value = config.clientId;
+        refs.clientSecret.value = config.clientSecret;
+        refs.botToken.value = config.botToken;
+      }
+
+      function updateConnectedState() {
+        const config = getDiscordBot();
+        const ready = config.guildId && config.clientId && config.clientSecret && config.botToken;
+        refs.connected.classList.toggle('show', Boolean(ready));
+        refs.connectedCopy.textContent = ready ? 'Guild ' + config.guildId + ' linked with client ' + config.clientId + '.' : '';
+      }
+
+      function validate() {
+        const config = {
+          guildId: refs.guildId.value.trim(),
+          clientId: refs.clientId.value.trim(),
+          clientSecret: refs.clientSecret.value.trim(),
+          botToken: refs.botToken.value.trim()
+        };
+        let valid = true;
+        Object.entries(config).forEach(([key, value]) => {
+          const show = !value;
+          refs.errors[key].classList.toggle('show', show);
+          if (show) valid = false;
+        });
+        return valid ? config : null;
+      }
+
+      document.getElementById('custom-bot-btn').addEventListener('click', () => {
+        fillForm(getDiscordBot());
+        Object.values(refs.errors).forEach(node => node.classList.remove('show'));
+        setModal(true);
+      });
+      document.getElementById('discord-close-btn').addEventListener('click', () => setModal(false));
+      document.getElementById('discord-cancel-btn').addEventListener('click', () => setModal(false));
+      document.getElementById('discord-submit-btn').addEventListener('click', () => {
+        const config = validate();
+        if (!config) return;
+        saveDiscordBot(config);
+        updateConnectedState();
+        setModal(false);
+      });
+      refs.modal.addEventListener('click', event => {
+        if (event.target === refs.modal) setModal(false);
+      });
+
+      window.addEventListener('clypex:discord-bot-updated', updateConnectedState);
+      updateConnectedState();
+    })();
+  </script>
+</body>
+</html>

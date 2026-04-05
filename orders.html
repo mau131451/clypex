@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Orders — Clypex Dashboard</title>
+  <link rel="icon" href="assets/brand/clypex-icon.png" type="image/png"/>
+  <link rel="stylesheet" href="_styles.css"/>
+  <style>
+    .orders-shell { width: 100%; max-width: 1280px; margin: 0 auto; }
+    .orders-toolbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 26px; }
+    .orders-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .orders-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .orders-tab {
+      display: inline-flex; align-items: center; gap: 8px; padding: 12px 10px 13px;
+      color: #c6cad2; border-bottom: 2px solid transparent; margin-bottom: -1px;
+      cursor: pointer; font-size: 13px; font-family: var(--ui-display-font); letter-spacing: .07em;
+    }
+    .orders-tab.active { color: #5a92ff; border-bottom-color: #3c6cf0; }
+    .orders-searchbar { display: flex; align-items: center; gap: 8px; padding-bottom: 10px; }
+    .orders-empty {
+      min-height: 310px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: 12px;
+    }
+    .orders-empty .empty-ico {
+      width: 74px; height: 74px; border-radius: 22px; color: #a0a4ab;
+    }
+    @media (max-width: 920px) {
+      .orders-toolbar { flex-direction: column; align-items: stretch; }
+      .orders-actions { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+<div class="dash-wrap">
+<div id="sidebar"></div>
+<script>
+  (function () {
+    try {
+      var mount = document.getElementById('sidebar');
+        var cached = sessionStorage.getItem('clypex_sidebar_markup_v2');
+      if (mount && cached) mount.innerHTML = cached;
+    } catch (error) {}
+  })();
+</script>
+  <div class="main">
+    <div class="page-content">
+      <section class="orders-shell">
+        <div class="orders-toolbar">
+          <div>
+            <div class="pg-title">Orders</div>
+            <div class="pg-sub">Track and manage customer orders for digital products.</div>
+          </div>
+          <div class="orders-actions">
+            <button class="btn-act">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 10v1a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-1M7 2.25v7M4.5 6.75L7 9.25l2.5-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Export CSV
+            </button>
+            <button class="btn-act">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M12 3A5.5 5.5 0 1 0 7.2 12.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M9 2.5h3v3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Refresh
+            </button>
+            <button class="btn-primary">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              Create payment link
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <div class="orders-tabs">
+            <div class="orders-tab active"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 4.5L7 2l4 2.5-4 2.5-4-2.5ZM3 7.5L7 10l4-2.5M3 10.5L7 13l4-2.5" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg>All <span class="ftab-cnt">0</span></div>
+            <div class="orders-tab"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.25" stroke="currentColor" stroke-width="1.2"/><path d="M4.5 7l1.7 1.7L9.5 5.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Delivered <span class="ftab-cnt">0</span></div>
+            <div class="orders-tab"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.25" stroke="currentColor" stroke-width="1.2"/><path d="M7 4.5V7.3L8.8 9.1" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Pending <span class="ftab-cnt">0</span></div>
+            <div class="orders-tab"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.25" stroke="currentColor" stroke-width="1.2"/><path d="M7 4.25v3M7 9.75h.01" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Undeliverable <span class="ftab-cnt">0</span></div>
+            <div class="orders-tab"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 4.5h9M4 2.75h6a1.5 1.5 0 0 1 1.5 1.5v5.5A1.5 1.5 0 0 1 10 11.25H4A1.5 1.5 0 0 1 2.5 9.75v-5.5A1.5 1.5 0 0 1 4 2.75Z" stroke="currentColor" stroke-width="1.2"/><path d="M5 8.5h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Disputed <span class="ftab-cnt">0</span></div>
+            <div class="orders-tab"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M4 5.25h5.5A2.25 2.25 0 1 1 7.9 9.1L6.8 8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.25 2.75 2.75 5.25l2.5 2.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Refunded <span class="ftab-cnt">0</span></div>
+          </div>
+          <div class="orders-searchbar">
+            <button class="btn-icon" aria-label="Search">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="6" cy="6" r="4.25" stroke="currentColor" stroke-width="1.25"/><path d="M9.2 9.2L12.4 12.4" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+            </button>
+            <button class="btn-filter">
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 3h9l-3.4 3.8v3.1l-2.2.9V6.8L2 3Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+              Filter
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2.5 4l2.5 2.5L7.5 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="tbl-card">
+          <div class="orders-empty">
+            <div class="empty-ico">
+              <svg width="54" height="54" viewBox="0 0 54 54" fill="none"><path d="M18.5 22.5h17l-1.6 16.7a3 3 0 0 1-2.98 2.7H23.08a3 3 0 0 1-2.98-2.7L18.5 22.5Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M22.5 22V18.75A4.5 4.5 0 0 1 27 14.25v0a4.5 4.5 0 0 1 4.5 4.5V22" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+            </div>
+            <div class="empty-title">No orders yet</div>
+            <div class="empty-sub">When customers start purchasing your digital products, their orders will appear here.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+<script src="clypex-store.js"></script>
+<script src="_sidebar.js"></script>
+</body>
+</html>

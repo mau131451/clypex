@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>OAuth Applications — Clypex Dashboard</title>
+  <link rel="icon" href="assets/brand/clypex-icon.png" type="image/png"/>
+  <link rel="stylesheet" href="_styles.css"/>
+  <style>
+    .oauth-shell { width: 100%; max-width: 1280px; margin: 0 auto; }
+    .oauth-empty-card, .oauth-list-card { background: #171717; border: 1px solid #2b2b2b; border-radius: 8px; }
+    .oauth-empty-card { min-height: 382px; display: none; align-items: center; justify-content: center; padding: 30px 24px; }
+    .oauth-empty-card.show { display: flex; }
+    .oauth-list-card { display: none; padding: 16px; }
+    .oauth-list-card.show { display: block; }
+    .oauth-empty { display: grid; justify-items: center; text-align: center; max-width: 560px; }
+    .oauth-empty-icon { width: 64px; height: 64px; border-radius: 16px; background: rgba(59,130,246,.12); color: #6ca4ff; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+    .oauth-empty-title { color: #fff; font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+    .oauth-empty-sub { color: #aeb6c0; font-size: 15px; line-height: 1.6; margin-bottom: 20px; }
+    .oauth-item { border: 1px solid #333; border-radius: 12px; padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .oauth-main { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .oauth-icon { width: 44px; height: 44px; min-width: 44px; border-radius: 14px; background: rgba(59,130,246,.12); color: #6ca4ff; display: flex; align-items: center; justify-content: center; }
+    .oauth-name { color: #fff; font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .oauth-meta { color: #aeb6c0; font-size: 13px; line-height: 1.5; }
+    .oauth-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 92px; height: 30px; padding: 0 12px; border-radius: 999px; background: rgba(59,130,246,.14); color: #9ec1ff; font-size: 12px; font-weight: 700; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 120; background: rgba(4,4,4,.72); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 22px; }
+    .modal-backdrop.open { display: flex; }
+    .oauth-modal { width: min(100%, 512px); max-height: calc(100vh - 40px); overflow: auto; border-radius: 8px; border: 1px solid #2b2b2b; background: #171717; box-shadow: 0 30px 90px rgba(0,0,0,.45); animation: modalIn .24s cubic-bezier(.22,.8,.28,1); }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 30px 24px 24px; border-bottom: 1px solid #2b2b2b; }
+    .modal-title { font-size: 18px; font-weight: 700; color: #f5f7fb; }
+    .modal-close { width: 38px; height: 38px; border: none; border-radius: 10px; background: transparent; color: #eceff4; cursor: pointer; }
+    .modal-close:hover { background: rgba(255,255,255,.05); }
+    .modal-body { padding: 24px; }
+    .modal-footer { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 24px; border-top: 1px solid #2b2b2b; background: rgba(255,255,255,.02); }
+    .oauth-hero { display: grid; justify-items: center; text-align: center; gap: 14px; margin-bottom: 22px; }
+    .oauth-hero-icon { width: 62px; height: 62px; border-radius: 8px; background: rgba(59,130,246,.12); color: #6ca4ff; display: flex; align-items: center; justify-content: center; }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(18px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .oauth-hero-copy { color: #aeb6c0; font-size: 15px; line-height: 1.55; }
+    .form-group { margin-bottom: 18px; }
+    .form-group:last-child { margin-bottom: 0; }
+    .form-label-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .form-label { color: #d8dbe1; font-size: 14px; font-weight: 700; }
+    .form-note { color: #8f96a0; font-size: 12px; line-height: 1.55; margin-top: 8px; }
+    .form-error { color: #ff8484; font-size: 12px; margin-top: 8px; display: none; }
+    .form-error.show { display: block; }
+    .oauth-input { width: 100%; height: 38px; border-radius: 10px; border: 1px solid #343434; background: #2a2a2a; color: #f3f4f6; padding: 0 14px; outline: none; font-family: 'Inter', sans-serif; font-size: 13px; }
+    .oauth-input::placeholder { color: #8f96a0; }
+    .oauth-input:focus { border-color: var(--accent-color); }
+    .redirect-row { display: grid; grid-template-columns: 1fr 42px; gap: 8px; }
+    .add-url-btn { width: 42px; height: 38px; border-radius: 10px; border: 1px solid #343434; background: transparent; color: #f3f4f6; cursor: pointer; font: 600 20px var(--ui-display-font); letter-spacing: .07em; }
+    .add-url-btn:hover { background: rgba(255,255,255,.03); }
+    .permissions-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .permissions-search { flex: 1; height: 38px; border-radius: 10px; border: 1px solid #343434; background: #171717; color: #f3f4f6; padding: 0 14px; outline: none; font-family: 'Inter', sans-serif; font-size: 13px; }
+    .permissions-search:focus { border-color: var(--accent-color); }
+    .permissions-select-all { min-width: 88px; height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid #343434; background: transparent; color: #f3f4f6; font: 600 13px var(--ui-display-font); letter-spacing: .07em; cursor: pointer; }
+    .permissions-select-all:hover { background: rgba(255,255,255,.03); }
+    .permissions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-height: 338px; overflow: auto; padding-right: 6px; }
+    .permission-chip { border: 1px solid #343434; border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 14px; color: #fff; background: rgba(255,255,255,.01); cursor: pointer; transition: .18s ease; }
+    .permission-chip:hover { background: rgba(255,255,255,.03); border-color: #434343; }
+    .permission-chip.is-on { border-color: rgba(63,120,243,.75); background: rgba(49,86,213,.18); }
+    .permission-chip-label { flex: 1; line-height: 1.45; }
+    .permission-toggle { position: relative; width: 44px; height: 24px; display: inline-block; flex-shrink: 0; }
+    .permission-toggle input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .permission-toggle-slider { position: absolute; inset: 0; border-radius: 999px; background: #26384b; transition: .2s ease; }
+    .permission-toggle-slider::before { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; border-radius: 50%; background: #fff; transition: .2s ease; }
+    .permission-toggle input:checked + .permission-toggle-slider { background: #2563eb; }
+    .permission-toggle input:checked + .permission-toggle-slider::before { transform: translateX(20px); }
+    .url-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 820px) {
+      .permissions-grid, .url-grid, .redirect-row { grid-template-columns: 1fr; }
+      .oauth-item, .modal-footer, .pg-actions { flex-direction: column; align-items: stretch; }
+      .pg-actions .btn-act, .pg-actions .btn-primary, .modal-footer .btn-primary, .modal-footer .btn-act { width: 100%; justify-content: center; }
+    }
+    :root[data-theme="light"] .oauth-empty-card,
+    :root[data-theme="light"] .oauth-list-card,
+    :root[data-theme="light"] .oauth-modal {
+      background: #ffffff;
+      border-color: #e4e7ec;
+      box-shadow: 0 24px 60px rgba(16,24,40,.18);
+    }
+    :root[data-theme="light"] .oauth-empty-title,
+    :root[data-theme="light"] .oauth-name,
+    :root[data-theme="light"] .modal-title,
+    :root[data-theme="light"] .form-label,
+    :root[data-theme="light"] .permission-chip-label {
+      color: #101828;
+    }
+    :root[data-theme="light"] .oauth-empty-sub,
+    :root[data-theme="light"] .oauth-meta,
+    :root[data-theme="light"] .oauth-hero-copy,
+    :root[data-theme="light"] .form-note {
+      color: #667085;
+    }
+    :root[data-theme="light"] .oauth-empty-icon,
+    :root[data-theme="light"] .oauth-icon,
+    :root[data-theme="light"] .oauth-hero-icon {
+      background: #eef4ff;
+      color: #175cd3;
+    }
+    :root[data-theme="light"] .oauth-badge {
+      background: #eef4ff;
+      color: #175cd3;
+    }
+    :root[data-theme="light"] .oauth-item {
+      border-color: #d0d5dd;
+      background: #ffffff;
+    }
+    :root[data-theme="light"] .modal-header,
+    :root[data-theme="light"] .modal-footer {
+      border-color: #e4e7ec;
+    }
+    :root[data-theme="light"] .modal-footer {
+      background: #f8fafc;
+    }
+    :root[data-theme="light"] .modal-close,
+    :root[data-theme="light"] .add-url-btn,
+    :root[data-theme="light"] .permissions-select-all {
+      background: #ffffff;
+      border: 1px solid #d0d5dd;
+      color: #101828;
+    }
+    :root[data-theme="light"] .modal-close:hover,
+    :root[data-theme="light"] .add-url-btn:hover,
+    :root[data-theme="light"] .permissions-select-all:hover {
+      background: #f8fafc;
+      border-color: #bcc5d1;
+    }
+    :root[data-theme="light"] .oauth-input,
+    :root[data-theme="light"] .permissions-search {
+      background: #ffffff;
+      border-color: #d0d5dd;
+      color: #101828;
+    }
+    :root[data-theme="light"] .oauth-input::placeholder,
+    :root[data-theme="light"] .permissions-search::placeholder {
+      color: #98a2b3;
+    }
+    :root[data-theme="light"] .permission-chip {
+      background: #ffffff;
+      border-color: #d0d5dd;
+    }
+    :root[data-theme="light"] .permission-chip:hover {
+      background: #f8fafc;
+      border-color: #bcc5d1;
+    }
+    :root[data-theme="light"] .permission-chip.is-on {
+      background: #eef4ff;
+      border-color: #175cd3;
+    }
+    :root[data-theme="light"] .permission-toggle-slider {
+      background: #d0d5dd;
+    }
+  </style>
+</head>
+<body>
+  <div class="dash-wrap">
+<div id="sidebar"></div>
+<script>
+  (function () {
+    try {
+      var mount = document.getElementById('sidebar');
+        var cached = sessionStorage.getItem('clypex_sidebar_markup_v2');
+      if (mount && cached) mount.innerHTML = cached;
+    } catch (error) {}
+  })();
+</script>
+    <div class="main">
+      <div class="page-content">
+        <section class="oauth-shell">
+          <div class="pg-hdr">
+            <div>
+              <div class="pg-title">OAuth Applications</div>
+              <div class="pg-sub">Create and manage OAuth2 applications to integrate with the Komerza API.</div>
+            </div>
+            <div class="pg-actions">
+              <button class="btn-act" type="button"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 10L11 4M11 4H7M11 4V8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>API documentation</button>
+              <button id="new-application-btn" class="btn-primary" type="button"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>New Application</button>
+            </div>
+          </div>
+
+          <div id="oauth-empty-card" class="oauth-empty-card">
+            <div class="oauth-empty">
+              <div class="oauth-empty-icon"><svg width="30" height="30" viewBox="0 0 30 30" fill="none"><path d="M9 8 4 15l5 7M21 8l5 7-5 7M17 4l-4 22" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <div class="oauth-empty-title">No applications yet</div>
+              <div class="oauth-empty-sub">Create your first OAuth2 application to start integrating with the Komerza API. Applications allow third-party services to access user data with their permission.</div>
+              <button id="empty-create-application-btn" class="btn-primary" type="button"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Create Application</button>
+            </div>
+          </div>
+
+          <div id="oauth-list-card" class="oauth-list-card"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="oauth-modal" class="modal-backdrop">
+    <div class="oauth-modal" role="dialog" aria-modal="true" aria-labelledby="oauth-modal-title">
+      <div class="modal-header">
+        <div id="oauth-modal-title" class="modal-title">Create OAuth Application</div>
+        <button id="oauth-close-btn" class="modal-close" type="button" aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="oauth-hero">
+          <div class="oauth-hero-icon"><svg width="34" height="34" viewBox="0 0 34 34" fill="none"><path d="M10 9 5 17l5 8M24 9l5 8-5 8M20 5l-6 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="oauth-hero-copy">OAuth applications allow third-party services to access user data with their permission.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="application-name">Application Name *</label>
+          <input id="application-name" class="oauth-input" type="text" placeholder="My Awesome App"/>
+          <div id="application-name-error" class="form-error">Application name is required.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="redirect-url">Redirect URLs *</label>
+          <div class="form-note" style="margin-top:0;margin-bottom:10px">Add URLs where users will be redirected after authorization (max 10)</div>
+          <div class="redirect-row">
+            <input id="redirect-url" class="oauth-input" type="url" placeholder="https://example.com/callback"/>
+            <button id="add-redirect-btn" class="add-url-btn" type="button">+</button>
+          </div>
+          <div id="redirect-list" class="form-note"></div>
+          <div id="redirect-error" class="form-error">At least one redirect URL is required.</div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <div class="form-label">Permissions *</div>
+            <div id="permissions-count" class="form-note" style="margin:0">0 of 46 selected</div>
+          </div>
+          <div class="permissions-top">
+            <input id="permissions-search" class="permissions-search" type="search" placeholder="Search permissions..."/>
+            <button id="select-all-permissions-btn" class="permissions-select-all" type="button">Select All</button>
+          </div>
+          <div id="permissions-grid" class="permissions-grid"></div>
+          <div id="permissions-error" class="form-error">Select at least one permission.</div>
+        </div>
+
+        <div class="url-grid">
+          <div class="form-group">
+            <label class="form-label" for="terms-url">Terms of Service URL</label>
+            <input id="terms-url" class="oauth-input" type="url" placeholder="https://example.com/terms"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="privacy-url">Privacy Policy URL</label>
+            <input id="privacy-url" class="oauth-input" type="url" placeholder="https://example.com/privacy"/>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="oauth-cancel-btn" class="btn-act" type="button">Cancel</button>
+        <button id="oauth-submit-btn" class="btn-primary" type="button">Create Application</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="clypex-store.js"></script>
+  <script src="_sidebar.js"></script>
+  <script>
+    (async () => {
+      await window.ClypexStore.ready;
+
+      const PERMISSIONS = [
+        'Create Products','Create Coupons','Create Customers','Create Categories','View Stores','View Store Analytics','View Affiliates','View Products','View User','View Enabled Cryptocurrencies',
+        'View Orders','View Tickets','View Coupons','View Customers','View Categories','Delete Coupons','Delete Products','Delete Tickets','Delete Categories','Flag Reviews',
+        'Deliver Orders','Create Webhooks','Update Webhooks','Delete Webhooks','View Webhooks','Create Orders','Refund Orders','View Discount Dialogs','Create Discount Dialogs','Update Discount Dialogs',
+        'Delete Discount Dialogs','Access Affiliate Program','View Blacklist','Create Blacklist Rules','Update Blacklist Rules','Delete Blacklist Rules','View Email Marketing','Update Email Marketing','Update Stores','Update Affiliates',
+        'Update Products','Update Tickets','Update Coupons','Update Customers','Create Stores','Delete Stores'
+      ];
+      const state = { redirects: [], search: '', selectedPermissions: new Set() };
+      const refs = {
+        empty: document.getElementById('oauth-empty-card'),
+        list: document.getElementById('oauth-list-card'),
+        modal: document.getElementById('oauth-modal'),
+        name: document.getElementById('application-name'),
+        redirect: document.getElementById('redirect-url'),
+        redirectList: document.getElementById('redirect-list'),
+        permissionsGrid: document.getElementById('permissions-grid'),
+        permissionsSearch: document.getElementById('permissions-search'),
+        permissionsCount: document.getElementById('permissions-count'),
+        terms: document.getElementById('terms-url'),
+        privacy: document.getElementById('privacy-url'),
+        errors: {
+          name: document.getElementById('application-name-error'),
+          redirects: document.getElementById('redirect-error'),
+          permissions: document.getElementById('permissions-error')
+        }
+      };
+      const { getOauthApps, saveOauthApps } = window.ClypexStore;
+
+      function selectedPermissions() {
+        return Array.from(state.selectedPermissions);
+      }
+
+      function renderPermissions() {
+        const filtered = PERMISSIONS.filter(permission => permission.toLowerCase().includes(state.search.toLowerCase()));
+        refs.permissionsGrid.innerHTML = filtered.map(permission => `
+          <label class="permission-chip ${state.selectedPermissions.has(permission) ? 'is-on' : ''}" data-permission>
+            <span class="permission-chip-label">${window.ClypexStore.escapeHtml(permission)}</span>
+            <span class="permission-toggle">
+              <input type="checkbox" value="${window.ClypexStore.escapeHtml(permission)}" ${state.selectedPermissions.has(permission) ? 'checked' : ''}/>
+              <span class="permission-toggle-slider"></span>
+            </span>
+          </label>
+        `).join('');
+        updatePermissionCount();
+      }
+
+      function updateRedirectList() {
+        refs.redirectList.textContent = state.redirects.length ? state.redirects.join(' • ') : '';
+      }
+
+      function updatePermissionCount() {
+        refs.permissionsCount.textContent = selectedPermissions().length + ' of 46 selected';
+      }
+
+      function setModal(open) {
+        refs.modal.classList.toggle('open', open);
+      }
+
+      function openModal() {
+        refs.name.value = '';
+        refs.redirect.value = '';
+        refs.terms.value = '';
+        refs.privacy.value = '';
+        refs.permissionsSearch.value = '';
+        state.redirects = [];
+        state.search = '';
+        state.selectedPermissions = new Set();
+        Object.values(refs.errors).forEach(node => node.classList.remove('show'));
+        renderPermissions();
+        updateRedirectList();
+        setModal(true);
+      }
+
+      function renderApps() {
+        const apps = getOauthApps();
+        const hasApps = apps.length > 0;
+        refs.empty.classList.toggle('show', !hasApps);
+        refs.list.classList.toggle('show', hasApps);
+        refs.list.innerHTML = apps.map(app => `
+          <div class="oauth-item">
+            <div class="oauth-main">
+              <div class="oauth-icon">
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M7 6 3.5 11 7 16M15 6l3.5 5-3.5 5M12.5 3 9.5 19" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div>
+                <div class="oauth-name">${window.ClypexStore.escapeHtml(app.name)}</div>
+                <div class="oauth-meta">${app.redirects.length} redirect URL${app.redirects.length === 1 ? '' : 's'} • ${app.permissions.length} permission${app.permissions.length === 1 ? '' : 's'} • Created ${window.ClypexStore.formatDate(app.createdAt)}</div>
+              </div>
+            </div>
+            <div class="oauth-badge">OAuth App</div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('new-application-btn').addEventListener('click', openModal);
+      document.getElementById('empty-create-application-btn').addEventListener('click', openModal);
+      document.getElementById('oauth-close-btn').addEventListener('click', () => setModal(false));
+      document.getElementById('oauth-cancel-btn').addEventListener('click', () => setModal(false));
+      document.getElementById('add-redirect-btn').addEventListener('click', () => {
+        const value = refs.redirect.value.trim();
+        if (!value || state.redirects.length >= 10 || state.redirects.includes(value)) return;
+        state.redirects.push(value);
+        refs.redirect.value = '';
+        updateRedirectList();
+      });
+      document.getElementById('select-all-permissions-btn').addEventListener('click', () => {
+        state.selectedPermissions = new Set(PERMISSIONS);
+        renderPermissions();
+        updatePermissionCount();
+      });
+      refs.permissionsSearch.addEventListener('input', () => {
+        state.search = refs.permissionsSearch.value.trim();
+        renderPermissions();
+      });
+      refs.permissionsGrid.addEventListener('change', event => {
+        const input = event.target.closest('input[type="checkbox"]');
+        if (!input) return;
+        if (input.checked) state.selectedPermissions.add(input.value);
+        else state.selectedPermissions.delete(input.value);
+        const chip = input.closest('.permission-chip');
+        if (chip) chip.classList.toggle('is-on', input.checked);
+        updatePermissionCount();
+      });
+      document.getElementById('oauth-submit-btn').addEventListener('click', () => {
+        const name = refs.name.value.trim();
+        const permissions = selectedPermissions();
+        refs.errors.name.classList.toggle('show', !name);
+        refs.errors.redirects.classList.toggle('show', !state.redirects.length);
+        refs.errors.permissions.classList.toggle('show', !permissions.length);
+        if (!name || !state.redirects.length || !permissions.length) return;
+        const apps = getOauthApps();
+        apps.unshift({
+          id: 'oauth_' + Date.now(),
+          name,
+          redirects: state.redirects.slice(),
+          permissions,
+          termsUrl: refs.terms.value.trim(),
+          privacyUrl: refs.privacy.value.trim(),
+          createdAt: Date.now()
+        });
+        saveOauthApps(apps);
+        renderApps();
+        setModal(false);
+      });
+      refs.modal.addEventListener('click', event => {
+        if (event.target === refs.modal) setModal(false);
+      });
+
+      renderPermissions();
+      renderApps();
+      window.addEventListener('clypex:oauth-apps-updated', renderApps);
+    })();
+  </script>
+</body>
+</html>
